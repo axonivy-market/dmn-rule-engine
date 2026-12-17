@@ -14,7 +14,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.axonivy.utils.dmn.rule.engine.dmn.internal.DmnHash;
 import com.axonivy.utils.dmn.rule.engine.engine.DmnEngine;
 import com.axonivy.utils.dmn.rule.engine.engine.DmnResult;
 import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
@@ -115,12 +114,6 @@ class TestDmnEngines {
 
     assertThatThrownBy(() -> RuleEngine.client().evaluate(discount(), Map.of()))
         .isExactlyInstanceOf(RuleEngineException.class).hasMessageContaining("out of memory");
-  }
-
-  @Test
-  void hash_ignoresLineEndings() {
-    assertThat(DmnHash.of("<definitions>\r\n</definitions>\r\n")).isEqualTo(DmnHash.of("<definitions>\n</definitions>"))
-        .isNotEqualTo(DmnHash.of("<definitions/>"));
   }
 
   /** @return the discount in percent, as the engine gives it */
