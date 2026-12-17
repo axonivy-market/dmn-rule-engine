@@ -3,7 +3,7 @@
   <groupId>com.axonivy.utils.dmn.rule.engine</groupId>
   <name>dmn-rule-engine</name>
   <artifactId>dmn-rule-engine-modules</artifactId>
-  <version>12.0.20-SNAPSHOT</version>
+  <version>14.0.0-SNAPSHOT</version>
   <packaging>pom</packaging>
 
   <modules>
