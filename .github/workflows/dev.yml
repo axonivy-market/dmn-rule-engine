@@ -2,6 +2,9 @@ name: Dev-Build
 
 on:
   push:
+    branches:
+      - master
+      - release/*
   schedule:
     - cron:  '21 21 * * *'
   workflow_dispatch:
@@ -13,4 +16,4 @@ permissions:
 
 jobs:
   build:
-    uses: axonivy-market/github-workflows/.github/workflows/dev.yml@v6
+    uses: axonivy-market/github-workflows/.github/workflows/dev.yml@v14
