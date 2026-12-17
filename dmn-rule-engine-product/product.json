@@ -1,5 +1,6 @@
 {
-  "$schema": "https://json-schema.axonivy.com/market/10.0.0/product.json",
+  "$schema": "https://json-schema.axonivy.com/market/14.0.0/product.json",
+  "minimumIvyVersion": "14.0.0",
   "installers": [
     {
       "id": "maven-import",
@@ -32,27 +33,6 @@
             "artifactId": "dmn-rule-engine",
             "version": "${version}",
             "type": "iar"
-          }
-        ],
-        "repositories": [
-          {
-            "id": "maven.axonivy.com",
-            "url": "https://maven.axonivy.com",
-            "snapshots": {
-              "enabled": "true"
-            }
-          }
-        ]
-      }
-    }, 
-    {
-      "id": "maven-dropins",
-      "data": {
-        "dependencies": [
-          {
-            "groupId": "com.axonivy.utils.dmn.rule.engine",
-            "artifactId": "dmn-rule-engine",
-            "version": "${version}"
           }
         ],
         "repositories": [
