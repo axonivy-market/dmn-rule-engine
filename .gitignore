@@ -12,7 +12,9 @@ hs_err_pid*
 target/
 
 # ivy
-lib/mvn-deps/
-logs/
-src_dataClasses/
-src_wsproc/
+classes/
+src_generated/dataclass/
+
+# IntelliJ
+.idea/
+*.iml
