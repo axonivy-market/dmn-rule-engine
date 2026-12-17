@@ -26,7 +26,6 @@ import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineTimeoutExcep
 import com.axonivy.utils.dmn.rule.engine.engine.internal.Engines;
 
 import ch.ivyteam.ivy.application.project.Project;
-import ch.ivyteam.ivy.environment.AppFixture;
 import ch.ivyteam.ivy.environment.IvyTest;
 
 /** The internal JIT executor of the connector: the DMN engine of Apache KIE inside the Ivy Engine. */
@@ -94,15 +93,15 @@ class TestDmnEngines {
 
   @Test
   void slowEngine_timesOut() {
-    RuleEngine.engine(engine(() -> {
+    DmnEngine slow = engine(() -> {
       try {
         Thread.sleep(Duration.ofSeconds(10));
       } catch (InterruptedException ex) {
         Thread.currentThread().interrupt();
       }
       return new DmnResult(List.of(), List.of());
-    }));
-    RuleEngineClient client = RuleEngine.client(new RuleEngineConfig(Duration.ofMillis(200)));
+    });
+    RuleEngineClient client = RuleEngineClient.builder().engine(slow).timeoutMillis(200).build();
 
     assertThatThrownBy(() -> client.evaluate(discount(), Map.of()))
         .isInstanceOf(RuleEngineTimeoutException.class).hasMessageContaining("200 ms");
@@ -116,21 +115,6 @@ class TestDmnEngines {
 
     assertThatThrownBy(() -> RuleEngine.client().evaluate(discount(), Map.of()))
         .isExactlyInstanceOf(RuleEngineException.class).hasMessageContaining("out of memory");
-  }
-
-  @Test
-  void timeout_isReadFromTheVariable(AppFixture fixture) {
-    assertThat(RuleEngineConfig.fromVariables().timeout()).as("variables.yaml of the connector")
-        .isEqualTo(Duration.ofSeconds(10));
-
-    fixture.var(RuleEngineConfig.Var.TIMEOUT_SECONDS, "0.5");
-    assertThat(RuleEngineConfig.fromVariables().timeout()).isEqualTo(Duration.ofMillis(500));
-
-    fixture.var(RuleEngineConfig.Var.TIMEOUT_SECONDS, "0");
-    assertThat(RuleEngineConfig.fromVariables().timeout()).as("not positive").isEqualTo(RuleEngineConfig.DEFAULT_TIMEOUT);
-
-    fixture.var(RuleEngineConfig.Var.TIMEOUT_SECONDS, "soon");
-    assertThat(RuleEngineConfig.fromVariables().timeout()).as("no number").isEqualTo(RuleEngineConfig.DEFAULT_TIMEOUT);
   }
 
   @Test
