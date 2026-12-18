@@ -5,17 +5,23 @@ import static com.axonivy.utils.dmn.rule.engine.DmnModels.TWO_DECISIONS;
 import static com.axonivy.utils.dmn.rule.engine.DmnModels.discount;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.params.provider.Arguments.argumentSet;
 
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.axonivy.utils.dmn.rule.engine.engine.DmnEngine;
 import com.axonivy.utils.dmn.rule.engine.engine.DmnResult;
 import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
+import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineApiException;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
 
 import ch.ivyteam.ivy.environment.IvyTest;
@@ -49,13 +55,36 @@ class TestDmnEngines {
   }
 
   @Test
-  void brokenEngine_throwsRuleEngineException() {
-    var client = RuleEngineClient.builder().engine(engine(() -> {
-      throw new IllegalStateException("out of memory");
-    })).build();
+  void replacedEngine_isUsedUntilReset() {
+    var replaced = new DmnResult(List.of(), List.of());
+    RuleEngine.engine(engine(() -> replaced));
+    try {
+      assertThat(RuleEngine.client().evaluate(discount(), Map.of())).isSameAs(replaced);
+    } finally {
+      RuleEngine.engine(null);
+    }
+    assertThat(RuleEngine.client().evaluate(discount(), Map.of()).decisionNames()).containsExactly("discount");
+  }
 
-    assertThatThrownBy(() -> client.evaluate(NO_DMN, Map.of())).isExactlyInstanceOf(RuleEngineException.class)
-        .hasMessageContaining("out of memory");
+  @ParameterizedTest
+  @MethodSource("failingEngines")
+  void failingEngine_throwsRuleEngineException(DmnEngine engine, Class<? extends RuleEngineException> error,
+      String message) {
+    var client = RuleEngineClient.builder().engine(engine).build();
+
+    assertThatThrownBy(() -> client.evaluate(NO_DMN, Map.of())).isExactlyInstanceOf(error)
+        .hasMessageContaining(message);
+  }
+
+  @SuppressWarnings("unused")
+  static Stream<Arguments> failingEngines() {
+    return Stream.of(
+        argumentSet("broken", engine(() -> {
+          throw new IllegalStateException("out of memory");
+        }), RuleEngineException.class, "out of memory"),
+        argumentSet("invalid model", engine(() -> {
+          throw RuleEngineApiException.of(RuleEngineApiException.INVALID_MODEL, "no DMN");
+        }), RuleEngineApiException.class, "no DMN"));
   }
 
   private static DmnEngine engine(Supplier<DmnResult> evaluate) {
