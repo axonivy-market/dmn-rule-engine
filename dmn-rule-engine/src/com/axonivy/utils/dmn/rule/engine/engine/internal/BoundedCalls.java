@@ -8,25 +8,41 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.commons.lang3.StringUtils;
 
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineTimeoutException;
 
+import ch.ivyteam.ivy.environment.Ivy;
+
 /** KIE ignores the interrupt, so a call that timed out keeps its worker until it ends: the workers are bounded. */
 public final class BoundedCalls {
 
   private interface Errors {
     String TIMEOUT = "The DMN engine did not answer within %d ms.";
+    String NO_WORKER = "The DMN engine is busy: no worker was free within %d ms.";
     String ABORTED = "The call to the DMN engine was aborted.";
     String FAILED = "The DMN engine failed: %s";
     String BUSY = "The DMN engine is busy: too many calls are waiting.";
+    String HELD = "The DMN engine is busy: calls that timed out still hold all %d workers.";
   }
 
+  private static final String HELD_LOG =
+      "A call to the DMN engine timed out. Calls that timed out hold %d of %d workers.";
+
+  private enum State {
+    WAITING, RUNNING, LEFT_RUNNING, ENDED
+  }
+
+  private final int workers;
   private final ThreadPoolExecutor pool;
+  private final AtomicInteger heldWorkers = new AtomicInteger();
 
   public BoundedCalls(int workers, int waitingCalls) {
+    this.workers = workers;
     var threads = Thread.ofPlatform()
         .name("rule-engine-dmn-", 1)
         .daemon()
@@ -39,7 +55,11 @@ public final class BoundedCalls {
   }
 
   public <T> T call(Callable<T> call, long timeoutMillis) {
-    var task = new FutureTask<>(call);
+    if (heldWorkers.get() >= workers) {
+      throw new RuleEngineException(Errors.HELD.formatted(workers));
+    }
+    var tracked = new Tracked<>(call);
+    var task = new FutureTask<>(tracked);
     try {
       pool.execute(task);
     } catch (RejectedExecutionException ex) {
@@ -48,10 +68,16 @@ public final class BoundedCalls {
     try {
       return task.get(timeoutMillis, TimeUnit.MILLISECONDS);
     } catch (TimeoutException ex) {
-      cancel(task);
+      State left = leave(task, tracked);
+      if (left == State.WAITING) {
+        throw new RuleEngineTimeoutException(Errors.NO_WORKER.formatted(timeoutMillis), ex);
+      }
+      if (left == State.RUNNING) {
+        warn(HELD_LOG.formatted(heldWorkers.get(), workers));
+      }
       throw new RuleEngineTimeoutException(Errors.TIMEOUT.formatted(timeoutMillis), ex);
     } catch (InterruptedException ex) {
-      cancel(task);
+      leave(task, tracked);
       Thread.currentThread().interrupt();
       throw new RuleEngineException(Errors.ABORTED, ex);
     } catch (ExecutionException ex) {
@@ -65,8 +91,55 @@ public final class BoundedCalls {
   }
 
   /** A cancelled call would keep its place in the queue until a worker takes it. */
-  private void cancel(FutureTask<?> task) {
+  private State leave(FutureTask<?> task, Tracked<?> tracked) {
     task.cancel(true);
     pool.remove(task);
+    return tracked.leave();
+  }
+
+  private static void warn(String message) {
+    try {
+      Ivy.log().warn(message);
+    } catch (RuntimeException ex) {
+      // no Ivy log outside of a request
+    }
+  }
+
+  /** Counts its worker as held from the moment the caller leaves until the call ends. */
+  private final class Tracked<T> implements Callable<T> {
+
+    private final Callable<T> call;
+    private final AtomicReference<State> state = new AtomicReference<>(State.WAITING);
+
+    private Tracked(Callable<T> call) {
+      this.call = call;
+    }
+
+    @Override
+    public T call() throws Exception {
+      boolean callerLeft = !state.compareAndSet(State.WAITING, State.RUNNING);
+      if (callerLeft) {
+        return null;
+      }
+      try {
+        return call.call();
+      } finally {
+        if (state.getAndSet(State.ENDED) == State.LEFT_RUNNING) {
+          heldWorkers.decrementAndGet();
+        }
+      }
+    }
+
+    /** @return the state in which the caller left the call */
+    private State leave() {
+      if (state.compareAndSet(State.WAITING, State.ENDED)) {
+        return State.WAITING;
+      }
+      if (state.compareAndSet(State.RUNNING, State.LEFT_RUNNING)) {
+        heldWorkers.incrementAndGet();
+        return State.RUNNING;
+      }
+      return State.ENDED;
+    }
   }
 }
