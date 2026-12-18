@@ -80,6 +80,7 @@ public final class JitDmnEngine implements DmnEngine {
   private static String errorsOf(DMNModel model) {
     return model.getMessages(DMNMessage.Severity.ERROR).stream()
         .map(DMNMessage::getText)
+        .map(DmnMessageUtils::readable)
         .collect(Collectors.joining(", "));
   }
 }

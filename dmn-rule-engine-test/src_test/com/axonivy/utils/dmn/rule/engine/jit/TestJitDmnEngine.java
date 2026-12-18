@@ -51,6 +51,7 @@ class TestJitDmnEngine {
   @MethodSource("com.axonivy.utils.dmn.rule.engine.DmnModels#unreadable")
   void evaluate_rejectsAsInvalidModel(String dmn) {
     assertThatThrownBy(() -> engine.evaluate(dmn, Map.of()))
+        .hasMessageNotContaining("DMN: ")
         .isInstanceOfSatisfying(RuleEngineApiException.class,
             ex -> assertThat(ex.code()).isEqualTo(RuleEngineApiException.INVALID_MODEL));
   }
