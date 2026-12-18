@@ -3,6 +3,7 @@ package com.axonivy.utils.dmn.rule.engine.engine.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 
@@ -77,6 +78,17 @@ class TestBoundedCalls {
     end.countDown();
     first.join();
     second.join();
+  }
+
+  @Test
+  void callFromAWorker_runsOnThatWorker() {
+    var workers = calls.call(() -> {
+      var outer = Thread.currentThread();
+      var inner = calls.call(Thread::currentThread, SOON);
+      return List.of(outer, inner);
+    }, LATE);
+
+    assertThat(workers.get(0)).isSameAs(workers.get(1));
   }
 
   /** Like KIE, it ignores the interrupt. */

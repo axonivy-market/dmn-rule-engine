@@ -40,6 +40,7 @@ public final class BoundedCalls {
   private final int workers;
   private final ThreadPoolExecutor pool;
   private final AtomicInteger heldWorkers = new AtomicInteger();
+  private final ThreadLocal<Boolean> onWorker = new ThreadLocal<>();
 
   public BoundedCalls(int workers, int waitingCalls) {
     this.workers = workers;
@@ -55,6 +56,9 @@ public final class BoundedCalls {
   }
 
   public <T> T call(Callable<T> call, long timeoutMillis) {
+    if (onWorker.get() != null) {
+      return callOnThisWorker(call);
+    }
     if (heldWorkers.get() >= workers) {
       throw new RuleEngineException(Errors.HELD.formatted(workers));
     }
@@ -81,12 +85,16 @@ public final class BoundedCalls {
       Thread.currentThread().interrupt();
       throw new RuleEngineException(Errors.ABORTED, ex);
     } catch (ExecutionException ex) {
-      Throwable cause = ex.getCause();
-      if (cause instanceof RuleEngineException known) {
-        throw known;
-      }
-      var reason = StringUtils.defaultIfBlank(cause.getMessage(), cause.toString());
-      throw new RuleEngineException(Errors.FAILED.formatted(reason), cause);
+      throw failed(ex.getCause());
+    }
+  }
+
+  /** A second worker would wait for this one, and with every worker in such a call no worker is left to run it. */
+  private static <T> T callOnThisWorker(Callable<T> call) {
+    try {
+      return call.call();
+    } catch (Exception ex) {
+      throw failed(ex);
     }
   }
 
@@ -95,6 +103,14 @@ public final class BoundedCalls {
     task.cancel(true);
     pool.remove(task);
     return tracked.leave();
+  }
+
+  private static RuleEngineException failed(Throwable cause) {
+    if (cause instanceof RuleEngineException known) {
+      return known;
+    }
+    var reason = StringUtils.defaultIfBlank(cause.getMessage(), cause.toString());
+    return new RuleEngineException(Errors.FAILED.formatted(reason), cause);
   }
 
   private static void warn(String message) {
@@ -121,9 +137,11 @@ public final class BoundedCalls {
       if (callerLeft) {
         return null;
       }
+      onWorker.set(Boolean.TRUE);
       try {
         return call.call();
       } finally {
+        onWorker.remove();
         if (state.getAndSet(State.ENDED) == State.LEFT_RUNNING) {
           heldWorkers.decrementAndGet();
         }
