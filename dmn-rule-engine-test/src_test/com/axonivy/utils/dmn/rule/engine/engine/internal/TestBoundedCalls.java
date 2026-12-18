@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
-import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -37,17 +36,16 @@ class TestBoundedCalls {
   }
 
   @Test
-  void timedOutCall_holdsItsWorkerUntilItEnds() throws Exception {
+  void timedOutCall_holdsItsWorkerUntilItEnds() {
     assertThatThrownBy(() -> calls.call(this::untilTheEnd, SOON))
         .isInstanceOfSatisfying(RuleEngineException.class, ex -> assertThat(ex.code()).isEqualTo(ErrorCode.TIMEOUT))
         .hasMessageContaining("did not answer within 200 ms");
-    assertThatThrownBy(() -> calls.call(() -> "next", LATE))
-        .isExactlyInstanceOf(RuleEngineException.class)
-        .hasMessageContaining("calls that timed out still hold all 1 workers");
+    assertThatThrownBy(() -> calls.call(() -> "next", SOON))
+        .isInstanceOfSatisfying(RuleEngineException.class, ex -> assertThat(ex.code()).isEqualTo(ErrorCode.TIMEOUT));
 
     end.countDown();
 
-    assertThat(whenTheWorkerIsFree(() -> calls.call(() -> "next", LATE))).isEqualTo("next");
+    assertThat(calls.call(() -> "next", LATE)).isEqualTo("next");
   }
 
   @Test
@@ -57,10 +55,10 @@ class TestBoundedCalls {
 
     assertThatThrownBy(() -> calls.call(() -> "second", SOON))
         .isInstanceOfSatisfying(RuleEngineException.class, ex -> assertThat(ex.code()).isEqualTo(ErrorCode.TIMEOUT))
-        .hasMessageContaining("no worker was free within 200 ms");
+        .hasMessageContaining("did not answer within 200 ms");
     assertThatThrownBy(() -> calls.call(() -> "third", SOON))
         .isInstanceOfSatisfying(RuleEngineException.class, ex -> assertThat(ex.code()).isEqualTo(ErrorCode.TIMEOUT))
-        .hasMessageContaining("no worker was free within 200 ms");
+        .hasMessageContaining("did not answer within 200 ms");
 
     end.countDown();
     first.join();
@@ -140,17 +138,6 @@ class TestBoundedCalls {
       }
     }
     return "ended";
-  }
-
-  /** A worker is held until a moment after its call ends. */
-  private static <T> T whenTheWorkerIsFree(Callable<T> call) throws Exception {
-    while (true) {
-      try {
-        return call.call();
-      } catch (RuleEngineException busy) {
-        Thread.onSpinWait();
-      }
-    }
   }
 
   private static Thread start(Runnable caller) {
