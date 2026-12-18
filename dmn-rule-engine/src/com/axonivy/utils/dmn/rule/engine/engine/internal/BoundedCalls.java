@@ -24,12 +24,14 @@ public final class BoundedCalls {
     String BUSY = "The DMN engine is busy: too many calls are waiting.";
   }
 
+  private static final String WORKER_NAME = "rule-engine-dmn-";
+
   private final ThreadPoolExecutor pool;
   private final ThreadLocal<Boolean> onWorker = new ThreadLocal<>();
 
   public BoundedCalls(int workers, int waitingCalls) {
     var threads = Thread.ofPlatform()
-        .name("rule-engine-dmn-", 1)
+        .name(WORKER_NAME, 1)
         .daemon()
         .inheritInheritableThreadLocals(false)
         .factory();
