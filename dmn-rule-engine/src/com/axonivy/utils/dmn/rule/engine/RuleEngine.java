@@ -11,8 +11,9 @@ public final class RuleEngine {
   private RuleEngine() {}
 
   public static RuleEngineClient client() {
-    if (engine != null) {
-      return RuleEngineClient.builder().engine(engine).build();
+    var replacement = engine;
+    if (replacement != null) {
+      return RuleEngineClient.builder().engine(replacement).build();
     }
     return Engines.client();
   }
