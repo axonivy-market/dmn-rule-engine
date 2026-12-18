@@ -8,6 +8,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
+import com.axonivy.utils.dmn.rule.engine.utils.DmnMessageUtils.EngineTexts;
 
 import ch.ivyteam.ivy.environment.IvyTest;
 
@@ -26,6 +27,6 @@ class TestJitDmnModelValidator {
   void validate_rejectsWithReadableMessage(String dmn, String message) {
     var errors = validator.validate(dmn).stream().filter(DmnMessage::isError).map(DmnMessage::message).toList();
 
-    assertThat(errors).anySatisfy(error -> assertThat(error).contains(message).doesNotStartWith("DMN: "));
+    assertThat(errors).anySatisfy(error -> assertThat(error).contains(message).doesNotStartWith(EngineTexts.PREFIX));
   }
 }

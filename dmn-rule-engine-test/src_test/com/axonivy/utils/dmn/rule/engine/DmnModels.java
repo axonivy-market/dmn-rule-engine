@@ -55,13 +55,11 @@ public final class DmnModels {
         argumentSet("invalid FEEL", INVALID_FEEL, "Error compiling FEEL expression 'a * * 2'"));
   }
 
-  /** The unreadable models, and those that KIE can read but its validation rejects. */
   public static Stream<Arguments> invalid() {
     var overlappingRules = argumentSet("overlapping rules", OVERLAPPING_RULES, "Overlap detected");
     return Stream.concat(unreadable(), Stream.of(overlappingRules));
   }
 
-  /** A model with the number inputs a and b. */
   private static String model(String decisions) {
     return """
         <definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/"

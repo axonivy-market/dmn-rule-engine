@@ -5,7 +5,6 @@ import java.util.Optional;
 
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
 
-/** KIE evaluates every decision of the model: one may fail, e.g. for a missing input, without affecting the others. */
 public record DmnResult(List<Decision> decisions, List<DmnMessage> messages) {
 
   public record Decision(String name, Object result, String status, List<DmnMessage> messages) {

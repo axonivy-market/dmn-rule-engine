@@ -18,7 +18,6 @@ public final class RuleEngine {
     return Engines.client();
   }
 
-  /** Replaces the engine, e.g. in tests; null restores the default. */
   public static void engine(DmnEngine replacement) {
     engine = replacement;
   }
