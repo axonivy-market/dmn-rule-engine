@@ -22,7 +22,7 @@ class TestJitDmnModelValidator {
   }
 
   @ParameterizedTest
-  @MethodSource("com.axonivy.utils.dmn.rule.engine.DmnModels#unreadable")
+  @MethodSource("com.axonivy.utils.dmn.rule.engine.DmnModels#invalid")
   void validate_rejectsWithReadableMessage(String dmn, String message) {
     var errors = validator.validate(dmn).stream().filter(DmnMessage::isError).map(DmnMessage::message).toList();
 

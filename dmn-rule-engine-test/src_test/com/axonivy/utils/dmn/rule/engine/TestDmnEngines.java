@@ -1,6 +1,7 @@
 package com.axonivy.utils.dmn.rule.engine;
 
 import static com.axonivy.utils.dmn.rule.engine.DmnModels.NO_DMN;
+import static com.axonivy.utils.dmn.rule.engine.DmnModels.TWO_DECISIONS;
 import static com.axonivy.utils.dmn.rule.engine.DmnModels.discount;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -32,6 +33,19 @@ class TestDmnEngines {
     assertThat(client.validate(discount()).valid()).isTrue();
     assertThat(client.validate(NO_DMN).valid()).isFalse();
     assertThat(decision.result()).hasToString("15");
+  }
+
+  @Test
+  void missingInput_failsOnlyTheDecisionThatNeedsIt() {
+    var result = RuleEngine.client().evaluate(TWO_DECISIONS, Map.of("a", 2));
+
+    var doubled = result.decision("doubled").orElseThrow();
+    var tripled = result.decision("tripled").orElseThrow();
+    assertThat(doubled.succeeded()).isTrue();
+    assertThat(doubled.result()).isEqualTo(4);
+    assertThat(tripled.succeeded()).isFalse();
+    assertThat(tripled.messages()).extracting(DmnMessage::message)
+        .anySatisfy(message -> assertThat(message).contains("Required dependency 'b' not found"));
   }
 
   @Test
