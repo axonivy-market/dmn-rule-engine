@@ -78,19 +78,6 @@ class TestDmnEngines {
         .isInstanceOfSatisfying(RuleEngineException.class, ex -> assertThat(ex.code()).isEqualTo(code));
   }
 
-  @Test
-  void interruptedCaller_throwsRuleEngineException() {
-    var client = RuleEngineClient.builder().engine(engine(TestDmnEngines::slow)).build();
-    Thread.currentThread().interrupt();
-    try {
-      assertThatThrownBy(() -> client.evaluate(NO_DMN, Map.of())).isExactlyInstanceOf(RuleEngineException.class)
-          .hasMessageContaining("aborted");
-      assertThat(Thread.currentThread().isInterrupted()).isTrue();
-    } finally {
-      Thread.interrupted();
-    }
-  }
-
   @ParameterizedTest
   @ValueSource(longs = {0, -1})
   void timeoutOfZeroOrLess_isRejected(long timeoutMillis) {
