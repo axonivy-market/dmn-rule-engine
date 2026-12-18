@@ -28,18 +28,18 @@ class TestDmnMessageUtils {
       INFO,
       TRACE,
       """)
-  void of_keepsOnlyErrorsAndWarnings(DMNMessage.Severity level, Severity severity) {
-    var messages = DmnMessageUtils.of(List.of(message(level)));
+  void fromKie_keepsOnlyErrorsAndWarnings(DMNMessage.Severity level, Severity severity) {
+    var messages = DmnMessageUtils.fromKie(List.of(message(level)));
 
     List<Severity> expected = severity == null ? List.of() : List.of(severity);
     assertThat(messages).extracting(DmnMessage::severity).containsExactlyElementsOf(expected);
   }
 
   @Test
-  void of_convertsEachMessageOnce() {
+  void fromKie_convertsEachMessageOnce() {
     var duplicates = List.of(message(DMNMessage.Severity.ERROR), message(DMNMessage.Severity.ERROR));
 
-    var messages = DmnMessageUtils.of(duplicates);
+    var messages = DmnMessageUtils.fromKie(duplicates);
 
     assertThat(messages).containsExactly(new DmnMessage(Severity.ERROR,
         "Required input 'country' not found (DMN id: _discount, The referenced node was not found)",

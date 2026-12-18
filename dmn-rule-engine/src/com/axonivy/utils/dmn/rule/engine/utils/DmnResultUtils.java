@@ -10,16 +10,16 @@ public final class DmnResultUtils {
 
   private DmnResultUtils() {}
 
-  public static DmnResult of(DMNResult result) {
+  public static DmnResult fromKie(DMNResult result) {
     var decisions = result.getDecisionResults().stream().map(DmnResultUtils::decision).toList();
-    var messages = DmnMessageUtils.of(result.getMessages());
+    var messages = DmnMessageUtils.fromKie(result.getMessages());
     return new DmnResult(decisions, messages);
   }
 
   private static DmnResult.Decision decision(DMNDecisionResult decision) {
     var result = asJson(decision.getResult());
     var status = decision.getEvaluationStatus().name();
-    var messages = DmnMessageUtils.of(decision.getMessages());
+    var messages = DmnMessageUtils.fromKie(decision.getMessages());
     return new DmnResult.Decision(decision.getDecisionName(), result, status, messages);
   }
 

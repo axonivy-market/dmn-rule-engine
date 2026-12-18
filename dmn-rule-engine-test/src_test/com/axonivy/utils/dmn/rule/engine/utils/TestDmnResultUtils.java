@@ -26,7 +26,7 @@ import com.axonivy.utils.dmn.rule.engine.engine.DmnResult.Decision;
 class TestDmnResultUtils {
 
   @Test
-  void of_takesEveryDecisionAndMessage() {
+  void fromKie_takesEveryDecisionAndMessage() {
     DMNMessage missingInput = new DMNMessageImpl(DMNMessage.Severity.ERROR, "Required input 'country' not found",
         DMNMessageType.REQ_NOT_FOUND, null);
     var result = new DMNResultImpl(null);
@@ -35,9 +35,9 @@ class TestDmnResultUtils {
     result.addDecisionResult(new DMNDecisionResultImpl("_rate", "rate", FAILED, null, List.of(missingInput)));
     result.addMessage(missingInput);
 
-    var dmnResult = DmnResultUtils.of(result);
+    var dmnResult = DmnResultUtils.fromKie(result);
 
-    var messages = DmnMessageUtils.of(List.of(missingInput));
+    var messages = DmnMessageUtils.fromKie(List.of(missingInput));
     assertThat(dmnResult.decisions()).containsExactlyInAnyOrder(
         new Decision("discount", 15, "SUCCEEDED", List.of()),
         new Decision("rate", null, "FAILED", messages));
@@ -46,11 +46,11 @@ class TestDmnResultUtils {
 
   @ParameterizedTest
   @MethodSource("results")
-  void of_givesTheResultAsJson(Object result, Object json) {
+  void fromKie_givesTheResultAsJson(Object result, Object json) {
     var kie = new DMNResultImpl(null);
     kie.addDecisionResult(new DMNDecisionResultImpl("_discount", "discount", SUCCEEDED, result, List.of()));
 
-    var decision = DmnResultUtils.of(kie).decision("discount").orElseThrow();
+    var decision = DmnResultUtils.fromKie(kie).decision("discount").orElseThrow();
 
     assertThat(decision.result()).isEqualTo(json);
   }
