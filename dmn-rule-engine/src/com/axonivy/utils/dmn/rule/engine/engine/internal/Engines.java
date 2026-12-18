@@ -7,10 +7,7 @@ import ch.ivyteam.ivy.environment.Ivy;
 
 public final class Engines {
 
-  private interface Logs {
-    String ENGINE = "Rule engine: the rules are evaluated by the JIT executor of Apache KIE inside the Ivy Engine, "
-        + "they can be edited at runtime.";
-  }
+  private static final String ENGINE_LOG = "Rule engine: Apache KIE evaluates the DMN rules inside the Ivy Engine.";
 
   private static volatile boolean logged;
 
@@ -27,7 +24,7 @@ public final class Engines {
       return;
     }
     try {
-      Ivy.log().info(Logs.ENGINE);
+      Ivy.log().info(ENGINE_LOG);
       logged = true;
     } catch (RuntimeException ex) {
       // no Ivy log outside of a request
