@@ -14,6 +14,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineApiException;
+import com.axonivy.utils.dmn.rule.engine.utils.DmnMessageUtils.EngineTexts;
 
 import ch.ivyteam.ivy.environment.IvyTest;
 
@@ -51,7 +52,7 @@ class TestJitDmnEngine {
   @MethodSource("com.axonivy.utils.dmn.rule.engine.DmnModels#unreadable")
   void evaluate_rejectsAsInvalidModel(String dmn) {
     assertThatThrownBy(() -> engine.evaluate(dmn, Map.of()))
-        .hasMessageNotContaining("DMN: ")
+        .hasMessageNotContaining(EngineTexts.PREFIX)
         .isInstanceOfSatisfying(RuleEngineApiException.class,
             ex -> assertThat(ex.code()).isEqualTo(RuleEngineApiException.INVALID_MODEL));
   }

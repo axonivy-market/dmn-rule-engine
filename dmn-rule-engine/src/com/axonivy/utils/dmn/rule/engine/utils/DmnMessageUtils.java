@@ -10,7 +10,7 @@ import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage.Severity;
 
 public final class DmnMessageUtils {
 
-  private interface EngineTexts {
+  public interface EngineTexts {
     String PREFIX = "DMN: ";
     String NO_FILE = "of DMN file: null - ";
     String READABLE_NO_FILE = "of the DMN file: ";
@@ -26,7 +26,6 @@ public final class DmnMessageUtils {
         .toList();
   }
 
-  /** Strips KIE's "DMN: " prefix and its "null" file name. */
   public static String readable(String text) {
     if (text == null) {
       return "";
