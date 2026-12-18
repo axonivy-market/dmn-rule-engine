@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineTimeoutException;
+import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException.ErrorCode;
 
 import ch.ivyteam.ivy.environment.IvyTest;
 
@@ -39,7 +39,7 @@ class TestBoundedCalls {
   @Test
   void timedOutCall_holdsItsWorkerUntilItEnds() throws Exception {
     assertThatThrownBy(() -> calls.call(this::untilTheEnd, SOON))
-        .isExactlyInstanceOf(RuleEngineTimeoutException.class)
+        .isInstanceOfSatisfying(RuleEngineException.class, ex -> assertThat(ex.code()).isEqualTo(ErrorCode.TIMEOUT))
         .hasMessageContaining("did not answer within 200 ms");
     assertThatThrownBy(() -> calls.call(() -> "next", LATE))
         .isExactlyInstanceOf(RuleEngineException.class)
@@ -56,10 +56,10 @@ class TestBoundedCalls {
     running.await();
 
     assertThatThrownBy(() -> calls.call(() -> "second", SOON))
-        .isExactlyInstanceOf(RuleEngineTimeoutException.class)
+        .isInstanceOfSatisfying(RuleEngineException.class, ex -> assertThat(ex.code()).isEqualTo(ErrorCode.TIMEOUT))
         .hasMessageContaining("no worker was free within 200 ms");
     assertThatThrownBy(() -> calls.call(() -> "third", SOON))
-        .isExactlyInstanceOf(RuleEngineTimeoutException.class)
+        .isInstanceOfSatisfying(RuleEngineException.class, ex -> assertThat(ex.code()).isEqualTo(ErrorCode.TIMEOUT))
         .hasMessageContaining("no worker was free within 200 ms");
 
     end.countDown();
