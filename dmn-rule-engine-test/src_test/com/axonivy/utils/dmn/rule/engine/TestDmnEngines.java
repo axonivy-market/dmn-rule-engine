@@ -81,6 +81,7 @@ class TestDmnEngines {
         .hasMessageContaining(message);
   }
 
+  @SuppressWarnings("unused")
   static Stream<Arguments> failingEngines() {
     return Stream.of(
         argumentSet("slow", engine(TestDmnEngines::slow), RuleEngineTimeoutException.class, "200 ms"),
