@@ -19,7 +19,7 @@ import com.axonivy.utils.dmn.rule.engine.engine.DmnEngine;
 import com.axonivy.utils.dmn.rule.engine.engine.DmnResult;
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineApiException;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineApiException.Code;
+import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineApiException.ErrorCode;
 import com.axonivy.utils.dmn.rule.engine.engine.internal.KieClassLoader;
 import com.axonivy.utils.dmn.rule.engine.utils.DmnMessageUtils;
 import com.axonivy.utils.dmn.rule.engine.utils.DmnResultUtils;
@@ -74,7 +74,7 @@ public final class JitDmnEngine implements DmnEngine {
     } catch (RuntimeException ex) {
       var reason = DmnMessageUtils.readable(ex.getMessage());
       var message = Errors.UNREADABLE_MODEL.formatted(reason);
-      throw RuleEngineApiException.of(Code.INVALID_MODEL, message, ex);
+      throw new RuleEngineApiException(ErrorCode.INVALID_MODEL, message, ex);
     }
   }
 
