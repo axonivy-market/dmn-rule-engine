@@ -23,7 +23,7 @@ import com.axonivy.utils.dmn.rule.engine.engine.DmnResult;
 import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineApiException;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineApiException.Code;
+import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineApiException.ErrorCode;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
 
 import ch.ivyteam.ivy.environment.IvyTest;
@@ -85,7 +85,7 @@ class TestDmnEngines {
           throw new IllegalStateException("out of memory");
         }), RuleEngineException.class, "out of memory"),
         argumentSet("invalid model", engine(() -> {
-          throw RuleEngineApiException.of(Code.INVALID_MODEL, "no DMN");
+          throw new RuleEngineApiException(ErrorCode.INVALID_MODEL, "no DMN");
         }), RuleEngineApiException.class, "no DMN"));
   }
 
