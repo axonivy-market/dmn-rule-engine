@@ -26,9 +26,9 @@ public final class Engines {
     if (logged) {
       return;
     }
-    logged = true;
     try {
       Ivy.log().info(Logs.ENGINE);
+      logged = true;
     } catch (RuntimeException ex) {
       // no Ivy log outside of a request
     }
