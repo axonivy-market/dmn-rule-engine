@@ -26,6 +26,10 @@ public final class DmnMessageUtils {
         .toList();
   }
 
+  public static boolean hasErrors(List<DmnMessage> messages) {
+    return messages.stream().anyMatch(DmnMessage::isError);
+  }
+
   public static String readable(String text) {
     if (text == null) {
       return "";

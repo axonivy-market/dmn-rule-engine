@@ -3,6 +3,7 @@ package com.axonivy.utils.dmn.rule.engine;
 import static com.axonivy.utils.dmn.rule.engine.DmnModels.NO_DMN;
 import static com.axonivy.utils.dmn.rule.engine.DmnModels.TWO_DECISIONS;
 import static com.axonivy.utils.dmn.rule.engine.DmnModels.discount;
+import static com.axonivy.utils.dmn.rule.engine.utils.DmnMessageUtils.hasErrors;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.params.provider.Arguments.argumentSet;
@@ -36,8 +37,8 @@ class TestDmnEngines {
 
     var decision = client.evaluate(discount(), input).decision("discount").orElseThrow();
 
-    assertThat(client.validate(discount()).valid()).isTrue();
-    assertThat(client.validate(NO_DMN).valid()).isFalse();
+    assertThat(hasErrors(client.validate(discount()))).isFalse();
+    assertThat(hasErrors(client.validate(NO_DMN))).isTrue();
     assertThat(decision.result()).hasToString("15");
   }
 
