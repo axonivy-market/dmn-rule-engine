@@ -56,6 +56,9 @@ public final class BoundedCalls {
   }
 
   public <T> T call(Callable<T> call, long timeoutMillis) {
+    if (Thread.currentThread().isInterrupted()) {
+      throw new RuleEngineException(Errors.ABORTED);
+    }
     if (onWorker.get() != null) {
       return callOnThisWorker(call);
     }

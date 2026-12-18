@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -89,6 +91,42 @@ class TestBoundedCalls {
     }, LATE);
 
     assertThat(workers.get(0)).isSameAs(workers.get(1));
+  }
+
+  @Test
+  void interruptedCaller_isRefusedBeforeItsCallRuns() {
+    var ran = new AtomicBoolean();
+    Thread.currentThread().interrupt();
+    try {
+      assertThatThrownBy(() -> calls.call(() -> ran.getAndSet(true), LATE))
+          .isExactlyInstanceOf(RuleEngineException.class)
+          .hasMessageContaining("aborted");
+      assertThat(Thread.currentThread().isInterrupted()).isTrue();
+    } finally {
+      Thread.interrupted();
+    }
+    assertThat(ran).isFalse();
+  }
+
+  @Test
+  void callerInterruptedWhileItWaits_isAborted() throws Exception {
+    var failure = new AtomicReference<RuntimeException>();
+    var stillInterrupted = new AtomicBoolean();
+    var caller = start(() -> {
+      try {
+        calls.call(this::untilTheEnd, LATE);
+      } catch (RuntimeException ex) {
+        failure.set(ex);
+        stillInterrupted.set(Thread.currentThread().isInterrupted());
+      }
+    });
+    running.await();
+
+    caller.interrupt();
+    caller.join();
+
+    assertThat(failure.get()).isExactlyInstanceOf(RuleEngineException.class).hasMessageContaining("aborted");
+    assertThat(stillInterrupted).isTrue();
   }
 
   /** Like KIE, it ignores the interrupt. */
