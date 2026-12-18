@@ -1,42 +1,29 @@
 package com.axonivy.utils.dmn.rule.engine.engine.exception;
 
-import java.util.List;
-
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
-
 public class RuleEngineApiException extends RuleEngineException {
 
   private static final long serialVersionUID = 1L;
 
-  public static final String INVALID_MODEL = "INVALID_MODEL";
-  public static final String UNKNOWN = "UNKNOWN";
+  public enum Code {
+    INVALID_MODEL
+  }
 
-  private final String code;
-  private final transient List<DmnMessage> details;
+  private final Code code;
 
-  public RuleEngineApiException(String code, String message, List<DmnMessage> details, Throwable cause) {
+  public RuleEngineApiException(Code code, String message, Throwable cause) {
     super(message, cause);
-    this.code = code == null ? UNKNOWN : code;
-    this.details = details == null ? List.of() : List.copyOf(details);
+    this.code = code;
   }
 
-  public static RuleEngineApiException of(String code, String message) {
-    return of(code, message, null, null);
+  public static RuleEngineApiException of(Code code, String message) {
+    return of(code, message, null);
   }
 
-  public static RuleEngineApiException of(String code, String message, List<DmnMessage> details) {
-    return of(code, message, details, null);
+  public static RuleEngineApiException of(Code code, String message, Throwable cause) {
+    return new RuleEngineApiException(code, message, cause);
   }
 
-  public static RuleEngineApiException of(String code, String message, List<DmnMessage> details, Throwable cause) {
-    return new RuleEngineApiException(code, message, details, cause);
-  }
-
-  public String code() {
+  public Code code() {
     return code;
-  }
-
-  public List<DmnMessage> details() {
-    return details == null ? List.of() : details;
   }
 }
