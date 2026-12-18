@@ -7,7 +7,6 @@ import java.util.function.Supplier;
 import org.apache.commons.lang3.StringUtils;
 
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
-import com.axonivy.utils.dmn.rule.engine.engine.entity.ValidationResult;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
 
 public class RuleEngineClient {
@@ -30,10 +29,8 @@ public class RuleEngineClient {
     return new Builder();
   }
 
-  public ValidationResult validate(String dmn) {
-    List<DmnMessage> messages = call(() -> engine.validate(dmn == null ? "" : dmn));
-    boolean valid = messages.stream().noneMatch(DmnMessage::isError);
-    return new ValidationResult(valid, messages);
+  public List<DmnMessage> validate(String dmn) {
+    return call(() -> engine.validate(dmn == null ? "" : dmn));
   }
 
   public DmnResult evaluate(String dmn, Map<String, Object> input) {
