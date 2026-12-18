@@ -56,7 +56,7 @@ public final class JitDmnEngine implements DmnEngine {
 
       DMNContext context = new DynamicDMNContextBuilder(runtime.newContext(), model).populateContextWith(input);
       DMNResult result = runtime.evaluateAll(model, context);
-      return DmnResultUtils.of(result);
+      return DmnResultUtils.fromKie(result);
     });
   }
 

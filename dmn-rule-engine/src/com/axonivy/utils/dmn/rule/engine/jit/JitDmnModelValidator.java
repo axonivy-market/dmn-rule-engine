@@ -33,6 +33,6 @@ public final class JitDmnModelValidator {
     var checks = Validator.INSTANCE.validateUsing(VALIDATE_SCHEMA, VALIDATE_MODEL, VALIDATE_COMPILATION,
         ANALYZE_DECISION_TABLE);
     List<DMNMessage> messages = checks.theseModels(new StringReader(dmn));
-    return DmnMessageUtils.of(messages);
+    return DmnMessageUtils.fromKie(messages);
   }
 }
