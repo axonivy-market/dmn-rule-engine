@@ -13,7 +13,7 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
  * @param sourceId id of the DMN element it belongs to
  */
 @JsonInclude(Include.NON_NULL)
-public record DMNErrorMessage(Severity severity, String message, String type, String sourceId) {
+public record DmnMessage(Severity severity, String message, String type, String sourceId) {
 
   public enum Severity {
     ERROR,

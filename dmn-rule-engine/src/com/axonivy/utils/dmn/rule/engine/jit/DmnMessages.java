@@ -5,8 +5,8 @@ import java.util.List;
 import org.kie.api.builder.Message.Level;
 import org.kie.dmn.api.core.DMNMessage;
 
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DMNErrorMessage;
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DMNErrorMessage.Severity;
+import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
+import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage.Severity;
 
 /** Turns the messages of Apache KIE into errors and warnings; its INFO messages are left out. */
 public final class DmnMessages {
@@ -19,7 +19,7 @@ public final class DmnMessages {
 
   private DmnMessages() {}
 
-  public static List<DMNErrorMessage> of(List<DMNMessage> messages) {
+  public static List<DmnMessage> of(List<DMNMessage> messages) {
     return messages.stream()
         .filter(message -> message.getLevel() != Level.INFO)
         .map(DmnMessages::message)
@@ -39,8 +39,8 @@ public final class DmnMessages {
     return readable.replace(EngineTexts.NO_FILE, EngineTexts.READABLE_NO_FILE);
   }
 
-  private static DMNErrorMessage message(DMNMessage message) {
-    return new DMNErrorMessage(severity(message.getLevel()), readable(message.getText()),
+  private static DmnMessage message(DMNMessage message) {
+    return new DmnMessage(severity(message.getLevel()), readable(message.getText()),
         message.getMessageType() == null ? null : message.getMessageType().name(), message.getSourceId());
   }
 

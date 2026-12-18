@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import com.axonivy.utils.dmn.rule.engine.engine.DmnEngine;
 import com.axonivy.utils.dmn.rule.engine.engine.DmnResult;
 import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DMNErrorMessage;
+import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
 import com.axonivy.utils.dmn.rule.engine.engine.entity.ValidationResult;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineApiException;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
@@ -49,7 +49,7 @@ class TestDmnEngines {
     ValidationResult result = RuleEngine.client().validate(discount());
 
     assertThat(result.valid()).as("the real engine of Apache KIE").isTrue();
-    assertThat(result.messages()).noneMatch(DMNErrorMessage::isError);
+    assertThat(result.messages()).noneMatch(DmnMessage::isError);
   }
 
   @Test
@@ -57,7 +57,7 @@ class TestDmnEngines {
     ValidationResult result = RuleEngine.client().validate(NO_DMN);
 
     assertThat(result.valid()).isFalse();
-    assertThat(result.messages()).filteredOn(DMNErrorMessage::isError).extracting(DMNErrorMessage::message)
+    assertThat(result.messages()).filteredOn(DmnMessage::isError).extracting(DmnMessage::message)
         .anySatisfy(text -> assertThat(text).contains("Cannot find the declaration of element 'definitions'")
             .doesNotStartWith("DMN: "));
   }
@@ -139,7 +139,7 @@ class TestDmnEngines {
     return new DmnEngine() {
 
       @Override
-      public List<DMNErrorMessage> validate(String dmn) {
+      public List<DmnMessage> validate(String dmn) {
         return List.of();
       }
 

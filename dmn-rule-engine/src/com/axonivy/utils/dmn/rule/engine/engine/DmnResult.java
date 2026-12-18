@@ -3,7 +3,7 @@ package com.axonivy.utils.dmn.rule.engine.engine;
 import java.util.List;
 import java.util.Optional;
 
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DMNErrorMessage;
+import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
 
 /**
  * The DMN engine evaluates every decision of the model, whatever decision is asked for.
@@ -11,14 +11,14 @@ import com.axonivy.utils.dmn.rule.engine.engine.entity.DMNErrorMessage;
  * @param messages the errors and warnings of all decisions; a decision that was not asked for may fail, e.g. for want of an
  *          input, without harming the one that was
  */
-public record DmnResult(List<Decision> decisions, List<DMNErrorMessage> messages) {
+public record DmnResult(List<Decision> decisions, List<DmnMessage> messages) {
 
-  public record Decision(String name, Object result, String status, List<DMNErrorMessage> messages) {
+  public record Decision(String name, Object result, String status, List<DmnMessage> messages) {
 
     public static final String SUCCEEDED = "SUCCEEDED";
 
     public boolean succeeded() {
-      return SUCCEEDED.equals(status) && messages.stream().noneMatch(DMNErrorMessage::isError);
+      return SUCCEEDED.equals(status) && messages.stream().noneMatch(DmnMessage::isError);
     }
   }
 
