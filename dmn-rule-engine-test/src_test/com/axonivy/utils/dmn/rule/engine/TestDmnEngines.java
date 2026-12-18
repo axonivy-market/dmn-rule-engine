@@ -90,7 +90,7 @@ class TestDmnEngines {
   @SuppressWarnings("unused")
   static Stream<Arguments> failingEngines() {
     return Stream.of(
-        argumentSet("slow", engine(TestDmnEngines::slow), null, "200 ms"),
+        argumentSet("slow", engine(TestDmnEngines::slow), ErrorCode.TIMEOUT, "200 ms"),
         argumentSet("broken", engine(() -> {
           throw new IllegalStateException("out of memory");
         }), null, "out of memory"),

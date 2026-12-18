@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.apache.commons.lang3.StringUtils;
 
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineTimeoutException;
+import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException.ErrorCode;
 
 import ch.ivyteam.ivy.environment.Ivy;
 
@@ -77,12 +77,12 @@ public final class BoundedCalls {
     } catch (TimeoutException ex) {
       State left = leave(task, tracked);
       if (left == State.WAITING) {
-        throw new RuleEngineTimeoutException(Errors.NO_WORKER.formatted(timeoutMillis), ex);
+        throw new RuleEngineException(ErrorCode.TIMEOUT, Errors.NO_WORKER.formatted(timeoutMillis), ex);
       }
       if (left == State.RUNNING) {
         warn(HELD_LOG.formatted(heldWorkers.get(), workers));
       }
-      throw new RuleEngineTimeoutException(Errors.TIMEOUT.formatted(timeoutMillis), ex);
+      throw new RuleEngineException(ErrorCode.TIMEOUT, Errors.TIMEOUT.formatted(timeoutMillis), ex);
     } catch (InterruptedException ex) {
       leave(task, tracked);
       Thread.currentThread().interrupt();
