@@ -22,9 +22,8 @@ import com.axonivy.utils.dmn.rule.engine.engine.DmnEngine;
 import com.axonivy.utils.dmn.rule.engine.engine.DmnResult;
 import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineApiException;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineApiException.ErrorCode;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
+import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException.ErrorCode;
 
 import ch.ivyteam.ivy.environment.IvyTest;
 
@@ -70,12 +69,11 @@ class TestDmnEngines {
 
   @ParameterizedTest
   @MethodSource("failingEngines")
-  void failingEngine_throwsRuleEngineException(DmnEngine engine, Class<? extends RuleEngineException> error,
-      String message) {
+  void failingEngine_throwsRuleEngineException(DmnEngine engine, ErrorCode code, String message) {
     var client = RuleEngineClient.builder().engine(engine).build();
 
-    assertThatThrownBy(() -> client.evaluate(NO_DMN, Map.of())).isExactlyInstanceOf(error)
-        .hasMessageContaining(message);
+    assertThatThrownBy(() -> client.evaluate(NO_DMN, Map.of())).hasMessageContaining(message)
+        .isInstanceOfSatisfying(RuleEngineException.class, ex -> assertThat(ex.code()).isEqualTo(code));
   }
 
   @SuppressWarnings("unused")
@@ -83,10 +81,10 @@ class TestDmnEngines {
     return Stream.of(
         argumentSet("broken", engine(() -> {
           throw new IllegalStateException("out of memory");
-        }), RuleEngineException.class, "out of memory"),
+        }), null, "out of memory"),
         argumentSet("invalid model", engine(() -> {
-          throw new RuleEngineApiException(ErrorCode.INVALID_MODEL, "no DMN");
-        }), RuleEngineApiException.class, "no DMN"));
+          throw new RuleEngineException(ErrorCode.INVALID_MODEL, "no DMN", null);
+        }), ErrorCode.INVALID_MODEL, "no DMN"));
   }
 
   private static DmnEngine engine(Supplier<DmnResult> evaluate) {
