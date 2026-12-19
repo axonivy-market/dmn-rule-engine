@@ -5,8 +5,7 @@ public class RuleEngineException extends RuntimeException {
   private static final long serialVersionUID = 1L;
 
   public enum ErrorCode {
-    INVALID_MODEL,
-    TIMEOUT
+    INVALID_MODEL
   }
 
   private final ErrorCode code;

@@ -2,30 +2,27 @@ package com.axonivy.utils.dmn.rule.engine.engine;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
-import com.axonivy.utils.dmn.rule.engine.Constants;
+import org.apache.commons.lang3.StringUtils;
+
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
-import com.axonivy.utils.dmn.rule.engine.engine.internal.BoundedCalls;
+import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
 
 public class RuleEngineClient {
 
   private interface Errors {
+    String FAILED = "The DMN engine failed: %s";
     String NO_ENGINE = "A client needs a DMN engine.";
-    String NO_TIMEOUT = "The timeout must be more than 0 ms, not %d ms.";
   }
 
-  private static final BoundedCalls CALLS =
-      new BoundedCalls(Constants.MAX_RUNNING_CALLS, Constants.MAX_WAITING_CALLS);
-
   private final DmnEngine engine;
-  private final long timeoutMillis;
 
   private RuleEngineClient(Builder builder) {
     if (builder.engine == null) {
       throw new IllegalStateException(Errors.NO_ENGINE);
     }
     this.engine = builder.engine;
-    this.timeoutMillis = builder.timeoutMillis;
   }
 
   public static Builder builder() {
@@ -33,30 +30,32 @@ public class RuleEngineClient {
   }
 
   public List<DmnMessage> validate(String dmn) {
-    return CALLS.call(() -> engine.validate(dmn == null ? "" : dmn), timeoutMillis);
+    return call(() -> engine.validate(dmn == null ? "" : dmn));
   }
 
   public DmnResult evaluate(String dmn, Map<String, Object> input) {
-    return CALLS.call(() -> engine.evaluate(dmn, input == null ? Map.of() : input), timeoutMillis);
+    return call(() -> engine.evaluate(dmn, input == null ? Map.of() : input));
+  }
+
+  private static <T> T call(Supplier<T> call) {
+    try {
+      return call.get();
+    } catch (RuleEngineException ex) {
+      throw ex;
+    } catch (RuntimeException ex) {
+      var reason = StringUtils.defaultIfBlank(ex.getMessage(), ex.toString());
+      throw new RuleEngineException(Errors.FAILED.formatted(reason), ex);
+    }
   }
 
   public static final class Builder {
 
     private DmnEngine engine;
-    private long timeoutMillis = Constants.TIMEOUT_MILLIS;
 
     private Builder() {}
 
     public Builder engine(DmnEngine engine) {
       this.engine = engine;
-      return this;
-    }
-
-    public Builder timeoutMillis(long timeoutMillis) {
-      if (timeoutMillis <= 0) {
-        throw new IllegalArgumentException(Errors.NO_TIMEOUT.formatted(timeoutMillis));
-      }
-      this.timeoutMillis = timeoutMillis;
       return this;
     }
 
