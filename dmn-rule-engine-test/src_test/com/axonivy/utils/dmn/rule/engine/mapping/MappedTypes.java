@@ -32,6 +32,10 @@ public final class MappedTypes {
 
   private MappedTypes() {}
 
+  public static MappedType value(DmnType type) {
+    return new MappedType.Value(type);
+  }
+
   /** @param name of an item definition above or of a built-in type */
   public static MappedType type(String name) {
     return MappedType.of(kieType(name));
