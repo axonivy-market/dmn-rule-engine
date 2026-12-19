@@ -8,25 +8,31 @@ import java.math.BigInteger;
 import java.time.temporal.Temporal;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
+import com.axonivy.utils.dmn.rule.engine.mapping.internal.DataClassProperties;
 import com.axonivy.utils.dmn.rule.engine.mapping.internal.Temporals;
 import com.axonivy.utils.dmn.rule.engine.utils.FieldPathUtils;
 import com.axonivy.utils.dmn.rule.engine.utils.TypeUtils;
 
 /**
- * Between process data and the JSON values of the DMN engine. An input follows the type the model declares. A result
- * follows the type of its field.
+ * Between process data and the JSON values of the DMN engine. An input follows the type the model declares: a data
+ * class gives the components of its structure and nothing else. A result follows the type of its field: a structure
+ * becomes a new object of the data class of the field.
  */
 public final class ValueConverter {
 
   private interface Errors {
     String UNSUPPORTED_FIELD = "the field%s has the type %s. Supported are String, Boolean, Number (Integer, Long, "
         + "Double, BigDecimal and the like), Date, Time, DateTime, java.util.Date, LocalDate, LocalTime, "
-        + "LocalDateTime and lists.";
+        + "LocalDateTime, data classes and lists.";
     String UNSUPPORTED_TYPE = "the model declares the type %s, which is not supported%s";
     String MISMATCH = "The value '%s' (%s) cannot be converted to %s%s";
+    String NO_FIELD = "the data class %s has no field '%s'%s";
+    String NOT_CREATED = "Cannot create an object of the data class %s: %s";
     String WRONG_TYPE = "the model declares a %s%s, but the value has the type %s";
   }
 
@@ -46,7 +52,7 @@ public final class ValueConverter {
       this.actual = value.getClass().getSimpleName();
     }
 
-    /** @return e.g. <code>[1]</code>; empty for the value itself */
+    /** @return e.g. <code>positions[0].city</code>; empty for the value itself */
     public String path() {
       return path;
     }
@@ -66,7 +72,7 @@ public final class ValueConverter {
 
   /**
    * @param type the type the model declares for the value
-   * @return a String, a Number, a Boolean, an ISO text for a date or a time, a List, or null
+   * @return a String, a Number, a Boolean, an ISO text for a date or a time, a Map for a structure, a List, or null
    * @throws WrongType if the value, or a part of it, does not fit the type
    */
   public static Object toJson(Object value, MappedType type) {
@@ -79,6 +85,7 @@ public final class ValueConverter {
     }
     return switch (type) {
       case MappedType.Value simple -> valueToJson(value, simple.type(), path);
+      case MappedType.Structure structure -> structureToJson(value, structure, path);
       case MappedType.ListOf list -> listToJson(value, list, path);
       case MappedType.Any _, MappedType.Unsupported _ -> throw new IllegalArgumentException(
           Errors.UNSUPPORTED_TYPE.formatted(type.label(), FieldPathUtils.at(path)));
@@ -94,6 +101,28 @@ public final class ValueConverter {
       throw new WrongType(path, type.dmnName(), value);
     }
     return value;
+  }
+
+  private static Map<String, Object> structureToJson(Object value, MappedType.Structure structure, String path) {
+    if (!(value instanceof Map<?, ?>) && !TypeUtils.isDataClass(value.getClass())) {
+      throw new WrongType(path, structure.label(), value);
+    }
+    var json = new LinkedHashMap<String, Object>();
+    structure.components().forEach((name, type) -> {
+      String componentPath = FieldPathUtils.join(path, name);
+      json.put(name, toJson(component(value, name, componentPath), type, componentPath));
+    });
+    return json;
+  }
+
+  private static Object component(Object value, String name, String path) {
+    if (value instanceof Map<?, ?> map) {
+      return map.get(name);
+    }
+    return DataClassProperties.find(value.getClass(), name)
+        .orElseThrow(() -> new IllegalArgumentException(
+            Errors.NO_FIELD.formatted(value.getClass().getSimpleName(), name, FieldPathUtils.at(path))))
+        .read(value);
   }
 
   private static List<Object> listToJson(Object value, MappedType.ListOf list, String path) {
@@ -136,6 +165,9 @@ public final class ValueConverter {
     var type = DmnType.ofJava(target);
     if (type.isPresent()) {
       return valueFromJson(json, type.get(), raw, path);
+    }
+    if (TypeUtils.isDataClass(raw)) {
+      return dataClassFromJson(json, raw, path);
     }
     throw unsupportedField(target, path);
   }
@@ -186,13 +218,39 @@ public final class ValueConverter {
     return ch.ivyteam.ivy.scripting.objects.List.create((Class<Object>) element, values);
   }
 
-  /** @return whether a field of the type can take a result: a value or a list of them */
+  private static Object dataClassFromJson(Object json, Class<?> dataClass, String path) {
+    if (json == null) {
+      return null;
+    }
+    if (!(json instanceof Map<?, ?> entries)) {
+      throw mismatch(json, dataClass, path, null);
+    }
+    Object object = newObject(dataClass);
+    for (var entry : entries.entrySet()) {
+      String name = String.valueOf(entry.getKey());
+      String componentPath = FieldPathUtils.join(path, name);
+      var property = DataClassProperties.find(dataClass, name).orElseThrow(() -> new IllegalArgumentException(
+          Errors.NO_FIELD.formatted(dataClass.getSimpleName(), name, FieldPathUtils.at(componentPath))));
+      property.write(object, fromJson(entry.getValue(), property.type(), componentPath));
+    }
+    return object;
+  }
+
+  private static Object newObject(Class<?> dataClass) {
+    try {
+      return dataClass.getDeclaredConstructor().newInstance();
+    } catch (ReflectiveOperationException ex) {
+      throw new IllegalArgumentException(Errors.NOT_CREATED.formatted(dataClass.getSimpleName(), ex.getMessage()), ex);
+    }
+  }
+
+  /** @return whether a field of the type can take a result: a value, a data class or a list of them */
   public static boolean isMapped(Type type) {
     Class<?> raw = TypeUtils.rawType(type);
     if (Collection.class.isAssignableFrom(raw)) {
       return type instanceof ParameterizedType parameterized && isMapped(parameterized.getActualTypeArguments()[0]);
     }
-    return DmnType.ofJava(type).isPresent();
+    return DmnType.ofJava(type).isPresent() || TypeUtils.isDataClass(raw);
   }
 
   /** @throws ArithmeticException if the number has decimals or is too large for a whole number type */

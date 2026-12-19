@@ -14,7 +14,9 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
@@ -23,6 +25,9 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.axonivy.utils.dmn.rule.engine.mapping.ValueConverter.WrongType;
+import com.axonivy.utils.dmn.rule.engine.test.Address;
+import com.axonivy.utils.dmn.rule.engine.test.Customer;
+import com.axonivy.utils.dmn.rule.engine.test.Recommendation;
 import com.axonivy.utils.dmn.rule.engine.test.Segment;
 import com.axonivy.utils.dmn.rule.engine.test.TestData;
 
@@ -47,6 +52,23 @@ class TestValueConverter {
     assertThat(ValueConverter.toJson(new String[] {"vip"}, type("tNames"))).isEqualTo(List.of("vip"));
   }
 
+  @Test
+  void toJson_ofADataClass_givesTheComponentsOfTheStructure() {
+    assertThat(ValueConverter.toJson(customer(), type("tCustomer"))).isEqualTo(Map.of("name", "Jane Doe",
+        "birthday", "1985-03-07", "tags", List.of("vip", "newsletter"), "address", Map.of("city", "Zug")));
+    assertThat(ValueConverter.toJson(List.of(new Address()), type("tAddresses")))
+        .isEqualTo(List.of(nullValued("city")));
+  }
+
+  @Test
+  void toJson_ofAStructureThatContainsItself() {
+    var next = nullValued("next");
+    next.put("name", "b");
+
+    assertThat(ValueConverter.toJson(Map.of("name", "a", "next", Map.of("name", "b")), type("tNode")))
+        .isEqualTo(Map.of("name", "a", "next", next));
+  }
+
   @ParameterizedTest
   @MethodSource("wrongValues")
   void toJson_refusesAValueThatDoesNotFit(Object value, MappedType type, Class<?> failure, String message) {
@@ -67,12 +89,26 @@ class TestValueConverter {
   }
 
   @Test
+  void fromJson_ofAStructure_fillsANewObjectOfTheDataClass() {
+    var json = Map.of("product", "Gold offer", "score", new BigDecimal("2.5"), "validUntil", "2027-01-31");
+
+    var recommendation = (Recommendation) ValueConverter.fromJson(json, Recommendation.class);
+
+    assertThat(recommendation.getProduct()).isEqualTo("Gold offer");
+    assertThat(recommendation.getScore()).isEqualTo(2.5);
+    assertThat(recommendation.getValidUntil()).isEqualTo(new Date(2027, 1, 31));
+    assertThat(ValueConverter.fromJson(null, Recommendation.class)).isNull();
+  }
+
+  @Test
   @SuppressWarnings("unchecked")
   void fromJson_ofAList_fillsTheListOfTheField() throws NoSuchMethodException {
     Object labels = ValueConverter.fromJson(List.of("a", "b"), field("Labels"));
+    Object positions = ValueConverter.fromJson(List.of(Map.of("city", "Bern")), field("Positions"));
 
     assertThat(labels).isInstanceOf(ch.ivyteam.ivy.scripting.objects.List.class);
     assertThat((List<String>) labels).containsExactly("a", "b");
+    assertThat((List<Address>) positions).singleElement().extracting(Address::getCity).isEqualTo("Bern");
   }
 
   @ParameterizedTest
@@ -113,8 +149,14 @@ class TestValueConverter {
             "the model declares a date, but the value has the type Time"),
         argumentSet("an enum for a text", Segment.GOLD, value(DmnType.STRING), wrong,
             "the model declares a string, but the value has the type Segment"),
+        argumentSet("a text for a structure", "Gold", type("tAddress"), wrong,
+            "the model declares a structure, but the value has the type String"),
         argumentSet("an element of a list", List.of("a", 7), type("tNames"), wrong,
             "the model declares a string in '[1]', but the value has the type Integer"),
+        argumentSet("a component of a structure", Map.of("birthday", "1985-03-07"), type("tCustomer"), wrong,
+            "the model declares a date in 'birthday', but the value has the type String"),
+        argumentSet("a component the data class lacks", new Address(), type("tPostalAddress"), unsupported,
+            "the data class Address has no field 'zip' in 'zip'"),
         argumentSet("a type that is not supported", "P1D", type("days and time duration"), unsupported,
             "the model declares the type days and time duration, which is not supported"),
         argumentSet("no type", "P1D", type("Any"), unsupported,
@@ -158,6 +200,10 @@ class TestValueConverter {
         argumentSet("no ISO date", "soon", Date.class, "The value 'soon' (String) cannot be converted to Date"),
         argumentSet("a time for a date", "18:30:00", Date.class, "cannot be converted to Date"),
         argumentSet("a text for a list", "Zug", field("Labels"), "cannot be converted to"),
+        argumentSet("a component", Map.of("score", "high"), Recommendation.class,
+            "The value 'high' (String) cannot be converted to Double in 'score'"),
+        argumentSet("a component the data class lacks", Map.of("rating", 5), Recommendation.class,
+            "the data class Recommendation has no field 'rating' in 'rating'"),
         argumentSet("a duration", null, Duration.class, "the field has the type Duration. Supported are String"),
         argumentSet("an enum", null, Segment.class, "the field has the type Segment."),
         argumentSet("Object", null, Object.class, "the field has the type Object."),
@@ -165,7 +211,26 @@ class TestValueConverter {
             "the field has the type List."));
   }
 
+  private static Customer customer() {
+    var address = new Address();
+    address.setCity("Zug");
+    address.setCountry("CH");
+    var customer = new Customer();
+    customer.setName("Jane Doe");
+    customer.setAge(41);
+    customer.setBirthday(new Date(1985, 3, 7));
+    customer.setTags(ch.ivyteam.ivy.scripting.objects.List.create(String.class, List.of("vip", "newsletter")));
+    customer.setAddress(address);
+    return customer;
+  }
+
   private static Type field(String name) throws NoSuchMethodException {
     return TestData.class.getMethod("get" + name).getGenericReturnType();
+  }
+
+  private static Map<String, Object> nullValued(String key) {
+    var map = new HashMap<String, Object>();
+    map.put(key, null);
+    return map;
   }
 }

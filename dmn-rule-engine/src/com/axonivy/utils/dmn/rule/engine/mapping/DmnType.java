@@ -17,7 +17,7 @@ import ch.ivyteam.ivy.scripting.objects.Date;
 import ch.ivyteam.ivy.scripting.objects.DateTime;
 import ch.ivyteam.ivy.scripting.objects.Time;
 
-/** A type of DMN that values of process data are mapped to. */
+/** A type of DMN that values of process data are mapped to. Structures and lists are in {@link MappedType}. */
 public enum DmnType {
 
   STRING(BuiltInType.STRING),
