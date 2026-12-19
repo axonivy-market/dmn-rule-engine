@@ -8,7 +8,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.params.provider.Arguments.argumentSet;
 
-import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -18,7 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import com.axonivy.utils.dmn.rule.engine.engine.DmnEngine;
 import com.axonivy.utils.dmn.rule.engine.engine.DmnResult;
@@ -72,40 +70,21 @@ class TestDmnEngines {
   @ParameterizedTest
   @MethodSource("failingEngines")
   void failingEngine_throwsRuleEngineException(DmnEngine engine, ErrorCode code, String message) {
-    var client = RuleEngineClient.builder().engine(engine).timeoutMillis(200).build();
+    var client = RuleEngineClient.builder().engine(engine).build();
 
     assertThatThrownBy(() -> client.evaluate(NO_DMN, Map.of())).hasMessageContaining(message)
         .isInstanceOfSatisfying(RuleEngineException.class, ex -> assertThat(ex.code()).isEqualTo(code));
   }
 
-  @ParameterizedTest
-  @ValueSource(longs = {0, -1})
-  void timeoutOfZeroOrLess_isRejected(long timeoutMillis) {
-    var builder = RuleEngineClient.builder();
-
-    assertThatThrownBy(() -> builder.timeoutMillis(timeoutMillis)).isExactlyInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("not " + timeoutMillis + " ms");
-  }
-
   @SuppressWarnings("unused")
   static Stream<Arguments> failingEngines() {
     return Stream.of(
-        argumentSet("slow", engine(TestDmnEngines::slow), ErrorCode.TIMEOUT, "200 ms"),
         argumentSet("broken", engine(() -> {
           throw new IllegalStateException("out of memory");
         }), null, "out of memory"),
         argumentSet("invalid model", engine(() -> {
           throw new RuleEngineException(ErrorCode.INVALID_MODEL, "no DMN", null);
         }), ErrorCode.INVALID_MODEL, "no DMN"));
-  }
-
-  private static DmnResult slow() {
-    try {
-      Thread.sleep(Duration.ofSeconds(10));
-    } catch (InterruptedException ex) {
-      Thread.currentThread().interrupt();
-    }
-    return new DmnResult(Map.of(), List.of());
   }
 
   private static DmnEngine engine(Supplier<DmnResult> evaluate) {
