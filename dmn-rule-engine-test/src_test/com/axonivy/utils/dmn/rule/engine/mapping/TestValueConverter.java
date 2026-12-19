@@ -24,6 +24,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.axonivy.utils.dmn.rule.engine.mapping.ValueConverter.WrongType;
 import com.axonivy.utils.dmn.rule.engine.test.Segment;
+import com.axonivy.utils.dmn.rule.engine.test.TestData;
 
 import ch.ivyteam.ivy.scripting.objects.Date;
 import ch.ivyteam.ivy.scripting.objects.DateTime;
@@ -38,6 +39,14 @@ class TestValueConverter {
     assertThat(ValueConverter.toJson(data, value(type))).isEqualTo(json);
   }
 
+  @Test
+  void toJson_ofAList_givesItsElements() {
+    var tags = ch.ivyteam.ivy.scripting.objects.List.create(String.class, List.of("vip", "newsletter"));
+
+    assertThat(ValueConverter.toJson(tags, type("tNames"))).isEqualTo(List.of("vip", "newsletter"));
+    assertThat(ValueConverter.toJson(new String[] {"vip"}, type("tNames"))).isEqualTo(List.of("vip"));
+  }
+
   @ParameterizedTest
   @MethodSource("wrongValues")
   void toJson_refusesAValueThatDoesNotFit(Object value, MappedType type, Class<?> failure, String message) {
@@ -45,16 +54,25 @@ class TestValueConverter {
   }
 
   @Test
-  void wrongType_saysWhat() {
-    assertThatThrownBy(() -> ValueConverter.toJson(7, value(DmnType.STRING)))
+  void wrongType_saysWhereAndWhat() {
+    assertThatThrownBy(() -> ValueConverter.toJson(List.of("a", 7), type("tNames")))
         .isInstanceOfSatisfying(WrongType.class, wrong -> assertThat(
-            List.of(wrong.declared(), wrong.actual())).containsExactly("string", "Integer"));
+            List.of(wrong.path(), wrong.declared(), wrong.actual())).containsExactly("[1]", "string", "Integer"));
   }
 
   @ParameterizedTest
   @MethodSource("results")
   void fromJson_givesTheTypeOfTheField(Object json, Type field, Object value) {
     assertThat(ValueConverter.fromJson(json, field)).isEqualTo(value);
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void fromJson_ofAList_fillsTheListOfTheField() throws NoSuchMethodException {
+    Object labels = ValueConverter.fromJson(List.of("a", "b"), field("Labels"));
+
+    assertThat(labels).isInstanceOf(ch.ivyteam.ivy.scripting.objects.List.class);
+    assertThat((List<String>) labels).containsExactly("a", "b");
   }
 
   @ParameterizedTest
@@ -95,6 +113,8 @@ class TestValueConverter {
             "the model declares a date, but the value has the type Time"),
         argumentSet("an enum for a text", Segment.GOLD, value(DmnType.STRING), wrong,
             "the model declares a string, but the value has the type Segment"),
+        argumentSet("an element of a list", List.of("a", 7), type("tNames"), wrong,
+            "the model declares a string in '[1]', but the value has the type Integer"),
         argumentSet("a type that is not supported", "P1D", type("days and time duration"), unsupported,
             "the model declares the type days and time duration, which is not supported"),
         argumentSet("no type", "P1D", type("Any"), unsupported,
@@ -127,7 +147,7 @@ class TestValueConverter {
   }
 
   @SuppressWarnings("unused")
-  static Stream<Arguments> wrongResults() {
+  static Stream<Arguments> wrongResults() throws NoSuchMethodException {
     return Stream.of(
         argumentSet("a text for a number", "a lot", Integer.class,
             "The value 'a lot' (String) cannot be converted to Integer"),
@@ -137,8 +157,15 @@ class TestValueConverter {
         argumentSet("a list for a number", List.of(1, 2), Integer.class, "cannot be converted to Integer"),
         argumentSet("no ISO date", "soon", Date.class, "The value 'soon' (String) cannot be converted to Date"),
         argumentSet("a time for a date", "18:30:00", Date.class, "cannot be converted to Date"),
+        argumentSet("a text for a list", "Zug", field("Labels"), "cannot be converted to"),
         argumentSet("a duration", null, Duration.class, "the field has the type Duration. Supported are String"),
         argumentSet("an enum", null, Segment.class, "the field has the type Segment."),
-        argumentSet("Object", null, Object.class, "the field has the type Object."));
+        argumentSet("Object", null, Object.class, "the field has the type Object."),
+        argumentSet("a list without a type of its elements", List.of(), java.util.List.class,
+            "the field has the type List."));
+  }
+
+  private static Type field(String name) throws NoSuchMethodException {
+    return TestData.class.getMethod("get" + name).getGenericReturnType();
   }
 }

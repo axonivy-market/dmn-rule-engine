@@ -1,12 +1,19 @@
 package com.axonivy.utils.dmn.rule.engine.mapping;
 
+import java.lang.reflect.Array;
+import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.temporal.Temporal;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import com.axonivy.utils.dmn.rule.engine.mapping.internal.Temporals;
+import com.axonivy.utils.dmn.rule.engine.utils.FieldPathUtils;
+import com.axonivy.utils.dmn.rule.engine.utils.TypeUtils;
 
 /**
  * Between process data and the JSON values of the DMN engine. An input follows the type the model declares. A result
@@ -15,12 +22,12 @@ import com.axonivy.utils.dmn.rule.engine.mapping.internal.Temporals;
 public final class ValueConverter {
 
   private interface Errors {
-    String UNSUPPORTED_FIELD = "the field has the type %s. Supported are String, Boolean, Number (Integer, Long, "
-        + "Double, BigDecimal and the like), Date, Time, DateTime, java.util.Date, LocalDate, LocalTime and "
-        + "LocalDateTime.";
-    String UNSUPPORTED_TYPE = "the model declares the type %s, which is not supported";
-    String MISMATCH = "The value '%s' (%s) cannot be converted to %s";
-    String WRONG_TYPE = "the model declares a %s, but the value has the type %s";
+    String UNSUPPORTED_FIELD = "the field%s has the type %s. Supported are String, Boolean, Number (Integer, Long, "
+        + "Double, BigDecimal and the like), Date, Time, DateTime, java.util.Date, LocalDate, LocalTime, "
+        + "LocalDateTime and lists.";
+    String UNSUPPORTED_TYPE = "the model declares the type %s, which is not supported%s";
+    String MISMATCH = "The value '%s' (%s) cannot be converted to %s%s";
+    String WRONG_TYPE = "the model declares a %s%s, but the value has the type %s";
   }
 
   /** A value of the process data that does not fit the type the model declares for it. */
@@ -28,13 +35,20 @@ public final class ValueConverter {
 
     private static final long serialVersionUID = 1L;
 
+    private final String path;
     private final String declared;
     private final String actual;
 
-    private WrongType(String declared, Object value) {
-      super(Errors.WRONG_TYPE.formatted(declared, value.getClass().getSimpleName()));
+    private WrongType(String path, String declared, Object value) {
+      super(Errors.WRONG_TYPE.formatted(declared, FieldPathUtils.at(path), value.getClass().getSimpleName()));
+      this.path = path;
       this.declared = declared;
       this.actual = value.getClass().getSimpleName();
+    }
+
+    /** @return e.g. <code>[1]</code>; empty for the value itself */
+    public String path() {
+      return path;
     }
 
     /** @return e.g. <code>date</code> */
@@ -52,29 +66,57 @@ public final class ValueConverter {
 
   /**
    * @param type the type the model declares for the value
-   * @return a String, a Number, a Boolean, an ISO text for a date or a time, or null
-   * @throws WrongType if the value does not fit the type
+   * @return a String, a Number, a Boolean, an ISO text for a date or a time, a List, or null
+   * @throws WrongType if the value, or a part of it, does not fit the type
    */
   public static Object toJson(Object value, MappedType type) {
+    return toJson(value, type, "");
+  }
+
+  private static Object toJson(Object value, MappedType type, String path) {
     if (value == null) {
       return null;
     }
     return switch (type) {
-      case MappedType.Value simple -> valueToJson(value, simple.type());
+      case MappedType.Value simple -> valueToJson(value, simple.type(), path);
+      case MappedType.ListOf list -> listToJson(value, list, path);
       case MappedType.Any _, MappedType.Unsupported _ -> throw new IllegalArgumentException(
-          Errors.UNSUPPORTED_TYPE.formatted(type.label()));
+          Errors.UNSUPPORTED_TYPE.formatted(type.label(), FieldPathUtils.at(path)));
     };
   }
 
-  private static Object valueToJson(Object value, DmnType type) {
+  private static Object valueToJson(Object value, DmnType type, String path) {
     if (type.isTemporal()) {
       return Temporals.of(value).flatMap(temporal -> Temporals.toJson(temporal, type))
-          .orElseThrow(() -> new WrongType(type.dmnName(), value));
+          .orElseThrow(() -> new WrongType(path, type.dmnName(), value));
     }
     if (DmnType.ofJava(value.getClass()).orElse(null) != type) {
-      throw new WrongType(type.dmnName(), value);
+      throw new WrongType(path, type.dmnName(), value);
     }
     return value;
+  }
+
+  private static List<Object> listToJson(Object value, MappedType.ListOf list, String path) {
+    List<Object> items = items(value).orElseThrow(() -> new WrongType(path, list.label(), value));
+    var json = new ArrayList<Object>();
+    for (int index = 0; index < items.size(); index++) {
+      json.add(toJson(items.get(index), list.element(), FieldPathUtils.element(path, index)));
+    }
+    return json;
+  }
+
+  private static Optional<List<Object>> items(Object value) {
+    if (value instanceof Collection<?> collection) {
+      return Optional.of(new ArrayList<>(collection));
+    }
+    if (value.getClass().isArray()) {
+      var items = new ArrayList<Object>();
+      for (int index = 0; index < Array.getLength(value); index++) {
+        items.add(Array.get(value, index));
+      }
+      return Optional.of(items);
+    }
+    return Optional.empty();
   }
 
   /**
@@ -83,30 +125,74 @@ public final class ValueConverter {
    * @throws IllegalArgumentException if the type of the field is not supported, or the value does not fit it
    */
   public static Object fromJson(Object json, Type target) {
-    Optional<DmnType> type = DmnType.ofJava(target);
-    if (type.isEmpty() || !(target instanceof Class<?> field)) {
-      throw unsupportedField(target);
-    }
-    return valueFromJson(json, type.get(), field);
+    return fromJson(json, target, "");
   }
 
-  private static Object valueFromJson(Object json, DmnType type, Class<?> target) {
+  private static Object fromJson(Object json, Type target, String path) {
+    Class<?> raw = TypeUtils.rawType(target);
+    if (Collection.class.isAssignableFrom(raw)) {
+      return listFromJson(json, target, raw, path);
+    }
+    var type = DmnType.ofJava(target);
+    if (type.isPresent()) {
+      return valueFromJson(json, type.get(), raw, path);
+    }
+    throw unsupportedField(target, path);
+  }
+
+  private static Object valueFromJson(Object json, DmnType type, Class<?> target, String path) {
     if (json == null) {
       return null;
     }
     if (type.isTemporal()) {
       Optional<Temporal> temporal = json instanceof String text ? Temporals.parse(text) : Temporals.of(json);
       return temporal.flatMap(value -> Temporals.toField(value, target))
-          .orElseThrow(() -> mismatch(json, target, null));
+          .orElseThrow(() -> mismatch(json, target, path, null));
     }
     if (DmnType.ofJava(json.getClass()).orElse(null) != type) {
-      throw mismatch(json, target, null);
+      throw mismatch(json, target, path, null);
     }
     try {
       return type == DmnType.NUMBER ? toNumber((Number) json, target) : json;
     } catch (ArithmeticException ex) {
-      throw mismatch(json, target, ex);
+      throw mismatch(json, target, path, ex);
     }
+  }
+
+  /** A field of the List of Ivy gets one, any other a java.util.List. */
+  private static Object listFromJson(Object json, Type target, Class<?> raw, String path) {
+    Type element = target instanceof ParameterizedType parameterized
+        ? parameterized.getActualTypeArguments()[0]
+        : Object.class;
+    boolean ivyList = raw == ch.ivyteam.ivy.scripting.objects.List.class;
+    if (!ivyList && !raw.isAssignableFrom(ArrayList.class) || !isMapped(element)) {
+      throw unsupportedField(target, path);
+    }
+    if (json == null) {
+      return null;
+    }
+    if (!(json instanceof List<?> items)) {
+      throw mismatch(json, target, path, null);
+    }
+    var values = new ArrayList<Object>();
+    for (int index = 0; index < items.size(); index++) {
+      values.add(fromJson(items.get(index), element, FieldPathUtils.element(path, index)));
+    }
+    return ivyList ? ivyList(TypeUtils.rawType(element), values) : values;
+  }
+
+  @SuppressWarnings("unchecked")
+  private static Object ivyList(Class<?> element, List<Object> values) {
+    return ch.ivyteam.ivy.scripting.objects.List.create((Class<Object>) element, values);
+  }
+
+  /** @return whether a field of the type can take a result: a value or a list of them */
+  public static boolean isMapped(Type type) {
+    Class<?> raw = TypeUtils.rawType(type);
+    if (Collection.class.isAssignableFrom(raw)) {
+      return type instanceof ParameterizedType parameterized && isMapped(parameterized.getActualTypeArguments()[0]);
+    }
+    return DmnType.ofJava(type).isPresent();
   }
 
   /** @throws ArithmeticException if the number has decimals or is too large for a whole number type */
@@ -159,12 +245,14 @@ public final class ValueConverter {
     return type instanceof Class<?> raw ? raw.getSimpleName() : type.getTypeName();
   }
 
-  private static IllegalArgumentException unsupportedField(Type type) {
-    return new IllegalArgumentException(Errors.UNSUPPORTED_FIELD.formatted(simpleName(type)));
+  private static IllegalArgumentException unsupportedField(Type type, String path) {
+    return new IllegalArgumentException(
+        Errors.UNSUPPORTED_FIELD.formatted(path.isEmpty() ? "" : " '" + path + "'", simpleName(type)));
   }
 
-  private static IllegalArgumentException mismatch(Object json, Type type, Exception cause) {
-    var message = Errors.MISMATCH.formatted(json, json.getClass().getSimpleName(), simpleName(type));
+  private static IllegalArgumentException mismatch(Object json, Type type, String path, Exception cause) {
+    var message = Errors.MISMATCH.formatted(json, json.getClass().getSimpleName(), simpleName(type),
+        FieldPathUtils.at(path));
     return new IllegalArgumentException(message, cause);
   }
 }

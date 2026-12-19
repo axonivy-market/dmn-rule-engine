@@ -3,12 +3,14 @@ package com.axonivy.utils.dmn.rule.engine.mapping;
 import org.kie.dmn.api.core.DMNType;
 import org.kie.dmn.typesafe.DMNTypeUtils;
 
-/** The type of an input or a result: a value, Any, or a type that is not supported. */
-public sealed interface MappedType permits MappedType.Value, MappedType.Any, MappedType.Unsupported {
+/** The type of an input or a result: a value, a list, Any, or a type that is not supported. */
+public sealed interface MappedType
+    permits MappedType.Value, MappedType.ListOf, MappedType.Any, MappedType.Unsupported {
 
+  String LIST_OF = "list of ";
   String ANY = "Any";
 
-  /** @return e.g. <code>date</code> */
+  /** @return e.g. <code>date</code>, <code>list of number</code> */
   String label();
 
   /** @param type as KIE compiled it from the model */
@@ -17,7 +19,12 @@ public sealed interface MappedType permits MappedType.Value, MappedType.Any, Map
     if (DMNTypeUtils.isFEELAny(type)) {
       return new Any();
     }
-    if (type.isCollection() || type.isComposite()) {
+    if (type.isCollection()) {
+      // a list whose item definition spells out the components has no base type: they are its own
+      var element = type.getBaseType() == null ? new Unsupported(type.getName()) : of(type.getBaseType());
+      return new ListOf(element);
+    }
+    if (type.isComposite()) {
       return new Unsupported(type.getName());
     }
     // a type of the model on a built-in type, e.g. tAmount on number
@@ -32,6 +39,14 @@ public sealed interface MappedType permits MappedType.Value, MappedType.Any, Map
     @Override
     public String label() {
       return type.dmnName();
+    }
+  }
+
+  record ListOf(MappedType element) implements MappedType {
+
+    @Override
+    public String label() {
+      return LIST_OF + element.label();
     }
   }
 
