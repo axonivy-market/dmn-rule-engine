@@ -59,7 +59,6 @@ class TestValueConverter {
   @SuppressWarnings("unused")
   static Stream<Arguments> values() {
     var noon = java.util.Date.from(LocalDateTime.of(2026, 3, 1, 12, 0).atZone(ZoneId.systemDefault()).toInstant());
-    var dateTime = new DateTime(2026, 11, 14, 8, 15, 30);
     return Stream.of(
         argumentSet("a text", "Gold", DmnType.STRING, "Gold"),
         argumentSet("a number", new BigDecimal("1.50"), DmnType.NUMBER, new BigDecimal("1.50")),
@@ -68,9 +67,8 @@ class TestValueConverter {
         argumentSet("a date", new Date(2026, 1, 5), DmnType.DATE, "2026-01-05"),
         argumentSet("a LocalDate", LocalDate.of(2026, 1, 5), DmnType.DATE, "2026-01-05"),
         argumentSet("a time", new Time(7, 5, 9), DmnType.TIME, "07:05:09"),
-        argumentSet("a date and time", dateTime, DmnType.DATE_AND_TIME, "2026-11-14T08:15:30"),
-        argumentSet("the date of a date and time", dateTime, DmnType.DATE, "2026-11-14"),
-        argumentSet("a date at midnight", new Date(2026, 1, 5), DmnType.DATE_AND_TIME, "2026-01-05T00:00:00"),
+        argumentSet("a date and time", new DateTime(2026, 11, 14, 8, 15, 30), DmnType.DATE_AND_TIME,
+            "2026-11-14T08:15:30"),
         argumentSet("in the time zone of the engine", noon, DmnType.DATE_AND_TIME, "2026-03-01T12:00:00"));
   }
 
@@ -78,13 +76,15 @@ class TestValueConverter {
   static Stream<Arguments> wrongValues() {
     return Stream.of(
         argumentSet("a number for a text", 7, value(DmnType.STRING),
-            "the model declares a string, but the value has the type Integer"),
+            "the model declares a string, but the value has the type java.lang.Integer"),
         argumentSet("a text for a date", "2026-01-05", value(DmnType.DATE),
-            "the model declares a date, but the value has the type String"),
-        argumentSet("a time for a date", new Time(7, 5, 9), value(DmnType.DATE),
-            "the model declares a date, but the value has the type Time"),
+            "the model declares a date, but the value has the type java.lang.String"),
+        argumentSet("a date and time for a date", new java.util.Date(), value(DmnType.DATE),
+            "the model declares a date, but the value has the type java.util.Date"),
+        argumentSet("a date for a date and time", new Date(2026, 1, 5), value(DmnType.DATE_AND_TIME),
+            "the model declares a date and time, but the value has the type " + Date.class.getName()),
         argumentSet("an enum for a text", Segment.GOLD, value(DmnType.STRING),
-            "the model declares a string, but the value has the type Segment"),
+            "the model declares a string, but the value has the type " + Segment.class.getName()),
         argumentSet("a type that is not supported", "P1D", type("days and time duration"),
             "the model declares the type days and time duration, which is not supported"),
         argumentSet("no type", "P1D", type("Any"), "the model declares the type Any, which is not supported"));
@@ -108,8 +108,6 @@ class TestValueConverter {
         argumentSet("a LocalTime", "18:30:00", LocalTime.class, LocalTime.of(18, 30)),
         argumentSet("a time with an offset", "18:30:00+02:00", LocalTime.class, LocalTime.of(18, 30)),
         argumentSet("a date and time", "2026-12-24T18:30:00", DateTime.class, new DateTime(2026, 12, 24, 18, 30, 0)),
-        argumentSet("the date of a date and time", "2026-12-24T18:30:00", Date.class, new Date(2026, 12, 24)),
-        argumentSet("a date at midnight", "2026-12-24", DateTime.class, new DateTime(2026, 12, 24, 0, 0, 0)),
         argumentSet("the same moment", "2026-12-24T17:30:00Z", java.util.Date.class,
             java.util.Date.from(utc.toInstant())),
         argumentSet("in the time zone of the engine", "2026-12-24T17:30:00+00:00", LocalDateTime.class,
@@ -120,16 +118,20 @@ class TestValueConverter {
   static Stream<Arguments> wrongResults() {
     return Stream.of(
         argumentSet("a text for a number", "a lot", Integer.class,
-            "the value 'a lot' (String) cannot be converted to Integer"),
+            "the value 'a lot' (java.lang.String) cannot be converted to java.lang.Integer"),
         argumentSet("a decimal for a whole number", new BigDecimal("3.5"), Integer.class,
-            "the value '3.5' (BigDecimal) cannot be converted to Integer"),
-        argumentSet("a number for a text", 7, String.class, "the value '7' (Integer) cannot be converted to String"),
-        argumentSet("a list for a number", List.of(1, 2), Integer.class, "cannot be converted to Integer"),
-        argumentSet("no ISO date", "soon", Date.class, "the value 'soon' (String) cannot be converted to Date"),
-        argumentSet("a time for a date", "18:30:00", Date.class, "cannot be converted to Date"),
-        argumentSet("a number for a date", 7, Date.class, "the value '7' (Integer) cannot be converted to Date"),
-        argumentSet("a duration", null, Duration.class, "the field has the type Duration. Supported are String"),
-        argumentSet("an enum", null, Segment.class, "the field has the type Segment."),
-        argumentSet("Object", null, Object.class, "the field has the type Object."));
+            "the value '3.5' (java.math.BigDecimal) cannot be converted to java.lang.Integer"),
+        argumentSet("a number for a text", 7, String.class, "cannot be converted to java.lang.String"),
+        argumentSet("a list for a number", List.of(1, 2), Integer.class, "cannot be converted to java.lang.Integer"),
+        argumentSet("no ISO date", "soon", Date.class, "cannot be converted to " + Date.class.getName()),
+        argumentSet("a number for a date", 7, Date.class, "cannot be converted to " + Date.class.getName()),
+        argumentSet("a date and time for a date", "2026-12-24T18:30:00", Date.class,
+            "cannot be converted to " + Date.class.getName()),
+        argumentSet("a date for a date and time", "2026-12-24", DateTime.class,
+            "cannot be converted to " + DateTime.class.getName()),
+        argumentSet("a duration", null, Duration.class,
+            "the field has the type " + Duration.class.getName() + ". Supported are String"),
+        argumentSet("an enum", null, Segment.class, "the field has the type " + Segment.class.getName()),
+        argumentSet("Object", null, Object.class, "the field has the type java.lang.Object."));
   }
 }

@@ -3,10 +3,18 @@ package com.axonivy.utils.dmn.rule.engine.mapping;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.time.temporal.Temporal;
+import java.time.DateTimeException;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
-import com.axonivy.utils.dmn.rule.engine.mapping.internal.DmnDateTimeConverter;
+import ch.ivyteam.ivy.scripting.objects.Date;
+import ch.ivyteam.ivy.scripting.objects.DateTime;
+import ch.ivyteam.ivy.scripting.objects.Time;
 
 /** An input follows the type the model declares, a result the type of its field. */
 public final class ValueConverter {
@@ -19,6 +27,8 @@ public final class ValueConverter {
     String MISMATCH = "the value '%s' (%s) cannot be converted to %s";
     String WRONG_TYPE = "the model declares a %s, but the value has the type %s";
   }
+
+  private static final ZoneId ZONE = ZoneId.systemDefault();
 
   private ValueConverter() {}
 
@@ -34,15 +44,12 @@ public final class ValueConverter {
   }
 
   private static Object valueToJson(Object value, DmnType type) {
-    if (type.isTemporal()) {
-      return DmnDateTimeConverter.of(value)
-          .flatMap(temporal -> DmnDateTimeConverter.toJson(temporal, type))
-          .orElseThrow(() -> wrongType(type, value));
-    }
-    if (DmnType.ofJava(value.getClass()).orElse(null) != type) {
+    Object json = value instanceof java.util.Date date ? new DateTime(date) : value;
+    if (DmnType.ofJava(json.getClass()).orElse(null) != type) {
       throw wrongType(type, value);
     }
-    return value;
+    // all of them print as ISO texts, only a DateTime has a space instead of the T
+    return type.isTemporal() ? json.toString().replace(' ', 'T') : json;
   }
 
   public static Object fromJson(Object json, Type target) {
@@ -57,21 +64,40 @@ public final class ValueConverter {
     if (json == null) {
       return null;
     }
-    if (type.isTemporal()) {
-      Optional<Temporal> temporal = json instanceof String text
-          ? DmnDateTimeConverter.parse(text)
-          : Optional.empty();
-      return temporal.flatMap(value -> DmnDateTimeConverter.toField(value, target))
-          .orElseThrow(() -> mismatch(json, target, null));
-    }
-    if (DmnType.ofJava(json.getClass()).orElse(null) != type) {
+    DmnType jsonType = type.isTemporal() ? DmnType.STRING : type;
+    if (DmnType.ofJava(json.getClass()).orElse(null) != jsonType) {
       throw mismatch(json, target, null);
     }
     try {
-      return type == DmnType.NUMBER ? toNumber((Number) json, target) : json;
-    } catch (ArithmeticException ex) {
+      return switch (type) {
+        case STRING, BOOLEAN -> json;
+        case NUMBER -> toNumber((Number) json, target);
+        case DATE -> toDate((String) json, target);
+        case TIME -> toTime((String) json, target);
+        case DATE_AND_TIME -> toDateTime((String) json, target);
+      };
+    } catch (ArithmeticException | DateTimeException ex) {
       throw mismatch(json, target, ex);
     }
+  }
+
+  private static Object toDate(String json, Class<?> type) {
+    var date = LocalDate.parse(json);
+    return type == Date.class ? new Date(date.getYear(), date.getMonthValue(), date.getDayOfMonth()) : date;
+  }
+
+  private static Object toTime(String json, Class<?> type) {
+    var time = DateTimeFormatter.ISO_TIME.parse(json, LocalTime::from);
+    return type == Time.class ? new Time(time.getHour(), time.getMinute(), time.getSecond()) : time;
+  }
+
+  private static Object toDateTime(String json, Class<?> type) {
+    var moment = DateTimeFormatter.ISO_DATE_TIME.withZone(ZONE).parse(json, Instant::from);
+    if (type == LocalDateTime.class) {
+      return LocalDateTime.ofInstant(moment, ZONE);
+    }
+    var date = java.util.Date.from(moment);
+    return type == DateTime.class ? new DateTime(date) : date;
   }
 
   private static Object toNumber(Number json, Class<?> type) {
@@ -119,21 +145,17 @@ public final class ValueConverter {
     }
   }
 
-  private static String simpleName(Type type) {
-    return type instanceof Class<?> raw ? raw.getSimpleName() : type.getTypeName();
-  }
-
   private static IllegalArgumentException wrongType(DmnType declared, Object value) {
     return new IllegalArgumentException(
-        Errors.WRONG_TYPE.formatted(declared.dmnName(), value.getClass().getSimpleName()));
+        Errors.WRONG_TYPE.formatted(declared.dmnName(), value.getClass().getTypeName()));
   }
 
   private static IllegalArgumentException unsupportedField(Type type) {
-    return new IllegalArgumentException(Errors.UNSUPPORTED_FIELD.formatted(simpleName(type)));
+    return new IllegalArgumentException(Errors.UNSUPPORTED_FIELD.formatted(type.getTypeName()));
   }
 
   private static IllegalArgumentException mismatch(Object json, Type type, Exception cause) {
-    var message = Errors.MISMATCH.formatted(json, json.getClass().getSimpleName(), simpleName(type));
+    var message = Errors.MISMATCH.formatted(json, json.getClass().getTypeName(), type.getTypeName());
     return new IllegalArgumentException(message, cause);
   }
 }
