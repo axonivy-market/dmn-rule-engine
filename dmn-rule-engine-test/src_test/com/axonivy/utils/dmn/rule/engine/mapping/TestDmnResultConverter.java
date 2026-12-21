@@ -22,9 +22,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.axonivy.utils.dmn.rule.engine.test.Segment;
 
 import ch.ivyteam.ivy.scripting.objects.Date;
-import ch.ivyteam.ivy.scripting.objects.DateTime;
 import ch.ivyteam.ivy.scripting.objects.Duration;
-import ch.ivyteam.ivy.scripting.objects.Time;
 
 class TestDmnResultConverter {
 
@@ -56,14 +54,11 @@ class TestDmnResultConverter {
         argumentSet("a BigDecimal", 7, BigDecimal.class, new BigDecimal("7")),
         argumentSet("a Number of Ivy", new BigDecimal("3.25"), Number.class, new BigDecimal("3.25")),
         argumentSet("no value", null, Integer.class, null),
-        argumentSet("a date", "2026-12-24", Date.class, new Date(2026, 12, 24)),
-        argumentSet("a LocalDate", "2026-12-24", LocalDate.class, LocalDate.of(2026, 12, 24)),
-        argumentSet("a time", "18:30:00", Time.class, new Time(18, 30, 0)),
-        argumentSet("a LocalTime", "18:30:00", LocalTime.class, LocalTime.of(18, 30)),
+        argumentSet("a date", "2026-12-24", LocalDate.class, LocalDate.of(2026, 12, 24)),
+        argumentSet("a time", "18:30:00", LocalTime.class, LocalTime.of(18, 30)),
         argumentSet("a time with an offset", "18:30:00+02:00", LocalTime.class, LocalTime.of(18, 30)),
-        argumentSet("a date and time", "2026-12-24T18:30:00", DateTime.class, new DateTime(2026, 12, 24, 18, 30, 0)),
-        argumentSet("the same moment", "2026-12-24T17:30:00Z", java.util.Date.class,
-            java.util.Date.from(utc.toInstant())),
+        argumentSet("a date and time", "2026-12-24T18:30:00", LocalDateTime.class,
+            LocalDateTime.of(2026, 12, 24, 18, 30)),
         argumentSet("in the time zone of the engine", "2026-12-24T17:30:00+00:00", LocalDateTime.class,
             utc.withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime()));
   }
@@ -77,12 +72,13 @@ class TestDmnResultConverter {
             "order.value: value '3.5' of type java.math.BigDecimal does not fit type java.lang.Integer."),
         argumentSet("a number for a text", 7, String.class, "does not fit type java.lang.String."),
         argumentSet("a list for a number", List.of(1, 2), Integer.class, "does not fit type java.lang.Integer."),
-        argumentSet("no ISO date", "soon", Date.class, "does not fit type " + Date.class.getName()),
-        argumentSet("a number for a date", 7, Date.class, "does not fit type " + Date.class.getName()),
-        argumentSet("a date and time for a date", "2026-12-24T18:30:00", Date.class,
-            "does not fit type " + Date.class.getName()),
-        argumentSet("a date for a date and time", "2026-12-24", DateTime.class,
-            "does not fit type " + DateTime.class.getName()),
+        argumentSet("no ISO date", "soon", LocalDate.class, "does not fit type java.time.LocalDate."),
+        argumentSet("a number for a date", 7, LocalDate.class, "does not fit type java.time.LocalDate."),
+        argumentSet("a date and time for a date", "2026-12-24T18:30:00", LocalDate.class,
+            "does not fit type java.time.LocalDate."),
+        argumentSet("a date for a date and time", "2026-12-24", LocalDateTime.class,
+            "does not fit type java.time.LocalDateTime."),
+        argumentSet("a date of Axon Ivy", null, Date.class, "order.value: type " + Date.class.getName()),
         argumentSet("a duration", null, Duration.class, "order.value: type " + Duration.class.getName()),
         argumentSet("an enum", null, Segment.class, "order.value: type " + Segment.class.getName()),
         argumentSet("Object", null, Object.class, "order.value: type java.lang.Object is unsupported."));

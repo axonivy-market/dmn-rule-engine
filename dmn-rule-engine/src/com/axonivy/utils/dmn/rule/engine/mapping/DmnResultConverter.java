@@ -4,24 +4,19 @@ import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.DateTimeException;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAccessor;
 import java.util.Map;
 import java.util.function.Function;
 
 import org.apache.commons.lang3.ClassUtils;
 
-import ch.ivyteam.ivy.scripting.objects.Date;
-import ch.ivyteam.ivy.scripting.objects.DateTime;
-import ch.ivyteam.ivy.scripting.objects.Time;
-
 public final class DmnResultConverter implements DmnConverter<Type> {
-
-  private static final ZoneId ZONE = ZoneId.systemDefault();
 
   private static final Map<Class<?>, Function<BigDecimal, Number>> NUMBER_CONVERSIONS = Map.of(
       Integer.class, BigDecimal::intValueExact,
@@ -53,32 +48,20 @@ public final class DmnResultConverter implements DmnConverter<Type> {
       return switch (type) {
         case STRING, BOOLEAN -> dmnValue;
         case NUMBER -> toNumber(text, target);
-        case DATE -> toDate(text, target);
-        case TIME -> toTime(text, target);
-        case DATE_AND_TIME -> toDateTime(text, target);
+        case DATE -> LocalDate.parse(text);
+        case TIME -> LocalTime.parse(text, DateTimeFormatter.ISO_TIME);
+        case DATE_AND_TIME -> toDateTime(text);
       };
     } catch (ArithmeticException | DateTimeException ex) {
       throw wrongValue(name, dmnValue, target, ex);
     }
   }
 
-  private static Object toDate(String text, Class<?> type) {
-    var date = LocalDate.parse(text);
-    return type == Date.class ? new Date(date.getYear(), date.getMonthValue(), date.getDayOfMonth()) : date;
-  }
-
-  private static Object toTime(String text, Class<?> type) {
-    var time = DateTimeFormatter.ISO_TIME.parse(text, LocalTime::from);
-    return type == Time.class ? new Time(time.getHour(), time.getMinute(), time.getSecond()) : time;
-  }
-
-  private static Object toDateTime(String text, Class<?> type) {
-    var moment = DateTimeFormatter.ISO_DATE_TIME.withZone(ZONE).parse(text, Instant::from);
-    if (type == LocalDateTime.class) {
-      return LocalDateTime.ofInstant(moment, ZONE);
-    }
-    var date = java.util.Date.from(moment);
-    return type == DateTime.class ? new DateTime(date) : date;
+  private static LocalDateTime toDateTime(String text) {
+    return switch (DateTimeFormatter.ISO_DATE_TIME.parseBest(text, ZonedDateTime::from, LocalDateTime::from)) {
+      case ZonedDateTime zoned -> zoned.withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
+      case TemporalAccessor local -> LocalDateTime.from(local);
+    };
   }
 
   private static Object toNumber(String text, Class<?> type) {

@@ -22,9 +22,7 @@ import com.axonivy.utils.dmn.rule.engine.test.Segment;
 import com.axonivy.utils.dmn.rule.engine.test.TestData;
 
 import ch.ivyteam.ivy.scripting.objects.Date;
-import ch.ivyteam.ivy.scripting.objects.DateTime;
 import ch.ivyteam.ivy.scripting.objects.Duration;
-import ch.ivyteam.ivy.scripting.objects.Time;
 
 class TestDmnType {
 
@@ -63,13 +61,11 @@ class TestDmnType {
         arguments(Integer.class, DmnType.NUMBER),
         arguments(double.class, DmnType.NUMBER),
         arguments(BigDecimal.class, DmnType.NUMBER),
-        arguments(Date.class, DmnType.DATE),
         arguments(LocalDate.class, DmnType.DATE),
-        arguments(Time.class, DmnType.TIME),
         arguments(LocalTime.class, DmnType.TIME),
-        arguments(DateTime.class, DmnType.DATE_AND_TIME),
-        arguments(java.util.Date.class, DmnType.DATE_AND_TIME),
         arguments(LocalDateTime.class, DmnType.DATE_AND_TIME),
+        arguments(Date.class, null),
+        arguments(java.util.Date.class, null),
         arguments(Duration.class, null),
         arguments(Segment.class, null),
         arguments(Customer.class, null),

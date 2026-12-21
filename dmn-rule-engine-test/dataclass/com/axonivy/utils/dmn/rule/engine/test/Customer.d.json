@@ -12,7 +12,7 @@
     },
     {
       "name": "birthday",
-      "type": "Date"
+      "type": "java.time.LocalDate"
     },
     {
       "name": "tags",
