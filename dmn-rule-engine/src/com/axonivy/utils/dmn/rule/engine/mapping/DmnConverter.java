@@ -10,6 +10,10 @@ public interface DmnConverter<T> {
 
   Object convert(String name, Object value, T type);
 
+  default String itemName(String name, int index) {
+    return "%s[%d]".formatted(name, index);
+  }
+
   default IllegalArgumentException unsupportedType(String name, String type) {
     return new IllegalArgumentException(UNSUPPORTED_TYPE.formatted(name, type));
   }

@@ -37,7 +37,7 @@ public final class DmnInputConverter implements DmnConverter<MappedType> {
     };
     var dmnValues = new ArrayList<Object>();
     for (int index = 0; index < items.size(); index++) {
-      dmnValues.add(convert(name + "[" + index + "]", items.get(index), list.element()));
+      dmnValues.add(convert(itemName(name, index), items.get(index), list.element()));
     }
     return dmnValues;
   }

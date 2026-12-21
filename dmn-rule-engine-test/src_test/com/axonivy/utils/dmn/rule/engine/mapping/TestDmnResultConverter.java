@@ -119,7 +119,7 @@ class TestDmnResultConverter {
   }
 
   @SuppressWarnings("unused")
-  static Stream<Arguments> wrongResultsNotYetWithJackson() {
+  static Stream<Arguments> wrongResultsNotYetWithJackson() throws NoSuchMethodException {
     return Stream.of(
         argumentSet("a decimal for a whole number", new BigDecimal("3.5"), Integer.class,
             "order.value: value '3.5' of type java.math.BigDecimal does not fit type java.lang.Integer."),
@@ -127,6 +127,8 @@ class TestDmnResultConverter {
         argumentSet("a number for a date", 7, LocalDate.class, "does not fit type java.time.LocalDate."),
         argumentSet("a date and time for a date", "2026-12-24T18:30:00", LocalDate.class,
             "does not fit type java.time.LocalDate."),
+        argumentSet("a number in a list of texts", List.of("a", 7), field("Labels"),
+            "order.value[1]: value '7' of type java.lang.Integer does not fit type java.lang.String."),
         argumentSet("a number class without a conversion", 7, AtomicInteger.class,
             "order.value: type java.util.concurrent.atomic.AtomicInteger is unsupported."));
   }
