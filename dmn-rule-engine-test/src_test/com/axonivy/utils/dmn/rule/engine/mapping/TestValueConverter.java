@@ -34,27 +34,27 @@ class TestValueConverter {
 
   @ParameterizedTest
   @MethodSource("values")
-  void toJson_followsTheTypeOfTheModel(Object data, DmnType type, Object json) {
-    assertThat(ValueConverter.toJson(NAME, data, value(type))).isEqualTo(json);
+  void toDmnValue_followsTheTypeOfTheModel(Object data, DmnType type, Object dmnValue) {
+    assertThat(ValueConverter.toDmnValue(NAME, data, value(type))).isEqualTo(dmnValue);
   }
 
   @ParameterizedTest
   @MethodSource("wrongValues")
-  void toJson_refusesAValueThatDoesNotFit(Object value, MappedType type, String message) {
-    assertThatThrownBy(() -> ValueConverter.toJson(NAME, value, type)).isInstanceOf(IllegalArgumentException.class)
+  void toDmnValue_refusesAValueThatDoesNotFit(Object value, MappedType type, String message) {
+    assertThatThrownBy(() -> ValueConverter.toDmnValue(NAME, value, type)).isInstanceOf(IllegalArgumentException.class)
         .hasMessage(message);
   }
 
   @ParameterizedTest
   @MethodSource("results")
-  void fromJson_givesTheTypeOfTheField(Object json, Type field, Object value) {
-    assertThat(ValueConverter.fromJson(NAME, json, field)).isEqualTo(value);
+  void fromDmnValue_givesTheTypeOfTheField(Object dmnValue, Type field, Object value) {
+    assertThat(ValueConverter.fromDmnValue(NAME, dmnValue, field)).isEqualTo(value);
   }
 
   @ParameterizedTest
   @MethodSource("wrongResults")
-  void fromJson_refusesAResultThatDoesNotFit(Object json, Type field, String message) {
-    assertThatThrownBy(() -> ValueConverter.fromJson(NAME, json, field))
+  void fromDmnValue_refusesAResultThatDoesNotFit(Object dmnValue, Type field, String message) {
+    assertThatThrownBy(() -> ValueConverter.fromDmnValue(NAME, dmnValue, field))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining(message);
   }

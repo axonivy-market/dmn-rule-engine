@@ -43,51 +43,51 @@ public final class ValueConverter {
 
   private ValueConverter() {}
 
-  public static Object toJson(String inputName, Object value, MappedType type) {
+  public static Object toDmnValue(String inputName, Object value, MappedType type) {
     if (value == null) {
       return null;
     }
     return switch (type) {
-      case MappedType.Value simple -> valueToJson(inputName, value, simple.type());
+      case MappedType.Value simple -> simpleToDmnValue(inputName, value, simple.type());
       case MappedType.Unsupported unsupported -> throw unsupportedType(inputName, unsupported.name());
     };
   }
 
-  private static Object valueToJson(String name, Object value, DmnType type) {
-    Object json = switch (value) {
+  private static Object simpleToDmnValue(String name, Object value, DmnType type) {
+    Object dmnValue = switch (value) {
       case java.util.Date date -> new DateTime(date);
       default -> value;
     };
-    if (DmnType.ofJava(json.getClass()).orElse(null) != type) {
+    if (DmnType.ofJava(dmnValue.getClass()).orElse(null) != type) {
       throw wrongType(name, type, value);
     }
     // all of them print as ISO texts, only a DateTime has a space instead of the T
-    return type.isTemporal() ? json.toString().replace(' ', 'T') : json;
+    return type.isTemporal() ? dmnValue.toString().replace(' ', 'T') : dmnValue;
   }
 
-  public static Object fromJson(String fieldName, Object json, Type target) {
+  public static Object fromDmnValue(String fieldName, Object dmnValue, Type target) {
     DmnType type = DmnType.ofJava(target).orElseThrow(() -> unsupportedType(fieldName, target.getTypeName()));
-    return valueFromJson(fieldName, json, type, (Class<?>) target);
+    return simpleFromDmnValue(fieldName, dmnValue, type, (Class<?>) target);
   }
 
-  private static Object valueFromJson(String name, Object json, DmnType type, Class<?> target) {
-    if (json == null) {
+  private static Object simpleFromDmnValue(String name, Object dmnValue, DmnType type, Class<?> target) {
+    if (dmnValue == null) {
       return null;
     }
-    DmnType jsonType = type.isTemporal() ? DmnType.STRING : type;
-    if (DmnType.ofJava(json.getClass()).orElse(null) != jsonType) {
-      throw wrongValue(name, json, target, null);
+    DmnType dmnValueType = type.isTemporal() ? DmnType.STRING : type;
+    if (DmnType.ofJava(dmnValue.getClass()).orElse(null) != dmnValueType) {
+      throw wrongValue(name, dmnValue, target, null);
     }
     try {
       return switch (type) {
-        case STRING, BOOLEAN -> json;
-        case NUMBER -> toNumber((Number) json, target);
-        case DATE -> toDate((String) json, target);
-        case TIME -> toTime((String) json, target);
-        case DATE_AND_TIME -> toDateTime((String) json, target);
+        case STRING, BOOLEAN -> dmnValue;
+        case NUMBER -> toNumber((Number) dmnValue, target);
+        case DATE -> toDate((String) dmnValue, target);
+        case TIME -> toTime((String) dmnValue, target);
+        case DATE_AND_TIME -> toDateTime((String) dmnValue, target);
       };
     } catch (ArithmeticException | DateTimeException ex) {
-      throw wrongValue(name, json, target, ex);
+      throw wrongValue(name, dmnValue, target, ex);
     }
   }
 
@@ -123,8 +123,8 @@ public final class ValueConverter {
         Errors.WRONG_TYPE.formatted(name, expected.dmnName(), value.getClass().getTypeName()));
   }
 
-  private static IllegalArgumentException wrongValue(String name, Object json, Type type, Exception cause) {
-    var message = Errors.WRONG_VALUE.formatted(name, json, json.getClass().getTypeName(), type.getTypeName());
+  private static IllegalArgumentException wrongValue(String name, Object dmnValue, Type type, Exception cause) {
+    var message = Errors.WRONG_VALUE.formatted(name, dmnValue, dmnValue.getClass().getTypeName(), type.getTypeName());
     return new IllegalArgumentException(message, cause);
   }
 }
