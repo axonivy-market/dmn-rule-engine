@@ -6,7 +6,7 @@ import java.math.BigInteger;
 import java.time.temporal.Temporal;
 import java.util.Optional;
 
-import com.axonivy.utils.dmn.rule.engine.mapping.internal.Temporals;
+import com.axonivy.utils.dmn.rule.engine.mapping.internal.DmnDateTimeConverter;
 
 /**
  * Between process data and the JSON values of the DMN engine. An input follows the type the model declares. A result
@@ -43,7 +43,8 @@ public final class ValueConverter {
 
   private static Object valueToJson(Object value, DmnType type) {
     if (type.isTemporal()) {
-      return Temporals.of(value).flatMap(temporal -> Temporals.toJson(temporal, type))
+      return DmnDateTimeConverter.of(value)
+          .flatMap(temporal -> DmnDateTimeConverter.toJson(temporal, type))
           .orElseThrow(() -> wrongType(type, value));
     }
     if (DmnType.ofJava(value.getClass()).orElse(null) != type) {
@@ -70,8 +71,10 @@ public final class ValueConverter {
       return null;
     }
     if (type.isTemporal()) {
-      Optional<Temporal> temporal = json instanceof String text ? Temporals.parse(text) : Optional.empty();
-      return temporal.flatMap(value -> Temporals.toField(value, target))
+      Optional<Temporal> temporal = json instanceof String text
+          ? DmnDateTimeConverter.parse(text)
+          : Optional.empty();
+      return temporal.flatMap(value -> DmnDateTimeConverter.toField(value, target))
           .orElseThrow(() -> mismatch(json, target, null));
     }
     if (DmnType.ofJava(json.getClass()).orElse(null) != type) {

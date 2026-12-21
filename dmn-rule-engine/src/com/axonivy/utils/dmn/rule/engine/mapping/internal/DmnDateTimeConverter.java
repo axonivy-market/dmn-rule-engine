@@ -24,9 +24,9 @@ import ch.ivyteam.ivy.scripting.objects.Time;
  * Ivy Engine: a result with an offset or a zone is moved to it. A date and time gives its date to a date and its time
  * to a time; a date is a date and time at midnight; a time has no date to give.
  */
-public final class Temporals {
+public final class DmnDateTimeConverter {
 
-  private Temporals() {}
+  private DmnDateTimeConverter() {}
 
   /** @return a LocalDate, a LocalTime or a LocalDateTime; empty if it is no date or time, also for a text */
   public static Optional<Temporal> of(Object value) {
@@ -46,7 +46,7 @@ public final class Temporals {
   /** @return a LocalDate, a LocalTime or a LocalDateTime; empty if the text is no ISO date or time */
   public static Optional<Temporal> parse(String text) {
     if (text.contains("T")) {
-      return parsed(text, LocalDateTime::parse).or(() -> parsed(text, Temporals::zonedToLocal));
+      return parsed(text, LocalDateTime::parse).or(() -> parsed(text, DmnDateTimeConverter::zonedToLocal));
     }
     if (text.contains(":")) {
       return parsed(text, LocalTime::parse).or(() -> parsed(text, value -> OffsetTime.parse(value).toLocalTime()));
