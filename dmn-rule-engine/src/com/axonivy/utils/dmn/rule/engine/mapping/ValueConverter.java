@@ -23,37 +23,12 @@ public final class ValueConverter {
     String WRONG_TYPE = "the model declares a %s, but the value has the type %s";
   }
 
-  /** A value of the process data that does not fit the type the model declares for it. */
-  public static final class WrongType extends IllegalArgumentException {
-
-    private static final long serialVersionUID = 1L;
-
-    private final String declared;
-    private final String actual;
-
-    private WrongType(String declared, Object value) {
-      super(Errors.WRONG_TYPE.formatted(declared, value.getClass().getSimpleName()));
-      this.declared = declared;
-      this.actual = value.getClass().getSimpleName();
-    }
-
-    /** @return e.g. <code>date</code> */
-    public String declared() {
-      return declared;
-    }
-
-    /** @return e.g. <code>String</code> */
-    public String actual() {
-      return actual;
-    }
-  }
-
   private ValueConverter() {}
 
   /**
    * @param type the type the model declares for the value
    * @return a String, a Number, a Boolean, an ISO text for a date or a time, or null
-   * @throws WrongType if the value does not fit the type
+   * @throws IllegalArgumentException if the type is not supported, or the value does not fit it
    */
   public static Object toJson(Object value, MappedType type) {
     if (value == null) {
@@ -69,10 +44,10 @@ public final class ValueConverter {
   private static Object valueToJson(Object value, DmnType type) {
     if (type.isTemporal()) {
       return Temporals.of(value).flatMap(temporal -> Temporals.toJson(temporal, type))
-          .orElseThrow(() -> new WrongType(type.dmnName(), value));
+          .orElseThrow(() -> wrongType(type, value));
     }
     if (DmnType.ofJava(value.getClass()).orElse(null) != type) {
-      throw new WrongType(type.dmnName(), value);
+      throw wrongType(type, value);
     }
     return value;
   }
@@ -157,6 +132,11 @@ public final class ValueConverter {
 
   private static String simpleName(Type type) {
     return type instanceof Class<?> raw ? raw.getSimpleName() : type.getTypeName();
+  }
+
+  private static IllegalArgumentException wrongType(DmnType declared, Object value) {
+    return new IllegalArgumentException(
+        Errors.WRONG_TYPE.formatted(declared.dmnName(), value.getClass().getSimpleName()));
   }
 
   private static IllegalArgumentException unsupportedField(Type type) {

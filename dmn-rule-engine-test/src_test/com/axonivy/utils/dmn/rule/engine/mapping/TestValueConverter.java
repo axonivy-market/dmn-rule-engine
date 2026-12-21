@@ -17,12 +17,10 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.axonivy.utils.dmn.rule.engine.mapping.ValueConverter.WrongType;
 import com.axonivy.utils.dmn.rule.engine.test.Segment;
 
 import ch.ivyteam.ivy.scripting.objects.Date;
@@ -40,15 +38,9 @@ class TestValueConverter {
 
   @ParameterizedTest
   @MethodSource("wrongValues")
-  void toJson_refusesAValueThatDoesNotFit(Object value, MappedType type, Class<?> failure, String message) {
-    assertThatThrownBy(() -> ValueConverter.toJson(value, type)).isExactlyInstanceOf(failure).hasMessage(message);
-  }
-
-  @Test
-  void wrongType_saysWhat() {
-    assertThatThrownBy(() -> ValueConverter.toJson(7, value(DmnType.STRING)))
-        .isInstanceOfSatisfying(WrongType.class, wrong -> assertThat(
-            List.of(wrong.declared(), wrong.actual())).containsExactly("string", "Integer"));
+  void toJson_refusesAValueThatDoesNotFit(Object value, MappedType type, String message) {
+    assertThatThrownBy(() -> ValueConverter.toJson(value, type)).isInstanceOf(IllegalArgumentException.class)
+        .hasMessage(message);
   }
 
   @ParameterizedTest
@@ -84,21 +76,18 @@ class TestValueConverter {
 
   @SuppressWarnings("unused")
   static Stream<Arguments> wrongValues() {
-    var wrong = WrongType.class;
-    var unsupported = IllegalArgumentException.class;
     return Stream.of(
-        argumentSet("a number for a text", 7, value(DmnType.STRING), wrong,
+        argumentSet("a number for a text", 7, value(DmnType.STRING),
             "the model declares a string, but the value has the type Integer"),
-        argumentSet("a text for a date", "2026-01-05", value(DmnType.DATE), wrong,
+        argumentSet("a text for a date", "2026-01-05", value(DmnType.DATE),
             "the model declares a date, but the value has the type String"),
-        argumentSet("a time for a date", new Time(7, 5, 9), value(DmnType.DATE), wrong,
+        argumentSet("a time for a date", new Time(7, 5, 9), value(DmnType.DATE),
             "the model declares a date, but the value has the type Time"),
-        argumentSet("an enum for a text", Segment.GOLD, value(DmnType.STRING), wrong,
+        argumentSet("an enum for a text", Segment.GOLD, value(DmnType.STRING),
             "the model declares a string, but the value has the type Segment"),
-        argumentSet("a type that is not supported", "P1D", type("days and time duration"), unsupported,
+        argumentSet("a type that is not supported", "P1D", type("days and time duration"),
             "the model declares the type days and time duration, which is not supported"),
-        argumentSet("no type", "P1D", type("Any"), unsupported,
-            "the model declares the type Any, which is not supported"));
+        argumentSet("no type", "P1D", type("Any"), "the model declares the type Any, which is not supported"));
   }
 
   @SuppressWarnings("unused")
