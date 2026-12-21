@@ -31,7 +31,6 @@ public final class Temporals {
   /** @return a LocalDate, a LocalTime or a LocalDateTime; empty if it is no date or time, also for a text */
   public static Optional<Temporal> of(Object value) {
     return Optional.ofNullable(switch (value) {
-      case null -> null;
       case Date date -> LocalDate.of(date.getYear(), date.getMonth(), date.getDay());
       case DateTime dateTime -> LocalDateTime.of(dateTime.getYear(), dateTime.getMonth(), dateTime.getDay(),
           dateTime.getHours(), dateTime.getMinutes(), dateTime.getSeconds());

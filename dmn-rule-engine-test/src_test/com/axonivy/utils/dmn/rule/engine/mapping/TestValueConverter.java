@@ -120,14 +120,14 @@ class TestValueConverter {
   static Stream<Arguments> wrongResults() {
     return Stream.of(
         argumentSet("a text for a number", "a lot", Integer.class,
-            "The value 'a lot' (String) cannot be converted to Integer"),
+            "the value 'a lot' (String) cannot be converted to Integer"),
         argumentSet("a decimal for a whole number", new BigDecimal("3.5"), Integer.class,
-            "The value '3.5' (BigDecimal) cannot be converted to Integer"),
-        argumentSet("a number for a text", 7, String.class, "The value '7' (Integer) cannot be converted to String"),
+            "the value '3.5' (BigDecimal) cannot be converted to Integer"),
+        argumentSet("a number for a text", 7, String.class, "the value '7' (Integer) cannot be converted to String"),
         argumentSet("a list for a number", List.of(1, 2), Integer.class, "cannot be converted to Integer"),
-        argumentSet("no ISO date", "soon", Date.class, "The value 'soon' (String) cannot be converted to Date"),
+        argumentSet("no ISO date", "soon", Date.class, "the value 'soon' (String) cannot be converted to Date"),
         argumentSet("a time for a date", "18:30:00", Date.class, "cannot be converted to Date"),
-        argumentSet("a number for a date", 7, Date.class, "The value '7' (Integer) cannot be converted to Date"),
+        argumentSet("a number for a date", 7, Date.class, "the value '7' (Integer) cannot be converted to Date"),
         argumentSet("a duration", null, Duration.class, "the field has the type Duration. Supported are String"),
         argumentSet("an enum", null, Segment.class, "the field has the type Segment."),
         argumentSet("Object", null, Object.class, "the field has the type Object."));

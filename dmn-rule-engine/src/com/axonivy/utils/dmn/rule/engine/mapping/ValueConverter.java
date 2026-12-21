@@ -19,7 +19,7 @@ public final class ValueConverter {
         + "Double, BigDecimal and the like), Date, Time, DateTime, java.util.Date, LocalDate, LocalTime and "
         + "LocalDateTime.";
     String UNSUPPORTED_TYPE = "the model declares the type %s, which is not supported";
-    String MISMATCH = "The value '%s' (%s) cannot be converted to %s";
+    String MISMATCH = "the value '%s' (%s) cannot be converted to %s";
     String WRONG_TYPE = "the model declares a %s, but the value has the type %s";
   }
 
