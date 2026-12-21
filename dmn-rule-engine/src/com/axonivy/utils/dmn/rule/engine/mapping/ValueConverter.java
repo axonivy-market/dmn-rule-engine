@@ -20,9 +20,7 @@ import ch.ivyteam.ivy.scripting.objects.Time;
 public final class ValueConverter {
 
   private interface Errors {
-    String UNSUPPORTED_FIELD = "the field has the type %s. Supported are String, Boolean, Number (Integer, Long, "
-        + "Double, BigDecimal and the like), Date, Time, DateTime, java.util.Date, LocalDate, LocalTime and "
-        + "LocalDateTime.";
+    String UNSUPPORTED_FIELD = "the field has the type %s, which is not supported";
     String UNSUPPORTED_TYPE = "the model declares the type %s, which is not supported";
     String MISMATCH = "the value '%s' (%s) cannot be converted to %s";
     String WRONG_TYPE = "the model declares a %s, but the value has the type %s";

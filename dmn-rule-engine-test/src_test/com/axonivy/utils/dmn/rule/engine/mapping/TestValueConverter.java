@@ -129,9 +129,8 @@ class TestValueConverter {
             "cannot be converted to " + Date.class.getName()),
         argumentSet("a date for a date and time", "2026-12-24", DateTime.class,
             "cannot be converted to " + DateTime.class.getName()),
-        argumentSet("a duration", null, Duration.class,
-            "the field has the type " + Duration.class.getName() + ". Supported are String"),
+        argumentSet("a duration", null, Duration.class, "the field has the type " + Duration.class.getName()),
         argumentSet("an enum", null, Segment.class, "the field has the type " + Segment.class.getName()),
-        argumentSet("Object", null, Object.class, "the field has the type java.lang.Object."));
+        argumentSet("Object", null, Object.class, "the field has the type java.lang.Object, which is not supported"));
   }
 }
