@@ -10,6 +10,7 @@ import org.kie.dmn.api.core.DMNModel;
 import org.kie.dmn.api.core.DMNType;
 import org.kie.dmn.api.core.ast.ItemDefNode;
 import org.kie.dmn.core.internal.utils.DMNRuntimeBuilder;
+import org.kie.dmn.feel.lang.types.BuiltInType;
 import org.kie.internal.io.ResourceFactory;
 
 import com.axonivy.utils.dmn.rule.engine.engine.internal.KieClassLoader;
@@ -31,7 +32,7 @@ public final class MappedTypes {
 
   private MappedTypes() {}
 
-  public static MappedType value(DmnType type) {
+  public static MappedType value(BuiltInType type) {
     return new MappedType.Value(type);
   }
 

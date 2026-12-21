@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 import org.apache.commons.lang3.ClassUtils;
+import org.kie.dmn.feel.lang.types.BuiltInType;
 
 public final class DmnResultConverter implements DmnConverter<Type> {
 
@@ -31,26 +32,28 @@ public final class DmnResultConverter implements DmnConverter<Type> {
 
   @Override
   public Object convert(String fieldName, Object dmnValue, Type target) {
-    DmnType type = DmnType.ofJava(target).orElseThrow(() -> unsupportedType(fieldName, target.getTypeName()));
+    BuiltInType type = DmnTypeExtension.ofJava(target)
+        .orElseThrow(() -> unsupportedType(fieldName, target.getTypeName()));
     return simpleFromDmnValue(fieldName, dmnValue, type, (Class<?>) target);
   }
 
-  private Object simpleFromDmnValue(String name, Object dmnValue, DmnType type, Class<?> target) {
+  private Object simpleFromDmnValue(String name, Object dmnValue, BuiltInType type, Class<?> target) {
     if (dmnValue == null) {
       return null;
     }
-    DmnType dmnValueType = type.isTemporal() ? DmnType.STRING : type;
-    if (DmnType.ofJava(dmnValue.getClass()).orElse(null) != dmnValueType) {
+    BuiltInType dmnValueType = DmnTypeExtension.isTemporal(type) ? BuiltInType.STRING : type;
+    if (DmnTypeExtension.ofJava(dmnValue.getClass()).orElse(null) != dmnValueType) {
       throw wrongValue(name, dmnValue, target, null);
     }
     String text = dmnValue.toString();
     try {
       return switch (type) {
         case STRING, BOOLEAN -> dmnValue;
-        case NUMBER -> toNumber(text, target);
+        case NUMBER -> toNumber(name, text, target);
         case DATE -> LocalDate.parse(text);
         case TIME -> LocalTime.parse(text, DateTimeFormatter.ISO_TIME);
-        case DATE_AND_TIME -> toDateTime(text);
+        case DATE_TIME -> toDateTime(text);
+        default -> throw unsupportedType(name, target.getTypeName());
       };
     } catch (ArithmeticException | DateTimeException ex) {
       throw wrongValue(name, dmnValue, target, ex);
@@ -64,7 +67,11 @@ public final class DmnResultConverter implements DmnConverter<Type> {
     };
   }
 
-  private static Object toNumber(String text, Class<?> type) {
-    return NUMBER_CONVERSIONS.get(ClassUtils.primitiveToWrapper(type)).apply(new BigDecimal(text));
+  private Object toNumber(String name, String text, Class<?> type) {
+    var conversion = NUMBER_CONVERSIONS.get(ClassUtils.primitiveToWrapper(type));
+    if (conversion == null) {
+      throw unsupportedType(name, type.getTypeName());
+    }
+    return conversion.apply(new BigDecimal(text));
   }
 }

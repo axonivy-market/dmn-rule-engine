@@ -1,6 +1,7 @@
 package com.axonivy.utils.dmn.rule.engine.mapping;
 
 import org.kie.dmn.api.core.DMNType;
+import org.kie.dmn.feel.lang.types.BuiltInType;
 import org.kie.dmn.typesafe.DMNTypeUtils;
 
 public sealed interface MappedType permits MappedType.Value, MappedType.Unsupported {
@@ -15,14 +16,15 @@ public sealed interface MappedType permits MappedType.Value, MappedType.Unsuppor
     if (!DMNTypeUtils.isFEELBuiltInType(type) && type.getBaseType() != null) {
       return of(type.getBaseType());
     }
-    return DmnType.ofDmn(type.getName()).<MappedType>map(Value::new).orElseGet(() -> new Unsupported(type.getName()));
+    return DmnTypeExtension.ofDmn(type.getName()).<MappedType>map(Value::new)
+        .orElseGet(() -> new Unsupported(type.getName()));
   }
 
-  record Value(DmnType type) implements MappedType {
+  record Value(BuiltInType type) implements MappedType {
 
     @Override
     public String label() {
-      return type.dmnName();
+      return type.getName();
     }
   }
 

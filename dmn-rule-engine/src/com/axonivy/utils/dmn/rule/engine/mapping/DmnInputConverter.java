@@ -1,5 +1,7 @@
 package com.axonivy.utils.dmn.rule.engine.mapping;
 
+import org.kie.dmn.feel.lang.types.BuiltInType;
+
 public final class DmnInputConverter implements DmnConverter<MappedType> {
 
   @Override
@@ -13,10 +15,10 @@ public final class DmnInputConverter implements DmnConverter<MappedType> {
     };
   }
 
-  private Object simpleToDmnValue(String name, Object value, DmnType type) {
-    if (DmnType.ofJava(value.getClass()).orElse(null) != type) {
-      throw wrongType(name, type.dmnName(), value);
+  private Object simpleToDmnValue(String name, Object value, BuiltInType type) {
+    if (DmnTypeExtension.ofJava(value.getClass()).orElse(null) != type) {
+      throw wrongType(name, type.getName(), value);
     }
-    return type.isTemporal() ? value.toString() : value;
+    return DmnTypeExtension.isTemporal(type) ? value.toString() : value;
   }
 }

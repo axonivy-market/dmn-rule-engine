@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZonedDateTime;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -16,6 +17,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.kie.dmn.feel.lang.types.BuiltInType;
 
 import com.axonivy.utils.dmn.rule.engine.test.Customer;
 import com.axonivy.utils.dmn.rule.engine.test.Segment;
@@ -24,46 +26,47 @@ import com.axonivy.utils.dmn.rule.engine.test.TestData;
 import ch.ivyteam.ivy.scripting.objects.Date;
 import ch.ivyteam.ivy.scripting.objects.Duration;
 
-class TestDmnType {
+class TestDmnTypeExtension {
 
   @ParameterizedTest
   @MethodSource("javaTypes")
-  void ofJava(Type type, DmnType dmnType) {
-    assertThat(DmnType.ofJava(type)).isEqualTo(Optional.ofNullable(dmnType));
+  void ofJava(Type type, BuiltInType dmnType) {
+    assertThat(DmnTypeExtension.ofJava(type)).isEqualTo(Optional.ofNullable(dmnType));
   }
 
   @ParameterizedTest
-  @EnumSource
-  void ofDmn_findsEachTypeByItsName(DmnType type) {
-    assertThat(DmnType.ofDmn(type.dmnName())).contains(type);
+  @EnumSource(names = {"STRING", "BOOLEAN", "NUMBER", "DATE", "TIME", "DATE_TIME"})
+  void ofDmn_findsEachTypeByItsName(BuiltInType type) {
+    assertThat(DmnTypeExtension.ofDmn(type.getName())).contains(type);
   }
 
   @ParameterizedTest
   @CsvSource(textBlock = """
-      dateTime,               DATE_AND_TIME
+      dateTime,               DATE_TIME
       structure,
       list of number,
       Any,
       days and time duration,
       ,
       """)
-  void ofDmn_otherNames(String name, DmnType type) {
-    assertThat(DmnType.ofDmn(name)).isEqualTo(Optional.ofNullable(type));
+  void ofDmn_otherNames(String name, BuiltInType type) {
+    assertThat(DmnTypeExtension.ofDmn(name)).isEqualTo(Optional.ofNullable(type));
   }
 
   @SuppressWarnings("unused")
   static Stream<Arguments> javaTypes() throws NoSuchMethodException {
     return Stream.of(
-        arguments(String.class, DmnType.STRING),
-        arguments(Boolean.class, DmnType.BOOLEAN),
-        arguments(boolean.class, DmnType.BOOLEAN),
-        arguments(Number.class, DmnType.NUMBER),
-        arguments(Integer.class, DmnType.NUMBER),
-        arguments(double.class, DmnType.NUMBER),
-        arguments(BigDecimal.class, DmnType.NUMBER),
-        arguments(LocalDate.class, DmnType.DATE),
-        arguments(LocalTime.class, DmnType.TIME),
-        arguments(LocalDateTime.class, DmnType.DATE_AND_TIME),
+        arguments(String.class, BuiltInType.STRING),
+        arguments(Boolean.class, BuiltInType.BOOLEAN),
+        arguments(boolean.class, BuiltInType.BOOLEAN),
+        arguments(Number.class, BuiltInType.NUMBER),
+        arguments(Integer.class, BuiltInType.NUMBER),
+        arguments(double.class, BuiltInType.NUMBER),
+        arguments(BigDecimal.class, BuiltInType.NUMBER),
+        arguments(LocalDate.class, BuiltInType.DATE),
+        arguments(LocalTime.class, BuiltInType.TIME),
+        arguments(LocalDateTime.class, BuiltInType.DATE_TIME),
+        arguments(ZonedDateTime.class, null),
         arguments(Date.class, null),
         arguments(java.util.Date.class, null),
         arguments(Duration.class, null),

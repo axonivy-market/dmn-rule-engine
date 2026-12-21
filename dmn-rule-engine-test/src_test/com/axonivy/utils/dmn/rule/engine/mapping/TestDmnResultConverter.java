@@ -13,6 +13,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.params.ParameterizedTest;
@@ -78,6 +79,8 @@ class TestDmnResultConverter {
             "does not fit type java.time.LocalDate."),
         argumentSet("a date for a date and time", "2026-12-24", LocalDateTime.class,
             "does not fit type java.time.LocalDateTime."),
+        argumentSet("a number class without a conversion", 7, AtomicInteger.class,
+            "order.value: type java.util.concurrent.atomic.AtomicInteger is unsupported."),
         argumentSet("a date of Axon Ivy", null, Date.class, "order.value: type " + Date.class.getName()),
         argumentSet("a duration", null, Duration.class, "order.value: type " + Duration.class.getName()),
         argumentSet("an enum", null, Segment.class, "order.value: type " + Segment.class.getName()),
