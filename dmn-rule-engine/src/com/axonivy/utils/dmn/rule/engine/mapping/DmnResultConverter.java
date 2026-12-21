@@ -14,24 +14,16 @@ import java.util.Map;
 import java.util.function.Function;
 
 import org.apache.commons.lang3.ClassUtils;
-import org.apache.commons.lang3.time.DateFormatUtils;
 
 import ch.ivyteam.ivy.scripting.objects.Date;
 import ch.ivyteam.ivy.scripting.objects.DateTime;
 import ch.ivyteam.ivy.scripting.objects.Time;
 
-/** An input follows the type the model declares, a result the type of its field. */
-public final class ValueConverter {
-
-  private interface Errors {
-    String UNSUPPORTED_TYPE = "%s: type %s is unsupported.";
-    String WRONG_TYPE = "%s: type %s is expected, but the value has type %s.";
-    String WRONG_VALUE = "%s: value '%s' of type %s does not fit type %s.";
-  }
+public final class DmnResultConverter implements DmnConverter<Type> {
 
   private static final ZoneId ZONE = ZoneId.systemDefault();
 
-  private static final Map<Class<?>, Function<BigDecimal, Number>> NUMBERS = Map.of(
+  private static final Map<Class<?>, Function<BigDecimal, Number>> NUMBER_CONVERSIONS = Map.of(
       Integer.class, BigDecimal::intValueExact,
       Long.class, BigDecimal::longValueExact,
       Short.class, BigDecimal::shortValueExact,
@@ -42,38 +34,13 @@ public final class ValueConverter {
       BigDecimal.class, number -> number,
       Number.class, number -> number);
 
-  private ValueConverter() {}
-
-  public static Object toDmnValue(String inputName, Object value, MappedType type) {
-    if (value == null) {
-      return null;
-    }
-    return switch (type) {
-      case MappedType.Value simple -> simpleToDmnValue(inputName, value, simple.type());
-      case MappedType.Unsupported unsupported -> throw unsupportedType(inputName, unsupported.name());
-    };
-  }
-
-  private static Object simpleToDmnValue(String name, Object value, DmnType type) {
-    Object dmnValue = switch (value) {
-      case java.util.Date date -> new DateTime(date);
-      default -> value;
-    };
-    if (DmnType.ofJava(dmnValue.getClass()).orElse(null) != type) {
-      throw wrongType(name, type, value);
-    }
-    return switch (dmnValue) {
-      case DateTime dateTime -> DateFormatUtils.ISO_8601_EXTENDED_DATETIME_FORMAT.format(dateTime.toJavaDate());
-      default -> type.isTemporal() ? dmnValue.toString() : dmnValue;
-    };
-  }
-
-  public static Object fromDmnValue(String fieldName, Object dmnValue, Type target) {
+  @Override
+  public Object convert(String fieldName, Object dmnValue, Type target) {
     DmnType type = DmnType.ofJava(target).orElseThrow(() -> unsupportedType(fieldName, target.getTypeName()));
     return simpleFromDmnValue(fieldName, dmnValue, type, (Class<?>) target);
   }
 
-  private static Object simpleFromDmnValue(String name, Object dmnValue, DmnType type, Class<?> target) {
+  private Object simpleFromDmnValue(String name, Object dmnValue, DmnType type, Class<?> target) {
     if (dmnValue == null) {
       return null;
     }
@@ -114,20 +81,6 @@ public final class ValueConverter {
   }
 
   private static Object toNumber(Number number, Class<?> type) {
-    return NUMBERS.get(ClassUtils.primitiveToWrapper(type)).apply(new BigDecimal(number.toString()));
-  }
-
-  private static IllegalArgumentException unsupportedType(String name, String type) {
-    return new IllegalArgumentException(Errors.UNSUPPORTED_TYPE.formatted(name, type));
-  }
-
-  private static IllegalArgumentException wrongType(String name, DmnType expected, Object value) {
-    return new IllegalArgumentException(
-        Errors.WRONG_TYPE.formatted(name, expected.dmnName(), value.getClass().getTypeName()));
-  }
-
-  private static IllegalArgumentException wrongValue(String name, Object dmnValue, Type type, Exception cause) {
-    var message = Errors.WRONG_VALUE.formatted(name, dmnValue, dmnValue.getClass().getTypeName(), type.getTypeName());
-    return new IllegalArgumentException(message, cause);
+    return NUMBER_CONVERSIONS.get(ClassUtils.primitiveToWrapper(type)).apply(new BigDecimal(number.toString()));
   }
 }
