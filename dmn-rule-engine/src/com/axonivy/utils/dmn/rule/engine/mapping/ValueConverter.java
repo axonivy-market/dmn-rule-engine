@@ -10,7 +10,11 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+
+import org.apache.commons.lang3.ClassUtils;
 
 import ch.ivyteam.ivy.scripting.objects.Date;
 import ch.ivyteam.ivy.scripting.objects.DateTime;
@@ -27,6 +31,17 @@ public final class ValueConverter {
   }
 
   private static final ZoneId ZONE = ZoneId.systemDefault();
+
+  private static final Map<Class<?>, Function<BigDecimal, Number>> NUMBERS = Map.of(
+      Integer.class, BigDecimal::intValueExact,
+      Long.class, BigDecimal::longValueExact,
+      Short.class, BigDecimal::shortValueExact,
+      Byte.class, BigDecimal::byteValueExact,
+      BigInteger.class, BigDecimal::toBigIntegerExact,
+      Double.class, BigDecimal::doubleValue,
+      Float.class, BigDecimal::floatValue,
+      BigDecimal.class, number -> number,
+      Number.class, number -> number);
 
   private ValueConverter() {}
 
@@ -99,48 +114,7 @@ public final class ValueConverter {
   }
 
   private static Object toNumber(Number json, Class<?> type) {
-    BigDecimal number = json instanceof BigDecimal decimal ? decimal : new BigDecimal(json.toString());
-    if (type == Integer.class || type == int.class) {
-      return number.intValueExact();
-    }
-    if (type == Long.class || type == long.class) {
-      return number.longValueExact();
-    }
-    if (type == Double.class || type == double.class) {
-      return number.doubleValue();
-    }
-    if (type == Float.class || type == float.class) {
-      return number.floatValue();
-    }
-    if (type == Short.class || type == short.class) {
-      return number.shortValueExact();
-    }
-    if (type == Byte.class || type == byte.class) {
-      return number.byteValueExact();
-    }
-    if (type == BigInteger.class) {
-      return number.toBigIntegerExact();
-    }
-    if (type == BigDecimal.class) {
-      return number;
-    }
-    return wholeOrDecimal(number);
-  }
-
-  /** For an Ivy Number field: a whole number stays whole. */
-  private static Number wholeOrDecimal(BigDecimal number) {
-    if (number.stripTrailingZeros().scale() > 0) {
-      return number.doubleValue();
-    }
-    try {
-      return number.intValueExact();
-    } catch (ArithmeticException tooLarge) {
-      try {
-        return number.longValueExact();
-      } catch (ArithmeticException evenLarger) {
-        return number;
-      }
-    }
+    return NUMBERS.get(ClassUtils.primitiveToWrapper(type)).apply(new BigDecimal(json.toString()));
   }
 
   private static IllegalArgumentException wrongType(DmnType declared, Object value) {
