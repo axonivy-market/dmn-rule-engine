@@ -1,7 +1,6 @@
 package com.axonivy.utils.dmn.rule.engine.mapping;
 
 import java.lang.reflect.Array;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -35,10 +34,8 @@ public final class DmnInputConverter implements DmnConverter<MappedType> {
         IntStream.range(0, Array.getLength(array)).mapToObj(index -> Array.get(array, index)).toList();
       default -> throw wrongType(name, list.name(), value);
     };
-    var dmnValues = new ArrayList<Object>();
-    for (int index = 0; index < items.size(); index++) {
-      dmnValues.add(convert(itemName(name, index), items.get(index), list.element()));
-    }
-    return dmnValues;
+    return IntStream.range(0, items.size())
+        .mapToObj(index -> convert(itemName(name, index), items.get(index), list.element()))
+        .toList();
   }
 }
