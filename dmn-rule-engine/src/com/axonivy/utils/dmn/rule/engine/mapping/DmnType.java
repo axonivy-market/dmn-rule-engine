@@ -30,7 +30,7 @@ public enum DmnType {
   TIME(BuiltInType.TIME, Time.class, LocalTime.class),
   DATE_AND_TIME(BuiltInType.DATE_TIME, DateTime.class, java.util.Date.class, LocalDateTime.class);
 
-  private static final Map<Class<?>, DmnType> BY_JAVA_CLASS = new HashMap<>();
+  private static final Map<Type, DmnType> BY_JAVA_CLASS = new HashMap<>();
 
   static {
     for (DmnType type : values()) {
