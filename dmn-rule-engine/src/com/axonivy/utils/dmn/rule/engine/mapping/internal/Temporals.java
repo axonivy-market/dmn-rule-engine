@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.OffsetDateTime;
 import java.time.OffsetTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -41,20 +40,19 @@ public final class Temporals {
       case LocalDate date -> date;
       case LocalTime time -> time;
       case LocalDateTime dateTime -> dateTime;
-      case ZonedDateTime dateTime -> dateTime.withZoneSameInstant(zone()).toLocalDateTime();
-      case OffsetDateTime dateTime -> dateTime.atZoneSameInstant(zone()).toLocalDateTime();
-      case OffsetTime time -> time.toLocalTime();
       default -> null;
     });
   }
 
   /** @return a LocalDate, a LocalTime or a LocalDateTime; empty if the text is no ISO date or time */
   public static Optional<Temporal> parse(String text) {
-    return parsed(text, LocalDate::parse)
-        .or(() -> parsed(text, LocalTime::parse))
-        .or(() -> parsed(text, LocalDateTime::parse))
-        .or(() -> parsed(text, Temporals::zonedToLocal))
-        .or(() -> parsed(text, value -> OffsetTime.parse(value).toLocalTime()));
+    if (text.contains("T")) {
+      return parsed(text, LocalDateTime::parse).or(() -> parsed(text, Temporals::zonedToLocal));
+    }
+    if (text.contains(":")) {
+      return parsed(text, LocalTime::parse).or(() -> parsed(text, value -> OffsetTime.parse(value).toLocalTime()));
+    }
+    return parsed(text, LocalDate::parse);
   }
 
   /** @return empty if the value lacks a part the type needs */

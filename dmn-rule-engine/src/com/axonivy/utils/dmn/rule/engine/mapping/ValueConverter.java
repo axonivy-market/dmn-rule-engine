@@ -70,7 +70,7 @@ public final class ValueConverter {
       return null;
     }
     if (type.isTemporal()) {
-      Optional<Temporal> temporal = json instanceof String text ? Temporals.parse(text) : Temporals.of(json);
+      Optional<Temporal> temporal = json instanceof String text ? Temporals.parse(text) : Optional.empty();
       return temporal.flatMap(value -> Temporals.toField(value, target))
           .orElseThrow(() -> mismatch(json, target, null));
     }

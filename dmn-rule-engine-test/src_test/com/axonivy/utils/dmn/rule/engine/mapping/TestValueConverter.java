@@ -106,6 +106,7 @@ class TestValueConverter {
         argumentSet("a LocalDate", "2026-12-24", LocalDate.class, LocalDate.of(2026, 12, 24)),
         argumentSet("a time", "18:30:00", Time.class, new Time(18, 30, 0)),
         argumentSet("a LocalTime", "18:30:00", LocalTime.class, LocalTime.of(18, 30)),
+        argumentSet("a time with an offset", "18:30:00+02:00", LocalTime.class, LocalTime.of(18, 30)),
         argumentSet("a date and time", "2026-12-24T18:30:00", DateTime.class, new DateTime(2026, 12, 24, 18, 30, 0)),
         argumentSet("the date of a date and time", "2026-12-24T18:30:00", Date.class, new Date(2026, 12, 24)),
         argumentSet("a date at midnight", "2026-12-24", DateTime.class, new DateTime(2026, 12, 24, 0, 0, 0)),
@@ -126,6 +127,7 @@ class TestValueConverter {
         argumentSet("a list for a number", List.of(1, 2), Integer.class, "cannot be converted to Integer"),
         argumentSet("no ISO date", "soon", Date.class, "The value 'soon' (String) cannot be converted to Date"),
         argumentSet("a time for a date", "18:30:00", Date.class, "cannot be converted to Date"),
+        argumentSet("a number for a date", 7, Date.class, "The value '7' (Integer) cannot be converted to Date"),
         argumentSet("a duration", null, Duration.class, "the field has the type Duration. Supported are String"),
         argumentSet("an enum", null, Segment.class, "the field has the type Segment."),
         argumentSet("Object", null, Object.class, "the field has the type Object."));
