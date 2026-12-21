@@ -3,20 +3,14 @@ package com.axonivy.utils.dmn.rule.engine.mapping;
 import org.kie.dmn.api.core.DMNType;
 import org.kie.dmn.typesafe.DMNTypeUtils;
 
-/** The type of an input or a result: a value, Any, or a type that is not supported. */
-public sealed interface MappedType permits MappedType.Value, MappedType.Any, MappedType.Unsupported {
-
-  String ANY = "Any";
+/** The type of an input or a result: a value, or a type that is not supported. */
+public sealed interface MappedType permits MappedType.Value, MappedType.Unsupported {
 
   /** @return e.g. <code>date</code> */
   String label();
 
   /** @param type as KIE compiled it from the model */
   static MappedType of(DMNType type) {
-    // KIE marks Any as a collection
-    if (DMNTypeUtils.isFEELAny(type)) {
-      return new Any();
-    }
     if (type.isCollection() || type.isComposite()) {
       return new Unsupported(type.getName());
     }
@@ -35,16 +29,7 @@ public sealed interface MappedType permits MappedType.Value, MappedType.Any, Map
     }
   }
 
-  /** No type declared. */
-  record Any() implements MappedType {
-
-    @Override
-    public String label() {
-      return ANY;
-    }
-  }
-
-  /** @param name e.g. <code>days and time duration</code> */
+  /** @param name e.g. <code>days and time duration</code>, or <code>Any</code> if no type is declared */
   record Unsupported(String name) implements MappedType {
 
     @Override

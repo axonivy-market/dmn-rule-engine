@@ -36,7 +36,7 @@ public final class ValueConverter {
     }
     return switch (type) {
       case MappedType.Value simple -> valueToJson(value, simple.type());
-      case MappedType.Any _, MappedType.Unsupported _ -> throw new IllegalArgumentException(
+      case MappedType.Unsupported _ -> throw new IllegalArgumentException(
           Errors.UNSUPPORTED_TYPE.formatted(type.label()));
     };
   }
