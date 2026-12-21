@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 import org.apache.commons.lang3.ClassUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
 
 import ch.ivyteam.ivy.scripting.objects.Date;
 import ch.ivyteam.ivy.scripting.objects.DateTime;
@@ -61,8 +62,10 @@ public final class ValueConverter {
     if (DmnType.ofJava(dmnValue.getClass()).orElse(null) != type) {
       throw wrongType(name, type, value);
     }
-    // all of them print as ISO texts, only a DateTime has a space instead of the T
-    return type.isTemporal() ? dmnValue.toString().replace(' ', 'T') : dmnValue;
+    return switch (dmnValue) {
+      case DateTime dateTime -> DateFormatUtils.ISO_8601_EXTENDED_DATETIME_FORMAT.format(dateTime.toJavaDate());
+      default -> type.isTemporal() ? dmnValue.toString() : dmnValue;
+    };
   }
 
   public static Object fromDmnValue(String fieldName, Object dmnValue, Type target) {
