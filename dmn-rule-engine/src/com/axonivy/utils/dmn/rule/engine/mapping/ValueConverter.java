@@ -11,7 +11,6 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Function;
 
 import org.apache.commons.lang3.ClassUtils;
@@ -24,10 +23,9 @@ import ch.ivyteam.ivy.scripting.objects.Time;
 public final class ValueConverter {
 
   private interface Errors {
-    String UNSUPPORTED_FIELD = "the field has the type %s, which is not supported";
-    String UNSUPPORTED_TYPE = "the model declares the type %s, which is not supported";
-    String MISMATCH = "the value '%s' (%s) cannot be converted to %s";
-    String WRONG_TYPE = "the model declares a %s, but the value has the type %s";
+    String UNSUPPORTED_TYPE = "%s: type %s is unsupported.";
+    String WRONG_TYPE = "%s: type %s is expected, but the value has type %s.";
+    String WRONG_VALUE = "%s: value '%s' of type %s does not fit type %s.";
   }
 
   private static final ZoneId ZONE = ZoneId.systemDefault();
@@ -45,41 +43,40 @@ public final class ValueConverter {
 
   private ValueConverter() {}
 
-  public static Object toJson(Object value, MappedType type) {
+  public static Object toJson(String inputName, Object value, MappedType type) {
     if (value == null) {
       return null;
     }
     return switch (type) {
-      case MappedType.Value simple -> valueToJson(value, simple.type());
-      case MappedType.Unsupported _ -> throw new IllegalArgumentException(
-          Errors.UNSUPPORTED_TYPE.formatted(type.label()));
+      case MappedType.Value simple -> valueToJson(inputName, value, simple.type());
+      case MappedType.Unsupported unsupported -> throw unsupportedType(inputName, unsupported.name());
     };
   }
 
-  private static Object valueToJson(Object value, DmnType type) {
-    Object json = value instanceof java.util.Date date ? new DateTime(date) : value;
+  private static Object valueToJson(String name, Object value, DmnType type) {
+    Object json = switch (value) {
+      case java.util.Date date -> new DateTime(date);
+      default -> value;
+    };
     if (DmnType.ofJava(json.getClass()).orElse(null) != type) {
-      throw wrongType(type, value);
+      throw wrongType(name, type, value);
     }
     // all of them print as ISO texts, only a DateTime has a space instead of the T
     return type.isTemporal() ? json.toString().replace(' ', 'T') : json;
   }
 
-  public static Object fromJson(Object json, Type target) {
-    Optional<DmnType> type = DmnType.ofJava(target);
-    if (type.isEmpty() || !(target instanceof Class<?> field)) {
-      throw unsupportedField(target);
-    }
-    return valueFromJson(json, type.get(), field);
+  public static Object fromJson(String fieldName, Object json, Type target) {
+    DmnType type = DmnType.ofJava(target).orElseThrow(() -> unsupportedType(fieldName, target.getTypeName()));
+    return valueFromJson(fieldName, json, type, (Class<?>) target);
   }
 
-  private static Object valueFromJson(Object json, DmnType type, Class<?> target) {
+  private static Object valueFromJson(String name, Object json, DmnType type, Class<?> target) {
     if (json == null) {
       return null;
     }
     DmnType jsonType = type.isTemporal() ? DmnType.STRING : type;
     if (DmnType.ofJava(json.getClass()).orElse(null) != jsonType) {
-      throw mismatch(json, target, null);
+      throw wrongValue(name, json, target, null);
     }
     try {
       return switch (type) {
@@ -90,22 +87,22 @@ public final class ValueConverter {
         case DATE_AND_TIME -> toDateTime((String) json, target);
       };
     } catch (ArithmeticException | DateTimeException ex) {
-      throw mismatch(json, target, ex);
+      throw wrongValue(name, json, target, ex);
     }
   }
 
-  private static Object toDate(String json, Class<?> type) {
-    var date = LocalDate.parse(json);
+  private static Object toDate(String text, Class<?> type) {
+    var date = LocalDate.parse(text);
     return type == Date.class ? new Date(date.getYear(), date.getMonthValue(), date.getDayOfMonth()) : date;
   }
 
-  private static Object toTime(String json, Class<?> type) {
-    var time = DateTimeFormatter.ISO_TIME.parse(json, LocalTime::from);
+  private static Object toTime(String text, Class<?> type) {
+    var time = DateTimeFormatter.ISO_TIME.parse(text, LocalTime::from);
     return type == Time.class ? new Time(time.getHour(), time.getMinute(), time.getSecond()) : time;
   }
 
-  private static Object toDateTime(String json, Class<?> type) {
-    var moment = DateTimeFormatter.ISO_DATE_TIME.withZone(ZONE).parse(json, Instant::from);
+  private static Object toDateTime(String text, Class<?> type) {
+    var moment = DateTimeFormatter.ISO_DATE_TIME.withZone(ZONE).parse(text, Instant::from);
     if (type == LocalDateTime.class) {
       return LocalDateTime.ofInstant(moment, ZONE);
     }
@@ -113,21 +110,21 @@ public final class ValueConverter {
     return type == DateTime.class ? new DateTime(date) : date;
   }
 
-  private static Object toNumber(Number json, Class<?> type) {
-    return NUMBERS.get(ClassUtils.primitiveToWrapper(type)).apply(new BigDecimal(json.toString()));
+  private static Object toNumber(Number number, Class<?> type) {
+    return NUMBERS.get(ClassUtils.primitiveToWrapper(type)).apply(new BigDecimal(number.toString()));
   }
 
-  private static IllegalArgumentException wrongType(DmnType declared, Object value) {
+  private static IllegalArgumentException unsupportedType(String name, String type) {
+    return new IllegalArgumentException(Errors.UNSUPPORTED_TYPE.formatted(name, type));
+  }
+
+  private static IllegalArgumentException wrongType(String name, DmnType expected, Object value) {
     return new IllegalArgumentException(
-        Errors.WRONG_TYPE.formatted(declared.dmnName(), value.getClass().getTypeName()));
+        Errors.WRONG_TYPE.formatted(name, expected.dmnName(), value.getClass().getTypeName()));
   }
 
-  private static IllegalArgumentException unsupportedField(Type type) {
-    return new IllegalArgumentException(Errors.UNSUPPORTED_FIELD.formatted(type.getTypeName()));
-  }
-
-  private static IllegalArgumentException mismatch(Object json, Type type, Exception cause) {
-    var message = Errors.MISMATCH.formatted(json, json.getClass().getTypeName(), type.getTypeName());
+  private static IllegalArgumentException wrongValue(String name, Object json, Type type, Exception cause) {
+    var message = Errors.WRONG_VALUE.formatted(name, json, json.getClass().getTypeName(), type.getTypeName());
     return new IllegalArgumentException(message, cause);
   }
 }

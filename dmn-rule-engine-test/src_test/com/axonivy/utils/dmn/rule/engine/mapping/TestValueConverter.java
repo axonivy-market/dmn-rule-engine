@@ -30,29 +30,32 @@ import ch.ivyteam.ivy.scripting.objects.Time;
 
 class TestValueConverter {
 
+  private static final String NAME = "order.value";
+
   @ParameterizedTest
   @MethodSource("values")
   void toJson_followsTheTypeOfTheModel(Object data, DmnType type, Object json) {
-    assertThat(ValueConverter.toJson(data, value(type))).isEqualTo(json);
+    assertThat(ValueConverter.toJson(NAME, data, value(type))).isEqualTo(json);
   }
 
   @ParameterizedTest
   @MethodSource("wrongValues")
   void toJson_refusesAValueThatDoesNotFit(Object value, MappedType type, String message) {
-    assertThatThrownBy(() -> ValueConverter.toJson(value, type)).isInstanceOf(IllegalArgumentException.class)
+    assertThatThrownBy(() -> ValueConverter.toJson(NAME, value, type)).isInstanceOf(IllegalArgumentException.class)
         .hasMessage(message);
   }
 
   @ParameterizedTest
   @MethodSource("results")
   void fromJson_givesTheTypeOfTheField(Object json, Type field, Object value) {
-    assertThat(ValueConverter.fromJson(json, field)).isEqualTo(value);
+    assertThat(ValueConverter.fromJson(NAME, json, field)).isEqualTo(value);
   }
 
   @ParameterizedTest
   @MethodSource("wrongResults")
   void fromJson_refusesAResultThatDoesNotFit(Object json, Type field, String message) {
-    assertThatThrownBy(() -> ValueConverter.fromJson(json, field)).isInstanceOf(IllegalArgumentException.class)
+    assertThatThrownBy(() -> ValueConverter.fromJson(NAME, json, field))
+        .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining(message);
   }
 
@@ -76,18 +79,18 @@ class TestValueConverter {
   static Stream<Arguments> wrongValues() {
     return Stream.of(
         argumentSet("a number for a text", 7, value(DmnType.STRING),
-            "the model declares a string, but the value has the type java.lang.Integer"),
+            "order.value: type string is expected, but the value has type java.lang.Integer."),
         argumentSet("a text for a date", "2026-01-05", value(DmnType.DATE),
-            "the model declares a date, but the value has the type java.lang.String"),
+            "order.value: type date is expected, but the value has type java.lang.String."),
         argumentSet("a date and time for a date", new java.util.Date(), value(DmnType.DATE),
-            "the model declares a date, but the value has the type java.util.Date"),
+            "order.value: type date is expected, but the value has type java.util.Date."),
         argumentSet("a date for a date and time", new Date(2026, 1, 5), value(DmnType.DATE_AND_TIME),
-            "the model declares a date and time, but the value has the type " + Date.class.getName()),
+            "order.value: type date and time is expected, but the value has type " + Date.class.getName() + "."),
         argumentSet("an enum for a text", Segment.GOLD, value(DmnType.STRING),
-            "the model declares a string, but the value has the type " + Segment.class.getName()),
+            "order.value: type string is expected, but the value has type " + Segment.class.getName() + "."),
         argumentSet("a type that is not supported", "P1D", type("days and time duration"),
-            "the model declares the type days and time duration, which is not supported"),
-        argumentSet("no type", "P1D", type("Any"), "the model declares the type Any, which is not supported"));
+            "order.value: type days and time duration is unsupported."),
+        argumentSet("no type", "P1D", type("Any"), "order.value: type Any is unsupported."));
   }
 
   @SuppressWarnings("unused")
@@ -117,19 +120,19 @@ class TestValueConverter {
   static Stream<Arguments> wrongResults() {
     return Stream.of(
         argumentSet("a text for a number", "a lot", Integer.class,
-            "the value 'a lot' (java.lang.String) cannot be converted to java.lang.Integer"),
+            "order.value: value 'a lot' of type java.lang.String does not fit type java.lang.Integer."),
         argumentSet("a decimal for a whole number", new BigDecimal("3.5"), Integer.class,
-            "the value '3.5' (java.math.BigDecimal) cannot be converted to java.lang.Integer"),
-        argumentSet("a number for a text", 7, String.class, "cannot be converted to java.lang.String"),
-        argumentSet("a list for a number", List.of(1, 2), Integer.class, "cannot be converted to java.lang.Integer"),
-        argumentSet("no ISO date", "soon", Date.class, "cannot be converted to " + Date.class.getName()),
-        argumentSet("a number for a date", 7, Date.class, "cannot be converted to " + Date.class.getName()),
+            "order.value: value '3.5' of type java.math.BigDecimal does not fit type java.lang.Integer."),
+        argumentSet("a number for a text", 7, String.class, "does not fit type java.lang.String."),
+        argumentSet("a list for a number", List.of(1, 2), Integer.class, "does not fit type java.lang.Integer."),
+        argumentSet("no ISO date", "soon", Date.class, "does not fit type " + Date.class.getName()),
+        argumentSet("a number for a date", 7, Date.class, "does not fit type " + Date.class.getName()),
         argumentSet("a date and time for a date", "2026-12-24T18:30:00", Date.class,
-            "cannot be converted to " + Date.class.getName()),
+            "does not fit type " + Date.class.getName()),
         argumentSet("a date for a date and time", "2026-12-24", DateTime.class,
-            "cannot be converted to " + DateTime.class.getName()),
-        argumentSet("a duration", null, Duration.class, "the field has the type " + Duration.class.getName()),
-        argumentSet("an enum", null, Segment.class, "the field has the type " + Segment.class.getName()),
-        argumentSet("Object", null, Object.class, "the field has the type java.lang.Object, which is not supported"));
+            "does not fit type " + DateTime.class.getName()),
+        argumentSet("a duration", null, Duration.class, "order.value: type " + Duration.class.getName()),
+        argumentSet("an enum", null, Segment.class, "order.value: type " + Segment.class.getName()),
+        argumentSet("Object", null, Object.class, "order.value: type java.lang.Object is unsupported."));
   }
 }
