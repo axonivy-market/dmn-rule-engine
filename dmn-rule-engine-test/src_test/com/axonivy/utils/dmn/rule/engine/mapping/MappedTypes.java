@@ -18,6 +18,8 @@ import com.axonivy.utils.dmn.rule.engine.engine.internal.KieClassLoader;
 public final class MappedTypes {
 
   private static final String ITEM_DEFINITIONS = """
+        <itemDefinition name="tNames" isCollection="true"><typeRef>string</typeRef></itemDefinition>
+        <itemDefinition name="tAnything" isCollection="true"/>
         <itemDefinition name="tAmount"><typeRef>number</typeRef></itemDefinition>
       """;
 

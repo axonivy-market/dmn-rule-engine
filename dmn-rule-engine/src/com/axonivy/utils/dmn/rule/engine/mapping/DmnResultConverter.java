@@ -1,6 +1,12 @@
 package com.axonivy.utils.dmn.rule.engine.mapping;
 
+import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Optional;
+
+import org.apache.commons.lang3.reflect.TypeUtils;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
@@ -23,6 +29,26 @@ public final class DmnResultConverter implements DmnConverter<Type> {
   }
 
   private static boolean isMapped(Type type) {
+    if (isList(type)) {
+      boolean creatable = isIvyList(type) || rawType(type).isAssignableFrom(ArrayList.class);
+      return creatable && isMapped(elementType(type));
+    }
     return DmnTypeExtension.ofJava(type).isPresent();
+  }
+
+  private static boolean isList(Type type) {
+    return TypeUtils.isAssignable(type, Collection.class);
+  }
+
+  private static boolean isIvyList(Type type) {
+    return rawType(type) == ch.ivyteam.ivy.scripting.objects.List.class;
+  }
+
+  private static Type elementType(Type list) {
+    return list instanceof ParameterizedType parameterized ? parameterized.getActualTypeArguments()[0] : Object.class;
+  }
+
+  private static Class<?> rawType(Type type) {
+    return Optional.<Class<?>>ofNullable(TypeUtils.getRawType(type, null)).orElse(Object.class);
   }
 }

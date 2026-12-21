@@ -10,8 +10,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -30,6 +32,14 @@ class TestDmnInputConverter {
   @MethodSource("values")
   void convert_followsTheTypeOfTheModel(Object data, BuiltInType type, Object dmnValue) {
     assertThat(CONVERTER.convert(NAME, data, value(type))).isEqualTo(dmnValue);
+  }
+
+  @Test
+  void convert_ofAList_givesItsElements() {
+    var tags = ch.ivyteam.ivy.scripting.objects.List.create(String.class, List.of("vip", "newsletter"));
+
+    assertThat(CONVERTER.convert(NAME, tags, type("tNames"))).isEqualTo(List.of("vip", "newsletter"));
+    assertThat(CONVERTER.convert(NAME, new String[] {"vip"}, type("tNames"))).isEqualTo(List.of("vip"));
   }
 
   @ParameterizedTest
@@ -67,6 +77,8 @@ class TestDmnInputConverter {
             "order.value: type date is expected, but the value has type " + Date.class.getName() + "."),
         argumentSet("an enum for a text", Segment.GOLD, value(BuiltInType.STRING),
             "order.value: type string is expected, but the value has type " + Segment.class.getName() + "."),
+        argumentSet("an element of a list", List.of("a", 7), type("tNames"),
+            "order.value[1]: type string is expected, but the value has type java.lang.Integer."),
         argumentSet("a type that is not supported", "P1D", type("days and time duration"),
             "order.value: type days and time duration is unsupported."),
         argumentSet("no type", "P1D", type("Any"), "order.value: type Any is unsupported."));

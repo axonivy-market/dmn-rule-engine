@@ -4,12 +4,23 @@ import org.kie.dmn.api.core.DMNType;
 import org.kie.dmn.feel.lang.types.BuiltInType;
 import org.kie.dmn.typesafe.DMNTypeUtils;
 
-public sealed interface MappedType permits MappedType.Value, MappedType.Unsupported {
+public sealed interface MappedType permits MappedType.Value, MappedType.ListOf, MappedType.Unsupported {
+
+  String LIST_OF = "list of ";
 
   String label();
 
   static MappedType of(DMNType type) {
-    if (type.isCollection() || type.isComposite()) {
+    // KIE marks Any as a collection
+    if (DMNTypeUtils.isFEELAny(type)) {
+      return new Unsupported(type.getName());
+    }
+    if (type.isCollection()) {
+      // a list whose item definition spells out the components has no base type: they are its own
+      var element = type.getBaseType() == null ? new Unsupported(type.getName()) : of(type.getBaseType());
+      return new ListOf(element);
+    }
+    if (type.isComposite()) {
       return new Unsupported(type.getName());
     }
     // the model can define its own type on a built-in one, e.g. tAmount on number
@@ -25,6 +36,14 @@ public sealed interface MappedType permits MappedType.Value, MappedType.Unsuppor
     @Override
     public String label() {
       return type.getName();
+    }
+  }
+
+  record ListOf(MappedType element) implements MappedType {
+
+    @Override
+    public String label() {
+      return LIST_OF + element.label();
     }
   }
 
