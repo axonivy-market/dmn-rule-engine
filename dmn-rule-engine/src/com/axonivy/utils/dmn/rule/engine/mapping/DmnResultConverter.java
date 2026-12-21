@@ -48,13 +48,14 @@ public final class DmnResultConverter implements DmnConverter<Type> {
     if (DmnType.ofJava(dmnValue.getClass()).orElse(null) != dmnValueType) {
       throw wrongValue(name, dmnValue, target, null);
     }
+    String text = dmnValue.toString();
     try {
       return switch (type) {
         case STRING, BOOLEAN -> dmnValue;
-        case NUMBER -> toNumber((Number) dmnValue, target);
-        case DATE -> toDate((String) dmnValue, target);
-        case TIME -> toTime((String) dmnValue, target);
-        case DATE_AND_TIME -> toDateTime((String) dmnValue, target);
+        case NUMBER -> toNumber(text, target);
+        case DATE -> toDate(text, target);
+        case TIME -> toTime(text, target);
+        case DATE_AND_TIME -> toDateTime(text, target);
       };
     } catch (ArithmeticException | DateTimeException ex) {
       throw wrongValue(name, dmnValue, target, ex);
@@ -80,7 +81,7 @@ public final class DmnResultConverter implements DmnConverter<Type> {
     return type == DateTime.class ? new DateTime(date) : date;
   }
 
-  private static Object toNumber(Number number, Class<?> type) {
-    return NUMBER_CONVERSIONS.get(ClassUtils.primitiveToWrapper(type)).apply(new BigDecimal(number.toString()));
+  private static Object toNumber(String text, Class<?> type) {
+    return NUMBER_CONVERSIONS.get(ClassUtils.primitiveToWrapper(type)).apply(new BigDecimal(text));
   }
 }
