@@ -19,7 +19,6 @@ import ch.ivyteam.ivy.scripting.objects.Date;
 import ch.ivyteam.ivy.scripting.objects.DateTime;
 import ch.ivyteam.ivy.scripting.objects.Time;
 
-/** A type of DMN that values of process data are mapped to. */
 public enum DmnType {
 
   STRING(BuiltInType.STRING, String.class),
@@ -47,7 +46,6 @@ public enum DmnType {
     this.javaClasses = List.of(javaClasses);
   }
 
-  /** @return the name in a .dmn file, e.g. <code>date and time</code> */
   public String dmnName() {
     return feelType.getName();
   }
@@ -56,13 +54,11 @@ public enum DmnType {
     return this == DATE || this == TIME || this == DATE_AND_TIME;
   }
 
-  /** @return empty for every other type, also for none and for Any */
   public static Optional<DmnType> ofDmn(String name) {
     var feelType = BuiltInTypeUtils.determineTypeFromName(name);
     return Stream.of(values()).filter(type -> type.feelType == feelType).findFirst();
   }
 
-  /** @return empty for a data class, a list and a type that is not supported */
   public static Optional<DmnType> ofJava(Type type) {
     return Optional.ofNullable(BY_JAVA_CLASS.get(type));
   }

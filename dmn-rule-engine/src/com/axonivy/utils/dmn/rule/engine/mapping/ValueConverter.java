@@ -8,10 +8,7 @@ import java.util.Optional;
 
 import com.axonivy.utils.dmn.rule.engine.mapping.internal.DmnDateTimeConverter;
 
-/**
- * Between process data and the JSON values of the DMN engine. An input follows the type the model declares. A result
- * follows the type of its field.
- */
+/** An input follows the type the model declares, a result the type of its field. */
 public final class ValueConverter {
 
   private interface Errors {
@@ -25,11 +22,6 @@ public final class ValueConverter {
 
   private ValueConverter() {}
 
-  /**
-   * @param type the type the model declares for the value
-   * @return a String, a Number, a Boolean, an ISO text for a date or a time, or null
-   * @throws IllegalArgumentException if the type is not supported, or the value does not fit it
-   */
   public static Object toJson(Object value, MappedType type) {
     if (value == null) {
       return null;
@@ -53,11 +45,6 @@ public final class ValueConverter {
     return value;
   }
 
-  /**
-   * @param target the type of the field that takes the value
-   * @return null for no value
-   * @throws IllegalArgumentException if the type of the field is not supported, or the value does not fit it
-   */
   public static Object fromJson(Object json, Type target) {
     Optional<DmnType> type = DmnType.ofJava(target);
     if (type.isEmpty() || !(target instanceof Class<?> field)) {
@@ -87,7 +74,6 @@ public final class ValueConverter {
     }
   }
 
-  /** @throws ArithmeticException if the number has decimals or is too large for a whole number type */
   private static Object toNumber(Number json, Class<?> type) {
     BigDecimal number = json instanceof BigDecimal decimal ? decimal : new BigDecimal(json.toString());
     if (type == Integer.class || type == int.class) {
@@ -117,7 +103,7 @@ public final class ValueConverter {
     return wholeOrDecimal(number);
   }
 
-  /** For an Ivy field of the type Number: a whole number stays whole. */
+  /** For an Ivy Number field: a whole number stays whole. */
   private static Number wholeOrDecimal(BigDecimal number) {
     if (number.stripTrailingZeros().scale() > 0) {
       return number.doubleValue();

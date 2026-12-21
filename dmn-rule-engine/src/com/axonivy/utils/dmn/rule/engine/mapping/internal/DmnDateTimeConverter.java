@@ -19,16 +19,11 @@ import ch.ivyteam.ivy.scripting.objects.Date;
 import ch.ivyteam.ivy.scripting.objects.DateTime;
 import ch.ivyteam.ivy.scripting.objects.Time;
 
-/**
- * The DMN engine takes and gives dates and times as ISO texts. A date and time is local to the time zone of the Axon
- * Ivy Engine: a result with an offset or a zone is moved to it. A date and time gives its date to a date and its time
- * to a time; a date is a date and time at midnight; a time has no date to give.
- */
+/** Dates and times are ISO texts for the DMN engine, in the time zone of the Ivy Engine. */
 public final class DmnDateTimeConverter {
 
   private DmnDateTimeConverter() {}
 
-  /** @return a LocalDate, a LocalTime or a LocalDateTime; empty if it is no date or time, also for a text */
   public static Optional<Temporal> of(Object value) {
     return Optional.ofNullable(switch (value) {
       case Date date -> LocalDate.of(date.getYear(), date.getMonth(), date.getDay());
@@ -43,7 +38,6 @@ public final class DmnDateTimeConverter {
     });
   }
 
-  /** @return a LocalDate, a LocalTime or a LocalDateTime; empty if the text is no ISO date or time */
   public static Optional<Temporal> parse(String text) {
     if (text.contains("T")) {
       return parsed(text, LocalDateTime::parse).or(() -> parsed(text, DmnDateTimeConverter::zonedToLocal));
@@ -54,7 +48,6 @@ public final class DmnDateTimeConverter {
     return parsed(text, LocalDate::parse);
   }
 
-  /** @return empty if the value lacks a part the type needs */
   public static Optional<String> toJson(Temporal value, DmnType type) {
     return switch (type) {
       case DATE -> date(value).map(DateTimeFormatter.ISO_LOCAL_DATE::format);
@@ -64,7 +57,6 @@ public final class DmnDateTimeConverter {
     };
   }
 
-  /** @return empty if the target is no date or time class, or the value lacks a part it needs */
   public static Optional<Object> toField(Temporal value, Class<?> target) {
     if (target == Date.class) {
       return date(value).map(date -> new Date(date.getYear(), date.getMonthValue(), date.getDayOfMonth()));
@@ -115,7 +107,6 @@ public final class DmnDateTimeConverter {
     };
   }
 
-  /** E.g. <code>+01:00</code> or <code>[Europe/Zurich]</code>. */
   private static LocalDateTime zonedToLocal(String text) {
     return ZonedDateTime.parse(text).withZoneSameInstant(zone()).toLocalDateTime();
   }

@@ -14,7 +14,6 @@ import org.kie.internal.io.ResourceFactory;
 
 import com.axonivy.utils.dmn.rule.engine.engine.internal.KieClassLoader;
 
-/** The types KIE compiles from a model. */
 public final class MappedTypes {
 
   private static final String ITEM_DEFINITIONS = """
@@ -25,7 +24,7 @@ public final class MappedTypes {
         <inputData id="_input%1$d" name="input%1$d"><variable name="input%1$d" typeRef="%2$s"/></inputData>
       """;
 
-  /** An input that declares a built-in type gets the type itself, not a type of the model. */
+  /** Declared by an input: an item definition would give a type of its own. */
   private static final List<String> BUILT_IN_TYPES = List.of("date and time", "days and time duration", "Any");
 
   private static final DMNModel MODEL = compile();
@@ -36,7 +35,6 @@ public final class MappedTypes {
     return new MappedType.Value(type);
   }
 
-  /** @param name of an item definition above or of a built-in type */
   public static MappedType type(String name) {
     return MappedType.of(kieType(name));
   }
