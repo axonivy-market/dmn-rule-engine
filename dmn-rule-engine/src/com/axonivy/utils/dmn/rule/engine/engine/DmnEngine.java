@@ -9,5 +9,7 @@ public interface DmnEngine {
 
   List<DmnMessage> validate(String dmn);
 
+  DmnModelInfo describe(String dmn);
+
   DmnResult evaluate(String dmn, Map<String, Object> input);
 }

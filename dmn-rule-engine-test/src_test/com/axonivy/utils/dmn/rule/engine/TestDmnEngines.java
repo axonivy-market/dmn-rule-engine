@@ -19,6 +19,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.axonivy.utils.dmn.rule.engine.engine.DmnEngine;
+import com.axonivy.utils.dmn.rule.engine.engine.DmnModelInfo;
 import com.axonivy.utils.dmn.rule.engine.engine.DmnResult;
 import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
@@ -39,6 +40,7 @@ class TestDmnEngines {
 
     assertThat(hasErrors(client.validate(discount()))).isFalse();
     assertThat(hasErrors(client.validate(NO_DMN))).isTrue();
+    assertThat(client.describe(discount()).decision("discount")).isPresent();
     assertThat(decision.result()).hasToString("15");
   }
 
@@ -93,6 +95,11 @@ class TestDmnEngines {
       @Override
       public List<DmnMessage> validate(String dmn) {
         return List.of();
+      }
+
+      @Override
+      public DmnModelInfo describe(String dmn) {
+        return new DmnModelInfo(List.of(), List.of());
       }
 
       @Override

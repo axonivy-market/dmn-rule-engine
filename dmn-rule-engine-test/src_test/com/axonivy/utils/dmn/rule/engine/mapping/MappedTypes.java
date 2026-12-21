@@ -1,7 +1,5 @@
 package com.axonivy.utils.dmn.rule.engine.mapping;
 
-import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -9,11 +7,9 @@ import java.util.stream.IntStream;
 import org.kie.dmn.api.core.DMNModel;
 import org.kie.dmn.api.core.DMNType;
 import org.kie.dmn.api.core.ast.ItemDefNode;
-import org.kie.dmn.core.internal.utils.DMNRuntimeBuilder;
 import org.kie.dmn.feel.lang.types.BuiltInType;
-import org.kie.internal.io.ResourceFactory;
 
-import com.axonivy.utils.dmn.rule.engine.engine.internal.KieClassLoader;
+import com.axonivy.utils.dmn.rule.engine.DmnModels;
 
 public final class MappedTypes {
 
@@ -89,12 +85,6 @@ public final class MappedTypes {
             id="_types" name="types" namespace="https://axonivy.com/dmn/types">
         %s%s</definitions>
         """.formatted(ITEM_DEFINITIONS, inputs);
-    var resource = ResourceFactory.newReaderResource(new StringReader(dmn), StandardCharsets.UTF_8.name());
-    DMNModel model = KieClassLoader.run(() -> DMNRuntimeBuilder.fromDefaults().buildConfiguration()
-        .fromResources(List.of(resource)).getOrElseThrow(IllegalStateException::new).getModels().get(0));
-    if (model.hasErrors()) {
-      throw new IllegalStateException(model.getMessages().toString());
-    }
-    return model;
+    return DmnModels.compile(dmn);
   }
 }

@@ -3,10 +3,18 @@ package com.axonivy.utils.dmn.rule.engine;
 import static org.junit.jupiter.params.provider.Arguments.argumentSet;
 
 import java.io.IOException;
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.params.provider.Arguments;
+import org.kie.dmn.api.core.DMNModel;
+import org.kie.dmn.core.internal.utils.DMNRuntimeBuilder;
+import org.kie.internal.io.ResourceFactory;
+
+import com.axonivy.utils.dmn.rule.engine.engine.internal.KieClassLoader;
 
 import ch.ivyteam.ivy.application.project.Project;
 
@@ -46,6 +54,16 @@ public final class DmnModels {
     } catch (IOException ex) {
       throw new IllegalStateException(ex);
     }
+  }
+
+  public static DMNModel compile(String dmn) {
+    var resource = ResourceFactory.newReaderResource(new StringReader(dmn), StandardCharsets.UTF_8.name());
+    DMNModel model = KieClassLoader.run(() -> DMNRuntimeBuilder.fromDefaults().buildConfiguration()
+        .fromResources(List.of(resource)).getOrElseThrow(IllegalStateException::new).getModels().get(0));
+    if (model.hasErrors()) {
+      throw new IllegalStateException(model.getMessages().toString());
+    }
+    return model;
   }
 
   public static Stream<Arguments> unreadable() {

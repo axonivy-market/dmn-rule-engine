@@ -17,12 +17,14 @@ import org.kie.dmn.core.internal.utils.DynamicDMNContextBuilder;
 import org.kie.internal.io.ResourceFactory;
 
 import com.axonivy.utils.dmn.rule.engine.engine.DmnEngine;
+import com.axonivy.utils.dmn.rule.engine.engine.DmnModelInfo;
 import com.axonivy.utils.dmn.rule.engine.engine.DmnResult;
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException.ErrorCode;
 import com.axonivy.utils.dmn.rule.engine.engine.internal.KieClassLoader;
 import com.axonivy.utils.dmn.rule.engine.utils.DmnMessageUtils;
+import com.axonivy.utils.dmn.rule.engine.utils.DmnModelInfoUtils;
 import com.axonivy.utils.dmn.rule.engine.utils.DmnResultUtils;
 
 public final class JitDmnEngine implements DmnEngine {
@@ -49,9 +51,14 @@ public final class JitDmnEngine implements DmnEngine {
   }
 
   @Override
+  public DmnModelInfo describe(String dmn) {
+    return KieClassLoader.run(() -> DmnModelInfoUtils.fromKie(compile(dmn).model()));
+  }
+
+  @Override
   public DmnResult evaluate(String dmn, Map<String, Object> input) {
     return KieClassLoader.run(() -> {
-      Compiled compiled = compile(dmn == null ? "" : dmn);
+      Compiled compiled = compile(dmn);
       DMNRuntime runtime = compiled.runtime();
       DMNModel model = compiled.model();
 
@@ -75,7 +82,8 @@ public final class JitDmnEngine implements DmnEngine {
 
   private Compiled compile(String dmn) {
     try {
-      var resource = ResourceFactory.newReaderResource(new StringReader(dmn), StandardCharsets.UTF_8.name());
+      var reader = new StringReader(dmn == null ? "" : dmn);
+      var resource = ResourceFactory.newReaderResource(reader, StandardCharsets.UTF_8.name());
       var runtimeBuilder = DMNRuntimeBuilder.fromDefaults().buildConfiguration();
       DMNRuntime runtime = runtimeBuilder.fromResources(List.of(resource))
           .getOrElseThrow(ex -> new IllegalStateException(ex.getMessage(), ex));

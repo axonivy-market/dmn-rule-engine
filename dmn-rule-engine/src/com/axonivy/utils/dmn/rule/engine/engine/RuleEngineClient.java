@@ -33,6 +33,10 @@ public class RuleEngineClient {
     return call(() -> engine.validate(dmn == null ? "" : dmn));
   }
 
+  public DmnModelInfo describe(String dmn) {
+    return call(() -> engine.describe(dmn));
+  }
+
   public DmnResult evaluate(String dmn, Map<String, Object> input) {
     return call(() -> engine.evaluate(dmn, input == null ? Map.of() : input));
   }
