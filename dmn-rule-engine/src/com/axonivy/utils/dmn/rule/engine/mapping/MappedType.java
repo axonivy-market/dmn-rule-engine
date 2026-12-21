@@ -18,7 +18,7 @@ public sealed interface MappedType permits MappedType.Value, MappedType.ListOf, 
     if (type.isCollection()) {
       // a list whose item definition spells out the components has no base type: they are its own
       var element = type.getBaseType() == null ? new Unsupported(type.getName()) : of(type.getBaseType());
-      return new ListOf(element);
+      return element instanceof Unsupported ? new Unsupported(LIST_OF + element.label()) : new ListOf(element);
     }
     if (type.isComposite()) {
       return new Unsupported(type.getName());

@@ -33,6 +33,6 @@ class TestMappedType {
             "days and time duration"),
         argumentSet("no type", "Any", Unsupported.class, "Any"),
         argumentSet("a list of values", "tNames", ListOf.class, "list of string"),
-        argumentSet("a list without a type", "tAnything", ListOf.class, "list of Any"));
+        argumentSet("a list without a type", "tAnything", Unsupported.class, "list of Any"));
   }
 }

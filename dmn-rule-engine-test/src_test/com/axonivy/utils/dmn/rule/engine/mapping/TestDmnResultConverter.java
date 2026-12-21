@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
+import org.apache.commons.lang3.reflect.TypeUtils;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -102,7 +103,10 @@ class TestDmnResultConverter {
         argumentSet("an enum", null, Segment.class, "order.value: type " + Segment.class.getName()),
         argumentSet("Object", null, Object.class, "order.value: type java.lang.Object is unsupported."),
         argumentSet("a list without a type of its elements", List.of(), java.util.List.class,
-            "order.value: type java.util.List is unsupported."));
+            "order.value: type java.util.List is unsupported."),
+        argumentSet("a list with a wildcard", List.of(),
+            TypeUtils.parameterize(java.util.List.class, TypeUtils.WILDCARD_ALL),
+            "order.value: type java.util.List<?> is unsupported."));
   }
 
   @SuppressWarnings("unused")
