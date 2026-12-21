@@ -33,7 +33,7 @@ public final class DmnInputConverter implements DmnConverter<MappedType> {
       case List<?> values -> values;
       case Object array when array.getClass().isArray() ->
         IntStream.range(0, Array.getLength(array)).mapToObj(index -> Array.get(array, index)).toList();
-      default -> throw wrongType(name, list.label(), value);
+      default -> throw wrongType(name, list.name(), value);
     };
     var dmnValues = new ArrayList<Object>();
     for (int index = 0; index < items.size(); index++) {

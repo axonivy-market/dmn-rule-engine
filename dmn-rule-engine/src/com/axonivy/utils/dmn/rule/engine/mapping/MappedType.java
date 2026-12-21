@@ -8,33 +8,34 @@ public sealed interface MappedType permits MappedType.Value, MappedType.ListOf, 
 
   String LIST_OF = "list of ";
 
-  String label();
+  String name();
 
   static MappedType of(DMNType type) {
-    // KIE marks Any as a collection
-    if (DMNTypeUtils.isFEELAny(type)) {
-      return new Unsupported(type.getName());
-    }
-    if (type.isCollection()) {
-      // a list whose item definition spells out the components has no base type: they are its own
-      var element = type.getBaseType() == null ? new Unsupported(type.getName()) : of(type.getBaseType());
-      return element instanceof Unsupported ? new Unsupported(LIST_OF + element.label()) : new ListOf(element);
-    }
-    if (type.isComposite()) {
-      return new Unsupported(type.getName());
-    }
-    // the model can define its own type on a built-in one, e.g. tAmount on number
-    if (!DMNTypeUtils.isFEELBuiltInType(type) && type.getBaseType() != null) {
-      return of(type.getBaseType());
-    }
-    return DmnTypeExtension.ofDmn(type.getName()).<MappedType>map(Value::new)
-        .orElseGet(() -> new Unsupported(type.getName()));
+    return switch (type) {
+      case DMNType any when DMNTypeUtils.isFEELAny(any) -> new Unsupported(any.getName());
+      case DMNType list when list.isCollection() -> ofList(list);
+      case DMNType structure when structure.isComposite() -> new Unsupported(structure.getName());
+      case DMNType alias when alias.getBaseType() != null -> of(alias.getBaseType());
+      default -> ofBuiltIn(type.getName());
+    };
+  }
+
+  private static MappedType ofList(DMNType list) {
+    var element = list.getBaseType() == null ? new Unsupported(list.getName()) : of(list.getBaseType());
+    return switch (element) {
+      case Unsupported unsupported -> new Unsupported(LIST_OF + unsupported.name());
+      default -> new ListOf(element);
+    };
+  }
+
+  private static MappedType ofBuiltIn(String name) {
+    return DmnTypeExtension.ofDmn(name).<MappedType>map(Value::new).orElseGet(() -> new Unsupported(name));
   }
 
   record Value(BuiltInType type) implements MappedType {
 
     @Override
-    public String label() {
+    public String name() {
       return type.getName();
     }
   }
@@ -42,16 +43,10 @@ public sealed interface MappedType permits MappedType.Value, MappedType.ListOf, 
   record ListOf(MappedType element) implements MappedType {
 
     @Override
-    public String label() {
-      return LIST_OF + element.label();
+    public String name() {
+      return LIST_OF + element.name();
     }
   }
 
-  record Unsupported(String name) implements MappedType {
-
-    @Override
-    public String label() {
-      return name;
-    }
-  }
+  record Unsupported(String name) implements MappedType {}
 }

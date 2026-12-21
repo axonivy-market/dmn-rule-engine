@@ -17,11 +17,11 @@ class TestMappedType {
 
   @ParameterizedTest
   @MethodSource("types")
-  void of(String name, Class<? extends MappedType> kind, String label) {
-    var type = MappedTypes.type(name);
+  void of(String dmnType, Class<? extends MappedType> kind, String name) {
+    var type = MappedTypes.type(dmnType);
 
     assertThat(type).isInstanceOf(kind);
-    assertThat(type.label()).isEqualTo(label);
+    assertThat(type.name()).isEqualTo(name);
   }
 
   @SuppressWarnings("unused")
