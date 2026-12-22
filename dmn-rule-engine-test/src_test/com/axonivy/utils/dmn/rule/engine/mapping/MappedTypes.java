@@ -38,19 +38,6 @@ public final class MappedTypes {
           <itemComponent name="tags" isCollection="true"><typeRef>string</typeRef></itemComponent>
           <itemComponent name="address"><typeRef>tAddress</typeRef></itemComponent>
         </itemDefinition>
-        <itemDefinition name="tNode">
-          <itemComponent name="name"><typeRef>string</typeRef></itemComponent>
-          <itemComponent name="next"><typeRef>tNode</typeRef></itemComponent>
-        </itemDefinition>
-        <itemDefinition name="tCategory">
-          <itemComponent name="children" isCollection="true"><typeRef>tCategory</typeRef></itemComponent>
-        </itemDefinition>
-        <itemDefinition name="tEmployee">
-          <itemComponent name="company"><typeRef>tCompany</typeRef></itemComponent>
-        </itemDefinition>
-        <itemDefinition name="tCompany">
-          <itemComponent name="owner"><typeRef>tEmployee</typeRef></itemComponent>
-        </itemDefinition>
         <itemDefinition name="tDelivery">
           <itemComponent name="billing"><typeRef>tAddress</typeRef></itemComponent>
           <itemComponent name="shipping"><typeRef>tAddress</typeRef></itemComponent>

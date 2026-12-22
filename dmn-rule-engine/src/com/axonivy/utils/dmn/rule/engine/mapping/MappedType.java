@@ -1,10 +1,8 @@
 package com.axonivy.utils.dmn.rule.engine.mapping;
 
 import java.util.Collections;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 
 import org.kie.dmn.api.core.DMNType;
 import org.kie.dmn.feel.lang.types.BuiltInType;
@@ -14,40 +12,31 @@ public sealed interface MappedType
     permits MappedType.Value, MappedType.CompositeObject, MappedType.ListOf, MappedType.Unsupported {
 
   String LIST_OF = "list of ";
-  String CONTAINS_ITSELF = "%s contains itself";
   String UNSUPPORTED_COMPONENT = "%s (%s: %s)";
 
   String name();
 
   static MappedType of(DMNType type) {
-    return of(type, Collections.newSetFromMap(new IdentityHashMap<>()));
-  }
-
-  private static MappedType of(DMNType type, Set<DMNType> parents) {
     return switch (type) {
       case DMNType any when DMNTypeUtils.isFEELAny(any) -> new Unsupported(any.getName());
-      case DMNType list when list.isCollection() -> ofList(list, parents);
-      case DMNType composite when composite.isComposite() -> ofCompositeObject(composite, parents);
-      case DMNType alias when alias.getBaseType() != null -> of(alias.getBaseType(), parents);
+      case DMNType list when list.isCollection() -> ofList(list);
+      case DMNType composite when composite.isComposite() -> ofCompositeObject(composite);
+      case DMNType alias when alias.getBaseType() != null -> of(alias.getBaseType());
       default -> ofBuiltIn(type.getName());
     };
   }
 
-  private static MappedType ofList(DMNType list, Set<DMNType> parents) {
-    var element = list.getBaseType() == null ? ofCompositeObject(list, parents) : of(list.getBaseType(), parents);
+  private static MappedType ofList(DMNType list) {
+    var element = list.getBaseType() == null ? ofCompositeObject(list) : of(list.getBaseType());
     return switch (element) {
       case Unsupported unsupported -> new Unsupported(LIST_OF + unsupported.name());
       default -> new ListOf(element);
     };
   }
 
-  private static MappedType ofCompositeObject(DMNType type, Set<DMNType> parents) {
-    if (!parents.add(type)) {
-      return new Unsupported(CONTAINS_ITSELF.formatted(type.getName()));
-    }
+  private static MappedType ofCompositeObject(DMNType type) {
     var components = new LinkedHashMap<String, MappedType>();
-    type.getFields().forEach((name, component) -> components.put(name, of(component, parents)));
-    parents.remove(type);
+    type.getFields().forEach((name, component) -> components.put(name, of(component)));
     return components.entrySet().stream()
         .filter(component -> component.getValue() instanceof Unsupported)
         .findFirst()
