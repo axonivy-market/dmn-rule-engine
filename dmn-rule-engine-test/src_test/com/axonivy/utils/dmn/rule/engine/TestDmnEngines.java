@@ -40,7 +40,7 @@ class TestDmnEngines {
 
     assertThat(hasErrors(client.validate(discount()))).isFalse();
     assertThat(hasErrors(client.validate(NO_DMN))).isTrue();
-    assertThat(client.describe(discount()).decision("discount")).isPresent();
+    assertThat(client.describe(discount()).decisions()).containsKey("discount");
     assertThat(decision.result()).hasToString("15");
   }
 

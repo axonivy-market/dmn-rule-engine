@@ -58,7 +58,6 @@ class TestDmnModelInfoUtils {
   void fromKie_takesInputsAndDecisionsInTheOrderOfTheModel() {
     assertThat(info.inputs().keySet()).containsExactly("weight", "country", "wait");
     assertThat(info.decisions().keySet()).containsExactly("shipping", "prices", "note");
-    assertThat(info.decision("missing")).isEmpty();
   }
 
   @Test
@@ -71,7 +70,7 @@ class TestDmnModelInfoUtils {
   @ParameterizedTest
   @MethodSource("decisions")
   void fromKie_knowsWhatADecisionNeedsAndGives(String name, List<String> inputs, MappedType type) {
-    var decision = info.decision(name).orElseThrow();
+    var decision = info.decisions().get(name);
 
     assertThat(decision.inputs().keySet()).containsExactlyElementsOf(inputs);
     assertThat(decision.type()).isEqualTo(type);
