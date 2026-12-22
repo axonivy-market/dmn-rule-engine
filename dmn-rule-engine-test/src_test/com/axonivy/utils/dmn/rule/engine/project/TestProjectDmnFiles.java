@@ -49,23 +49,15 @@ class TestProjectDmnFiles {
   }
 
   @Test
-  void list_prefersTheFileOfTheProjectToOneOfARequiredProject() throws IOException {
-    var base = project("base", write("base", "dmn/discount.dmn", "dmn/tax.dmn"));
-    var shop = project("shop", write("shop", "dmn/discount.dmn"), base);
-
-    assertThat(ProjectDmnFiles.list(shop)).extracting(DmnFile::model, DmnFile::project)
-        .containsExactlyInAnyOrder(tuple("discount", "shop"), tuple("tax", "base"));
-  }
-
-  @Test
-  void list_readsAPackedProject() throws IOException {
-    var iar = directory.resolve("shop.iar");
+  void list_prefersTheFileOfTheProjectToOneOfAPackedRequiredProject() throws IOException {
+    var iar = directory.resolve("base.iar");
     try (var zip = FileSystems.newFileSystem(iar, Map.of("create", "true"))) {
-      write(zip.getPath("META-INF/ivy"), "dmn/discount.dmn");
+      write(zip.getPath("META-INF/ivy"), "dmn/discount.dmn", "dmn/tax.dmn");
     }
+    var shop = project("shop", write("shop", "dmn/discount.dmn"), project("base", iar));
 
-    assertThat(ProjectDmnFiles.list(project("shop", iar)))
-        .containsExactly(new DmnFile("discount", "shop", "dmn/discount.dmn"));
+    assertThat(ProjectDmnFiles.list(shop)).containsExactlyInAnyOrder(
+        new DmnFile("discount", "shop", "dmn/discount.dmn"), new DmnFile("tax", "base", "dmn/tax.dmn"));
   }
 
   @Test
