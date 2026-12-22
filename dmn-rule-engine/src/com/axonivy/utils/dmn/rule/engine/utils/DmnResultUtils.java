@@ -2,7 +2,6 @@ package com.axonivy.utils.dmn.rule.engine.utils;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.stream.Collectors;
 
 import org.kie.dmn.api.core.DMNDecisionResult;
 import org.kie.dmn.api.core.DMNResult;
@@ -15,8 +14,10 @@ public final class DmnResultUtils {
   private DmnResultUtils() {}
 
   public static DmnResult toDmnResult(DMNResult result) {
-    var decisions = result.getDecisionResults().stream().collect(Collectors.toMap(
-        DMNDecisionResult::getDecisionName, DmnResultUtils::decision, (first, second) -> first, LinkedHashMap::new));
+    var decisions = new LinkedHashMap<String, DmnResult.Decision>();
+    for (var decision : result.getDecisionResults()) {
+      decisions.put(decision.getDecisionName(), decision(decision));
+    }
     var messages = DmnMessageUtils.toDmnMessages(result.getMessages());
     return new DmnResult(Collections.unmodifiableMap(decisions), messages);
   }
