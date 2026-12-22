@@ -7,7 +7,6 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.apache.commons.io.FilenameUtils;
@@ -30,9 +29,9 @@ public final class ProjectDmnFiles {
 
   /** Of the project and the projects it requires; its own file wins over one with the same name. */
   public static List<DmnFile> list(ProjectModel project) {
-    var files = files(project)
-        .collect(Collectors.toMap(DmnFile::model, file -> file, (own, required) -> own, LinkedHashMap::new));
-    return List.copyOf(files.values());
+    var byModel = new LinkedHashMap<String, DmnFile>();
+    files(project).forEach(file -> byModel.putIfAbsent(file.model(), file));
+    return List.copyOf(byModel.values());
   }
 
   public static Optional<DmnFile> find(ProjectModel project, String model) {
