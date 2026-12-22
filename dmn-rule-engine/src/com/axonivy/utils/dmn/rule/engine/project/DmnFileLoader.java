@@ -3,26 +3,30 @@ package com.axonivy.utils.dmn.rule.engine.project;
 import static java.util.function.Predicate.not;
 
 import java.io.IOException;
+import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.Strings;
 
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
 
 import ch.ivyteam.ivy.project.model.ProjectModel;
 
-public final class DmnFileLoader {
+public final class DmnFileLoader implements AutoCloseable {
 
   private interface Errors {
     String UNREADABLE = "Cannot read %s: %s";
+    String UNCLOSABLE = "Cannot close %s: %s";
   }
 
   private static final String FOLDER = "dmn";
@@ -30,33 +34,51 @@ public final class DmnFileLoader {
   private static final String IAR_ROOT = "META-INF/ivy";
   private static final String BYTE_ORDER_MARK = "\uFEFF";
 
-  private DmnFileLoader() {}
+  private final ProjectModel project;
+  private final Map<Path, FileSystem> iars = new HashMap<>();
+
+  public DmnFileLoader(ProjectModel project) {
+    this.project = project;
+  }
 
   /** Of the project and the projects it requires; its own file wins over one with the same name. */
-  public static List<DmnFile> list(ProjectModel project) {
-    var byModel = new HashMap<String, DmnFile>();
-    files(project, not(String::isEmpty)).forEach(file -> byModel.putIfAbsent(file.model(), file));
-    return List.copyOf(byModel.values());
+  public List<DmnFile> list() {
+    var filesByModel = new HashMap<String, DmnFile>();
+    files(not(String::isEmpty)).forEach(file -> filesByModel.putIfAbsent(file.model(), file));
+    return List.copyOf(filesByModel.values());
   }
 
-  public static Optional<DmnFile> find(ProjectModel project, String model) {
-    return files(project, model::equals).findFirst();
+  public Optional<DmnFile> find(String model) {
+    return files(model::equals).findFirst();
   }
 
-  private static Stream<DmnFile> files(ProjectModel project, Predicate<String> models) {
-    return Stream.concat(Stream.of(project), project.debs().allRequired())
-        .flatMap(each -> read(each, models).stream());
-  }
-
-  private static List<DmnFile> read(ProjectModel project, Predicate<String> models) {
-    var root = project.fs().rootPath();
-    if (!project.fs().isIar()) {
-      return read(project.name(), root, models);
-    }
-    try (var iar = FileSystems.newFileSystem(root)) {
-      return read(project.name(), iar.getPath(IAR_ROOT), models);
+  @Override
+  public void close() {
+    try {
+      IOUtils.close(iars.values().toArray(FileSystem[]::new));
     } catch (IOException ex) {
-      throw unreadable(root, ex);
+      throw new RuleEngineException(Errors.UNCLOSABLE.formatted(iars.keySet(), ex), ex);
+    }
+  }
+
+  private Stream<DmnFile> files(Predicate<String> models) {
+    return Stream.concat(Stream.of(project), project.debs().allRequired())
+        .flatMap(each -> read(each.name(), root(each), models).stream());
+  }
+
+  private Path root(ProjectModel each) {
+    var root = each.fs().rootPath();
+    if (!each.fs().isIar()) {
+      return root;
+    }
+    return iars.computeIfAbsent(root, DmnFileLoader::open).getPath(IAR_ROOT);
+  }
+
+  private static FileSystem open(Path iar) {
+    try {
+      return FileSystems.newFileSystem(iar);
+    } catch (IOException ex) {
+      throw unreadable(iar, ex);
     }
   }
 

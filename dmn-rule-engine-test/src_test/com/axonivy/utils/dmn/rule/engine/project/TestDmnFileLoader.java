@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import java.io.IOException;
+import java.nio.file.ClosedFileSystemException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,13 +31,14 @@ class TestDmnFileLoader {
 
   @Test
   void listAndFind_readTheFilesOfTheCurrentProject() {
-    var project = Project.current().model();
-    var files = DmnFileLoader.list(project);
+    try (var loader = new DmnFileLoader(Project.current().model())) {
+      var files = loader.list();
 
-    assertThat(files).extracting(DmnFile::model, DmnFile::content)
-        .containsExactly(tuple("discount", DmnModels.discount()));
-    assertThat(DmnFileLoader.find(project, "discount")).contains(files.get(0));
-    assertThat(DmnFileLoader.find(project, "missing")).isEmpty();
+      assertThat(files).extracting(DmnFile::model, DmnFile::content)
+          .containsExactly(tuple("discount", DmnModels.discount()));
+      assertThat(loader.find("discount")).contains(files.get(0));
+      assertThat(loader.find("missing")).isEmpty();
+    }
   }
 
   @Test
@@ -44,8 +46,9 @@ class TestDmnFileLoader {
     var project = project("shop", write("shop", "dmn/price.dmn", "dmn/a.discount.dmn", "dmn/notes.txt",
         "dmn/archive.dmn/old.dmn", "other.dmn"));
 
-    assertThat(DmnFileLoader.list(project)).extracting(DmnFile::model)
-        .containsExactlyInAnyOrder("a.discount", "price");
+    try (var loader = new DmnFileLoader(project)) {
+      assertThat(loader.list()).extracting(DmnFile::model).containsExactlyInAnyOrder("a.discount", "price");
+    }
   }
 
   @Test
@@ -54,10 +57,13 @@ class TestDmnFileLoader {
     try (var zip = FileSystems.newFileSystem(iar, Map.of("create", "true"))) {
       write(zip.getPath("META-INF/ivy"), "dmn/discount.dmn", "dmn/tax.dmn");
     }
-    var shop = project("shop", write("shop", "dmn/discount.dmn"), project("base", iar));
+    var loader = new DmnFileLoader(project("shop", write("shop", "dmn/discount.dmn"), project("base", iar)));
 
-    assertThat(DmnFileLoader.list(shop)).containsExactlyInAnyOrder(
-        new DmnFile("discount", "shop", "dmn/discount.dmn"), new DmnFile("tax", "base", "dmn/tax.dmn"));
+    try (loader) {
+      assertThat(loader.list()).containsExactlyInAnyOrder(
+          new DmnFile("discount", "shop", "dmn/discount.dmn"), new DmnFile("tax", "base", "dmn/tax.dmn"));
+    }
+    assertThatThrownBy(loader::list).isInstanceOf(ClosedFileSystemException.class);
   }
 
   @Test
@@ -65,11 +71,11 @@ class TestDmnFileLoader {
     var root = write("shop", "dmn/discount.dmn", "dmn/legacy.dmn");
     Files.writeString(root.resolve("dmn/discount.dmn"), "\uFEFF<definitions/>");
     Files.write(root.resolve("dmn/legacy.dmn"), new byte[] {(byte) 0xFC});
-    var project = project("shop", root);
 
-    assertThat(DmnFileLoader.find(project, "discount")).map(DmnFile::content).contains("<definitions/>");
-    assertThatThrownBy(() -> DmnFileLoader.list(project))
-        .isInstanceOf(RuleEngineException.class).hasMessageContaining("legacy.dmn");
+    try (var loader = new DmnFileLoader(project("shop", root))) {
+      assertThat(loader.find("discount")).map(DmnFile::content).contains("<definitions/>");
+      assertThatThrownBy(loader::list).isInstanceOf(RuleEngineException.class).hasMessageContaining("legacy.dmn");
+    }
   }
 
   private Path write(String project, String... files) throws IOException {
