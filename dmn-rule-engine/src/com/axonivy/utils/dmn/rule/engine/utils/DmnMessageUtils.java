@@ -18,7 +18,7 @@ public final class DmnMessageUtils {
 
   private DmnMessageUtils() {}
 
-  public static List<DmnMessage> fromKie(List<DMNMessage> messages) {
+  public static List<DmnMessage> toDmnMessages(List<DMNMessage> messages) {
     return messages.stream()
         .filter(message -> message.getLevel() != Level.INFO)
         .map(DmnMessageUtils::message)

@@ -14,17 +14,17 @@ public final class DmnResultUtils {
 
   private DmnResultUtils() {}
 
-  public static DmnResult fromKie(DMNResult result) {
+  public static DmnResult toDmnResult(DMNResult result) {
     var decisions = result.getDecisionResults().stream().collect(Collectors.toMap(
         DMNDecisionResult::getDecisionName, DmnResultUtils::decision, (first, second) -> first, LinkedHashMap::new));
-    var messages = DmnMessageUtils.fromKie(result.getMessages());
+    var messages = DmnMessageUtils.toDmnMessages(result.getMessages());
     return new DmnResult(Collections.unmodifiableMap(decisions), messages);
   }
 
   private static DmnResult.Decision decision(DMNDecisionResult decision) {
     var result = asJson(decision.getResult());
     var status = decision.getEvaluationStatus().name();
-    var messages = DmnMessageUtils.fromKie(decision.getMessages());
+    var messages = DmnMessageUtils.toDmnMessages(decision.getMessages());
     return new DmnResult.Decision(result, status, messages);
   }
 
