@@ -41,6 +41,8 @@ class TestDmnInputConverter {
 
     assertThat(CONVERTER.convert(NAME, tags, type("tNames"))).isEqualTo(List.of("vip", "newsletter"));
     assertThat(CONVERTER.convert(NAME, new String[] {"vip"}, type("tNames"))).isEqualTo(List.of("vip"));
+    assertThat(CONVERTER.convert(NAME, new int[] {1, 2}, new MappedType.ListOf(value(BuiltInType.NUMBER))))
+        .isEqualTo(List.of(1, 2));
   }
 
   @ParameterizedTest
