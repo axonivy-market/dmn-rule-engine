@@ -2,7 +2,7 @@ package com.axonivy.utils.dmn.rule.engine.utils;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -24,10 +24,8 @@ public final class DmnModelInfoUtils {
   }
 
   private static DmnModelInfo.Decision decision(DMNModel model, DecisionNode decision) {
-    var required = model.getRequiredInputsForDecisionName(decision.getName());
-    // KIE gives them unordered, so take them in the order of the model
-    var ordered = model.getInputs().stream().filter(required::contains).toList();
-    return new DmnModelInfo.Decision(byName(ordered, DmnModelInfoUtils::type), MappedType.of(decision.getResultType()));
+    var inputs = byName(model.getRequiredInputsForDecisionName(decision.getName()), DmnModelInfoUtils::type);
+    return new DmnModelInfo.Decision(inputs, MappedType.of(decision.getResultType()));
   }
 
   private static MappedType type(InputDataNode input) {
@@ -35,7 +33,7 @@ public final class DmnModelInfoUtils {
   }
 
   private static <T extends DMNNode, V> Map<String, V> byName(Collection<T> nodes, Function<T, V> value) {
-    var byName = new LinkedHashMap<String, V>();
+    var byName = new HashMap<String, V>();
     nodes.forEach(node -> byName.put(node.getName(), value.apply(node)));
     return Collections.unmodifiableMap(byName);
   }

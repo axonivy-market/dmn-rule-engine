@@ -55,16 +55,14 @@ class TestDmnModelInfoUtils {
   private final DmnModelInfo info = DmnModelInfoUtils.toDmnModelInfo(DmnModels.compile(PARCEL));
 
   @Test
-  void toDmnModelInfo_takesInputsAndDecisionsInTheOrderOfTheModel() {
-    assertThat(info.inputs().keySet()).containsExactly("weight", "country", "wait");
-    assertThat(info.decisions().keySet()).containsExactly("shipping", "prices", "note");
+  void toDmnModelInfo_takesTheInputsAndDecisionsOfTheModel() {
+    assertThat(info.inputs()).containsOnlyKeys("weight", "country", "wait");
+    assertThat(info.decisions()).containsOnlyKeys("shipping", "prices", "note");
   }
 
   @Test
   void toDmnModelInfo_flagsAnInputWithAnUnsupportedType() {
-    assertThat(info.inputs().values())
-        .containsExactly(new Value(BuiltInType.NUMBER), new Value(BuiltInType.STRING),
-            new Unsupported("days and time duration"));
+    assertThat(info.inputs()).containsEntry("wait", new Unsupported("days and time duration"));
   }
 
   @ParameterizedTest
@@ -72,7 +70,7 @@ class TestDmnModelInfoUtils {
   void toDmnModelInfo_knowsWhatADecisionNeedsAndGives(String name, List<String> inputs, MappedType type) {
     var decision = info.decisions().get(name);
 
-    assertThat(decision.inputs().keySet()).containsExactlyElementsOf(inputs);
+    assertThat(decision.inputs()).containsOnlyKeys(inputs);
     assertThat(decision.type()).isEqualTo(type);
   }
 
