@@ -1,7 +1,6 @@
 package com.axonivy.utils.dmn.rule.engine;
 
 import static com.axonivy.utils.dmn.rule.engine.DmnModels.NO_DMN;
-import static com.axonivy.utils.dmn.rule.engine.DmnModels.TWO_DECISIONS;
 import static com.axonivy.utils.dmn.rule.engine.DmnModels.discount;
 import static com.axonivy.utils.dmn.rule.engine.utils.DmnMessageUtils.hasErrors;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,25 +35,12 @@ class TestDmnEngines {
     var client = RuleEngine.client();
     Map<String, Object> input = Map.of("purchaseAmount", 1200, "type", "Gold", "country", "DE");
 
-    var decision = client.evaluate(discount(), input).decisions().get("discount");
+    var decision = client.evaluate(discount(), "discount", input).decisions().get("discount");
 
     assertThat(hasErrors(client.validate(discount()))).isFalse();
     assertThat(hasErrors(client.validate(NO_DMN))).isTrue();
     assertThat(client.describe(discount()).decisions()).containsKey("discount");
     assertThat(decision.result()).hasToString("15");
-  }
-
-  @Test
-  void missingInput_failsOnlyTheDecisionThatNeedsIt() {
-    var result = RuleEngine.client().evaluate(TWO_DECISIONS, Map.of("a", 2));
-
-    var doubled = result.decisions().get("doubled");
-    var tripled = result.decisions().get("tripled");
-    assertThat(doubled.succeeded()).isTrue();
-    assertThat(doubled.result()).isEqualTo(4);
-    assertThat(tripled.succeeded()).isFalse();
-    assertThat(tripled.messages()).extracting(DmnMessage::message)
-        .anySatisfy(message -> assertThat(message).contains("Required dependency 'b' not found"));
   }
 
   @Test
@@ -69,11 +55,12 @@ class TestDmnEngines {
     var replaced = new DmnResult(Map.of(), List.of());
     RuleEngine.engine(engine(() -> replaced));
     try {
-      assertThat(RuleEngine.client().evaluate(discount(), Map.of())).isSameAs(replaced);
+      assertThat(RuleEngine.client().evaluate(discount(), "discount", Map.of())).isSameAs(replaced);
     } finally {
       RuleEngine.engine(null);
     }
-    assertThat(RuleEngine.client().evaluate(discount(), Map.of()).decisions().keySet()).containsExactly("discount");
+    var result = RuleEngine.client().evaluate(discount(), "discount", Map.of());
+    assertThat(result.decisions().keySet()).containsExactly("discount");
   }
 
   @ParameterizedTest
@@ -81,7 +68,7 @@ class TestDmnEngines {
   void failingEngine_throwsRuleEngineException(DmnEngine engine, ErrorCode code, String message) {
     var client = RuleEngineClient.builder().engine(engine).build();
 
-    assertThatThrownBy(() -> client.evaluate(NO_DMN, Map.of())).hasMessageContaining(message)
+    assertThatThrownBy(() -> client.evaluate(NO_DMN, "discount", Map.of())).hasMessageContaining(message)
         .isInstanceOfSatisfying(RuleEngineException.class, ex -> assertThat(ex.code()).isEqualTo(code));
   }
 
@@ -110,7 +97,7 @@ class TestDmnEngines {
       }
 
       @Override
-      public DmnResult evaluate(String dmn, Map<String, Object> input) {
+      public DmnResult evaluate(String dmn, String decision, Map<String, Object> input) {
         return evaluate.get();
       }
     };

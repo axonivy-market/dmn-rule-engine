@@ -2,7 +2,6 @@ package com.axonivy.utils.dmn.rule.engine.evaluation;
 
 import java.util.Map;
 import java.util.Optional;
-import java.util.TreeSet;
 
 import com.axonivy.utils.dmn.rule.engine.engine.DmnResult;
 import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
@@ -15,7 +14,6 @@ public final class Evaluator {
 
   private interface Errors {
     String MODEL_NOT_FOUND = "The project has no model '%s'.";
-    String DECISION_NOT_FOUND = "Model '%s' has no decision '%s'. Its decisions are: %s";
     String EVALUATION_FAILED = "Decision '%s' of model '%s' failed: %s";
   }
 
@@ -25,20 +23,18 @@ public final class Evaluator {
       String decision, Map<String, Object> input) {
     var file = Optional.ofNullable(model).flatMap(loader::find)
         .orElseThrow(() -> refused(ErrorCode.MODEL_NOT_FOUND, Errors.MODEL_NOT_FOUND.formatted(model)));
-    var result = client.evaluate(file.content(), input);
+    var result = client.evaluate(file.content(), decision, input);
     var evaluated = result.decisions().get(decision);
-    if (evaluated == null) {
-      var decisions = String.join(", ", new TreeSet<>(result.decisions().keySet()));
-      throw refused(ErrorCode.DECISION_NOT_FOUND, Errors.DECISION_NOT_FOUND.formatted(model, decision, decisions));
-    }
     if (!evaluated.succeeded()) {
-      throw refused(ErrorCode.EVALUATION_FAILED, Errors.EVALUATION_FAILED.formatted(decision, model, error(evaluated)));
+      var error = Errors.EVALUATION_FAILED.formatted(decision, model, error(result, evaluated));
+      throw refused(ErrorCode.EVALUATION_FAILED, error);
     }
-    return new EvaluateResponse(model, decision, evaluated.result(), evaluated.messages());
+    return new EvaluateResponse(evaluated.result(), result.messages());
   }
 
-  private static String error(DmnResult.Decision decision) {
-    return decision.messages().stream()
+  /** The decision itself only says that it failed; the cause is in the messages of the result. */
+  private static String error(DmnResult result, DmnResult.Decision decision) {
+    return result.messages().stream()
         .filter(DmnMessage::isError)
         .map(DmnMessage::message)
         .findFirst()

@@ -37,8 +37,8 @@ public class RuleEngineClient {
     return call(() -> engine.describe(dmn));
   }
 
-  public DmnResult evaluate(String dmn, Map<String, Object> input) {
-    return call(() -> engine.evaluate(dmn, input == null ? Map.of() : input));
+  public DmnResult evaluate(String dmn, String decision, Map<String, Object> input) {
+    return call(() -> engine.evaluate(dmn, decision, input == null ? Map.of() : input));
   }
 
   private static <T> T call(Supplier<T> call) {
