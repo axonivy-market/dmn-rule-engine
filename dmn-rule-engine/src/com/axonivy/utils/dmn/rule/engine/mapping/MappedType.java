@@ -11,7 +11,7 @@ import org.kie.dmn.feel.lang.types.BuiltInType;
 import org.kie.dmn.typesafe.DMNTypeUtils;
 
 public sealed interface MappedType
-    permits MappedType.Value, MappedType.Structure, MappedType.ListOf, MappedType.Unsupported {
+    permits MappedType.Value, MappedType.CompositeObject, MappedType.ListOf, MappedType.Unsupported {
 
   String LIST_OF = "list of ";
   String CONTAINS_ITSELF = "%s contains itself";
@@ -27,21 +27,21 @@ public sealed interface MappedType
     return switch (type) {
       case DMNType any when DMNTypeUtils.isFEELAny(any) -> new Unsupported(any.getName());
       case DMNType list when list.isCollection() -> ofList(list, parents);
-      case DMNType structure when structure.isComposite() -> ofStructure(structure, parents);
+      case DMNType composite when composite.isComposite() -> ofCompositeObject(composite, parents);
       case DMNType alias when alias.getBaseType() != null -> of(alias.getBaseType(), parents);
       default -> ofBuiltIn(type.getName());
     };
   }
 
   private static MappedType ofList(DMNType list, Set<DMNType> parents) {
-    var element = list.getBaseType() == null ? ofStructure(list, parents) : of(list.getBaseType(), parents);
+    var element = list.getBaseType() == null ? ofCompositeObject(list, parents) : of(list.getBaseType(), parents);
     return switch (element) {
       case Unsupported unsupported -> new Unsupported(LIST_OF + unsupported.name());
       default -> new ListOf(element);
     };
   }
 
-  private static MappedType ofStructure(DMNType type, Set<DMNType> parents) {
+  private static MappedType ofCompositeObject(DMNType type, Set<DMNType> parents) {
     if (!parents.add(type)) {
       return new Unsupported(CONTAINS_ITSELF.formatted(type.getName()));
     }
@@ -53,7 +53,7 @@ public sealed interface MappedType
         .findFirst()
         .<MappedType>map(component -> new Unsupported(
             UNSUPPORTED_COMPONENT.formatted(type.getName(), component.getKey(), component.getValue().name())))
-        .orElseGet(() -> new Structure(type.getName(), Collections.unmodifiableMap(components)));
+        .orElseGet(() -> new CompositeObject(type.getName(), Collections.unmodifiableMap(components)));
   }
 
   private static MappedType ofBuiltIn(String name) {
@@ -68,7 +68,7 @@ public sealed interface MappedType
     }
   }
 
-  record Structure(String name, Map<String, MappedType> components) implements MappedType {}
+  record CompositeObject(String name, Map<String, MappedType> components) implements MappedType {}
 
   record ListOf(MappedType element) implements MappedType {
 

@@ -45,7 +45,7 @@ class TestDmnResultConverter {
   }
 
   @Test
-  void convert_ofAStructure_fillsANewObjectOfTheDataClass() {
+  void convert_ofACompositeObject_fillsANewObjectOfTheDataClass() {
     var dmnValue = Map.of("product", "Gold offer", "score", new BigDecimal("2.5"), "validUntil", "2027-01-31");
 
     var recommendation = (Recommendation) CONVERTER.convert(NAME, dmnValue, Recommendation.class);

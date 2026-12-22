@@ -19,7 +19,7 @@ public final class DmnInputConverter implements DmnConverter<MappedType> {
     }
     return switch (type) {
       case MappedType.Value simple -> simpleToDmnValue(inputName, value, simple.type());
-      case MappedType.Structure structure -> structureToDmnValue(inputName, value, structure);
+      case MappedType.CompositeObject composite -> compositeObjectToDmnValue(inputName, value, composite);
       case MappedType.ListOf list -> listToDmnValue(inputName, value, list);
       case MappedType.Unsupported unsupported -> throw unsupportedType(inputName, unsupported.name());
     };
@@ -32,12 +32,13 @@ public final class DmnInputConverter implements DmnConverter<MappedType> {
     return DmnTypeExtension.isTemporal(type) ? value.toString() : value;
   }
 
-  private Map<String, Object> structureToDmnValue(String name, Object value, MappedType.Structure structure) {
+  private Map<String, Object> compositeObjectToDmnValue(String name, Object value,
+      MappedType.CompositeObject composite) {
     if (!(value instanceof CompositeObject data)) {
-      throw wrongType(name, structure.name(), value);
+      throw wrongType(name, composite.name(), value);
     }
     var dmnValue = new LinkedHashMap<String, Object>();
-    structure.components().forEach((component, type) -> dmnValue.put(component,
+    composite.components().forEach((component, type) -> dmnValue.put(component,
         convert(componentName(name, component), read(name, data, component), type)));
     return dmnValue;
   }

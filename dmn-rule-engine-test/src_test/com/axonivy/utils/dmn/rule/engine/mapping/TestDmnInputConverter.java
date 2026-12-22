@@ -50,7 +50,7 @@ class TestDmnInputConverter {
   }
 
   @Test
-  void convert_ofADataClass_givesTheComponentsOfTheStructure() {
+  void convert_ofADataClass_givesTheComponentsOfTheCompositeObject() {
     assertThat(CONVERTER.convert(NAME, customer(), type("tCustomer"))).isEqualTo(Map.of("name", "Jane Doe",
         "birthday", "1985-03-07", "tags", List.of("vip", "newsletter"), "address", Map.of("city", "Zug")));
     assertThat(CONVERTER.convert(NAME, List.of(new Address()), type("tAddresses")))
@@ -93,11 +93,12 @@ class TestDmnInputConverter {
             "order.value: type date is expected, but the value has type " + Date.class.getName() + "."),
         argumentSet("an enum for a text", Segment.GOLD, value(BuiltInType.STRING),
             "order.value: type string is expected, but the value has type " + Segment.class.getName() + "."),
-        argumentSet("a text for a structure", "Gold", type("tAddress"),
+        argumentSet("a text for a composite object", "Gold", type("tAddress"),
             "order.value: type tAddress is expected, but the value has type java.lang.String."),
-        argumentSet("a Map for a structure", new HashMap<>(Map.of("city", "Zug")), type("tAddress"),
+        argumentSet("a Map for a composite object", new HashMap<>(Map.of("city", "Zug")), type("tAddress"),
             "order.value: type tAddress is expected, but the value has type java.util.HashMap."),
-        argumentSet("a component of a structure", customer(), structure("address", structure("city", number)),
+        argumentSet("a component of a composite object", customer(),
+            compositeObject("address", compositeObject("city", number)),
             "order.value.address.city: type number is expected, but the value has type java.lang.String."),
         argumentSet("a component the data class lacks", new Address(), type("tPostalAddress"),
             "order.value: data class " + Address.class.getName() + " has no field 'zip'."),
@@ -111,15 +112,15 @@ class TestDmnInputConverter {
             "order.value: type list of Any is unsupported."),
         argumentSet("no value for a type that is not supported", null, type("Any"),
             "order.value: type Any is unsupported."),
-        argumentSet("no value for a structure with a component that is not supported", null, type("tService"),
+        argumentSet("no value for a composite object with a component that is not supported", null, type("tService"),
             "order.value: type tService (wait: days and time duration) is unsupported."),
         argumentSet("a type that is not supported", "P1D", type("days and time duration"),
             "order.value: type days and time duration is unsupported."),
         argumentSet("no type", "P1D", type("Any"), "order.value: type Any is unsupported."));
   }
 
-  private static MappedType structure(String component, MappedType type) {
-    return new MappedType.Structure("tStructure", Map.of(component, type));
+  private static MappedType compositeObject(String component, MappedType type) {
+    return new MappedType.CompositeObject("tCompositeObject", Map.of(component, type));
   }
 
   private static Customer customer() {

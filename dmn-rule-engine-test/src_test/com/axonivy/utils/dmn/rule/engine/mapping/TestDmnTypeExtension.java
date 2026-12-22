@@ -43,7 +43,7 @@ class TestDmnTypeExtension {
   @ParameterizedTest
   @CsvSource(textBlock = """
       dateTime,               DATE_TIME
-      structure,
+      tAddress,
       list of number,
       Any,
       days and time duration,
