@@ -99,7 +99,7 @@ class TestDmnEngines {
 
       @Override
       public DmnModelInfo describe(String dmn) {
-        return new DmnModelInfo(List.of(), List.of());
+        return new DmnModelInfo(Map.of(), Map.of());
       }
 
       @Override

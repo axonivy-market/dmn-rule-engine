@@ -15,8 +15,6 @@ import org.kie.dmn.feel.lang.types.BuiltInType;
 
 import com.axonivy.utils.dmn.rule.engine.DmnModels;
 import com.axonivy.utils.dmn.rule.engine.engine.DmnModelInfo;
-import com.axonivy.utils.dmn.rule.engine.engine.DmnModelInfo.Decision;
-import com.axonivy.utils.dmn.rule.engine.engine.DmnModelInfo.Input;
 import com.axonivy.utils.dmn.rule.engine.mapping.MappedType;
 import com.axonivy.utils.dmn.rule.engine.mapping.MappedType.CompositeObject;
 import com.axonivy.utils.dmn.rule.engine.mapping.MappedType.ListOf;
@@ -58,14 +56,14 @@ class TestDmnModelInfoUtils {
 
   @Test
   void fromKie_takesInputsAndDecisionsInTheOrderOfTheModel() {
-    assertThat(info.inputs()).extracting(Input::name).containsExactly("weight", "country", "wait");
-    assertThat(info.decisions()).extracting(Decision::name).containsExactly("shipping", "prices", "note");
+    assertThat(info.inputs().keySet()).containsExactly("weight", "country", "wait");
+    assertThat(info.decisions().keySet()).containsExactly("shipping", "prices", "note");
     assertThat(info.decision("missing")).isEmpty();
   }
 
   @Test
   void fromKie_flagsAnInputWithAnUnsupportedType() {
-    assertThat(info.inputs()).extracting(Input::type)
+    assertThat(info.inputs().values())
         .containsExactly(new Value(BuiltInType.NUMBER), new Value(BuiltInType.STRING),
             new Unsupported("days and time duration"));
   }
@@ -75,7 +73,7 @@ class TestDmnModelInfoUtils {
   void fromKie_knowsWhatADecisionNeedsAndGives(String name, List<String> inputs, MappedType type) {
     var decision = info.decision(name).orElseThrow();
 
-    assertThat(decision.inputs()).extracting(Input::name).isEqualTo(inputs);
+    assertThat(decision.inputs().keySet()).containsExactlyElementsOf(inputs);
     assertThat(decision.type()).isEqualTo(type);
   }
 
