@@ -19,7 +19,7 @@ public final class DmnModelInfoUtils {
 
   private DmnModelInfoUtils() {}
 
-  public static DmnModelInfo fromKie(DMNModel model) {
+  public static DmnModelInfo toDmnModelInfo(DMNModel model) {
     var decisions = byName(model.getDecisions(), decision -> decision(model, decision));
     return new DmnModelInfo(byName(model.getInputs(), DmnModelInfoUtils::type), decisions);
   }

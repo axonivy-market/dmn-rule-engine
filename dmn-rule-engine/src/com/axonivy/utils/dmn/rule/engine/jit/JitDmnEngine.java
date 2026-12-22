@@ -52,7 +52,7 @@ public final class JitDmnEngine implements DmnEngine {
 
   @Override
   public DmnModelInfo describe(String dmn) {
-    return KieClassLoader.run(() -> DmnModelInfoUtils.fromKie(compile(dmn).model()));
+    return KieClassLoader.run(() -> DmnModelInfoUtils.toDmnModelInfo(compile(dmn).model()));
   }
 
   @Override

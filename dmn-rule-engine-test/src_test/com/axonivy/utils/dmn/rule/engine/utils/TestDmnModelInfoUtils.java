@@ -52,16 +52,16 @@ class TestDmnModelInfoUtils {
       </definitions>
       """;
 
-  private final DmnModelInfo info = DmnModelInfoUtils.fromKie(DmnModels.compile(PARCEL));
+  private final DmnModelInfo info = DmnModelInfoUtils.toDmnModelInfo(DmnModels.compile(PARCEL));
 
   @Test
-  void fromKie_takesInputsAndDecisionsInTheOrderOfTheModel() {
+  void toDmnModelInfo_takesInputsAndDecisionsInTheOrderOfTheModel() {
     assertThat(info.inputs().keySet()).containsExactly("weight", "country", "wait");
     assertThat(info.decisions().keySet()).containsExactly("shipping", "prices", "note");
   }
 
   @Test
-  void fromKie_flagsAnInputWithAnUnsupportedType() {
+  void toDmnModelInfo_flagsAnInputWithAnUnsupportedType() {
     assertThat(info.inputs().values())
         .containsExactly(new Value(BuiltInType.NUMBER), new Value(BuiltInType.STRING),
             new Unsupported("days and time duration"));
@@ -69,7 +69,7 @@ class TestDmnModelInfoUtils {
 
   @ParameterizedTest
   @MethodSource("decisions")
-  void fromKie_knowsWhatADecisionNeedsAndGives(String name, List<String> inputs, MappedType type) {
+  void toDmnModelInfo_knowsWhatADecisionNeedsAndGives(String name, List<String> inputs, MappedType type) {
     var decision = info.decisions().get(name);
 
     assertThat(decision.inputs().keySet()).containsExactlyElementsOf(inputs);
