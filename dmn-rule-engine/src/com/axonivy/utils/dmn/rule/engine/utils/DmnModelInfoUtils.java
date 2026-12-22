@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import org.kie.dmn.api.core.DMNModel;
 import org.kie.dmn.api.core.ast.DMNNode;
@@ -36,7 +35,8 @@ public final class DmnModelInfoUtils {
   }
 
   private static <T extends DMNNode, V> Map<String, V> byName(Collection<T> nodes, Function<T, V> value) {
-    return Collections.unmodifiableMap(nodes.stream()
-        .collect(Collectors.toMap(DMNNode::getName, value, (first, second) -> first, LinkedHashMap::new)));
+    var byName = new LinkedHashMap<String, V>();
+    nodes.forEach(node -> byName.put(node.getName(), value.apply(node)));
+    return Collections.unmodifiableMap(byName);
   }
 }
