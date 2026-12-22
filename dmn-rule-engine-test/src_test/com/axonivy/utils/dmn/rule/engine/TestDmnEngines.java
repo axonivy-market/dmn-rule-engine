@@ -57,14 +57,14 @@ class TestDmnEngines {
 
   @Test
   void replacedEngine_isUsedUntilReset() {
-    var replaced = new DmnResult(List.of(), List.of());
+    var replaced = new DmnResult(Map.of(), List.of());
     RuleEngine.engine(engine(() -> replaced));
     try {
       assertThat(RuleEngine.client().evaluate(discount(), Map.of())).isSameAs(replaced);
     } finally {
       RuleEngine.engine(null);
     }
-    assertThat(RuleEngine.client().evaluate(discount(), Map.of()).decisionNames()).containsExactly("discount");
+    assertThat(RuleEngine.client().evaluate(discount(), Map.of()).decisions().keySet()).containsExactly("discount");
   }
 
   @ParameterizedTest

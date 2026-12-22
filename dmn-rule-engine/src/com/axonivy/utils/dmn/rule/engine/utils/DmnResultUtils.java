@@ -1,5 +1,9 @@
 package com.axonivy.utils.dmn.rule.engine.utils;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.stream.Collectors;
+
 import org.kie.dmn.api.core.DMNDecisionResult;
 import org.kie.dmn.api.core.DMNResult;
 import org.kie.dmn.core.internal.utils.MarshallingStubUtils;
@@ -11,16 +15,17 @@ public final class DmnResultUtils {
   private DmnResultUtils() {}
 
   public static DmnResult fromKie(DMNResult result) {
-    var decisions = result.getDecisionResults().stream().map(DmnResultUtils::decision).toList();
+    var decisions = result.getDecisionResults().stream().collect(Collectors.toMap(
+        DMNDecisionResult::getDecisionName, DmnResultUtils::decision, (first, second) -> first, LinkedHashMap::new));
     var messages = DmnMessageUtils.fromKie(result.getMessages());
-    return new DmnResult(decisions, messages);
+    return new DmnResult(Collections.unmodifiableMap(decisions), messages);
   }
 
   private static DmnResult.Decision decision(DMNDecisionResult decision) {
     var result = asJson(decision.getResult());
     var status = decision.getEvaluationStatus().name();
     var messages = DmnMessageUtils.fromKie(decision.getMessages());
-    return new DmnResult.Decision(decision.getDecisionName(), result, status, messages);
+    return new DmnResult.Decision(result, status, messages);
   }
 
   /** Through JSON, so that e.g. a whole number is an Integer, not a BigDecimal. */

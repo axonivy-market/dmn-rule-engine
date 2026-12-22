@@ -38,9 +38,9 @@ class TestDmnResultUtils {
     var dmnResult = DmnResultUtils.fromKie(result);
 
     var messages = DmnMessageUtils.fromKie(List.of(missingInput));
-    assertThat(dmnResult.decisions()).containsExactlyInAnyOrder(
-        new Decision("discount", 15, "SUCCEEDED", List.of()),
-        new Decision("rate", null, "FAILED", messages));
+    assertThat(dmnResult.decisions()).isEqualTo(Map.of(
+        "discount", new Decision(15, "SUCCEEDED", List.of()),
+        "rate", new Decision(null, "FAILED", messages)));
     assertThat(dmnResult.messages()).isEqualTo(messages);
   }
 
