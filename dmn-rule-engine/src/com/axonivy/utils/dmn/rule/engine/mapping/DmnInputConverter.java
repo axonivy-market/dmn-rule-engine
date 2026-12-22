@@ -1,7 +1,7 @@
 package com.axonivy.utils.dmn.rule.engine.mapping;
 
 import java.lang.reflect.Array;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -37,7 +37,7 @@ public final class DmnInputConverter implements DmnConverter<MappedType> {
     if (!(value instanceof CompositeObject data)) {
       throw wrongType(name, composite.name(), value);
     }
-    var dmnValue = new LinkedHashMap<String, Object>();
+    var dmnValue = new HashMap<String, Object>();
     composite.components().forEach((component, type) -> dmnValue.put(component,
         convert(componentName(name, component), read(name, data, component), type)));
     return dmnValue;
