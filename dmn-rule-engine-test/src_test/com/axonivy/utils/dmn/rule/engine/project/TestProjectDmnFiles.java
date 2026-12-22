@@ -29,11 +29,14 @@ class TestProjectDmnFiles {
   private Path directory;
 
   @Test
-  void list_findsTheFilesOfTheCurrentProject() {
-    var files = ProjectDmnFiles.list(Project.current().model());
+  void listAndFind_readTheFilesOfTheCurrentProject() {
+    var project = Project.current().model();
+    var files = ProjectDmnFiles.list(project);
 
-    assertThat(files).extracting(DmnFile::model).containsExactly("discount");
-    assertThat(files.get(0).content()).isEqualTo(DmnModels.discount());
+    assertThat(files).extracting(DmnFile::model, DmnFile::content)
+        .containsExactly(tuple("discount", DmnModels.discount()));
+    assertThat(ProjectDmnFiles.find(project, "discount")).contains(files.get(0));
+    assertThat(ProjectDmnFiles.find(project, "missing")).isEmpty();
   }
 
   @Test
@@ -70,14 +73,6 @@ class TestProjectDmnFiles {
 
     assertThatThrownBy(() -> ProjectDmnFiles.list(project("shop", root)))
         .isInstanceOf(RuleEngineException.class).hasMessageContaining("discount.dmn");
-  }
-
-  @Test
-  void find_givesTheFileOfAModel() {
-    var project = Project.current().model();
-
-    assertThat(ProjectDmnFiles.find(project, "discount")).get().extracting(DmnFile::model).isEqualTo("discount");
-    assertThat(ProjectDmnFiles.find(project, "missing")).isEmpty();
   }
 
   private Path write(String project, String... files) throws IOException {
