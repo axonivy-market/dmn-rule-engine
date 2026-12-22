@@ -19,7 +19,7 @@ import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
 
 import ch.ivyteam.ivy.project.model.ProjectModel;
 
-public final class ProjectDmnFiles {
+public final class DmnFileLoader {
 
   private interface Errors {
     String UNREADABLE = "Cannot read %s: %s";
@@ -30,7 +30,7 @@ public final class ProjectDmnFiles {
   private static final String IAR_ROOT = "META-INF/ivy";
   private static final String BYTE_ORDER_MARK = "\uFEFF";
 
-  private ProjectDmnFiles() {}
+  private DmnFileLoader() {}
 
   /** Of the project and the projects it requires; its own file wins over one with the same name. */
   public static List<DmnFile> list(ProjectModel project) {

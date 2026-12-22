@@ -23,7 +23,7 @@ import ch.ivyteam.ivy.project.model.ProjectModel;
 import ch.ivyteam.ivy.project.model.basic.BasicProject;
 
 @IvyTest
-class TestProjectDmnFiles {
+class TestDmnFileLoader {
 
   @TempDir
   private Path directory;
@@ -31,12 +31,12 @@ class TestProjectDmnFiles {
   @Test
   void listAndFind_readTheFilesOfTheCurrentProject() {
     var project = Project.current().model();
-    var files = ProjectDmnFiles.list(project);
+    var files = DmnFileLoader.list(project);
 
     assertThat(files).extracting(DmnFile::model, DmnFile::content)
         .containsExactly(tuple("discount", DmnModels.discount()));
-    assertThat(ProjectDmnFiles.find(project, "discount")).contains(files.get(0));
-    assertThat(ProjectDmnFiles.find(project, "missing")).isEmpty();
+    assertThat(DmnFileLoader.find(project, "discount")).contains(files.get(0));
+    assertThat(DmnFileLoader.find(project, "missing")).isEmpty();
   }
 
   @Test
@@ -44,7 +44,7 @@ class TestProjectDmnFiles {
     var project = project("shop", write("shop", "dmn/price.dmn", "dmn/a.discount.dmn", "dmn/notes.txt",
         "dmn/archive.dmn/old.dmn", "other.dmn"));
 
-    assertThat(ProjectDmnFiles.list(project)).extracting(DmnFile::model)
+    assertThat(DmnFileLoader.list(project)).extracting(DmnFile::model)
         .containsExactlyInAnyOrder("a.discount", "price");
   }
 
@@ -56,7 +56,7 @@ class TestProjectDmnFiles {
     }
     var shop = project("shop", write("shop", "dmn/discount.dmn"), project("base", iar));
 
-    assertThat(ProjectDmnFiles.list(shop)).containsExactlyInAnyOrder(
+    assertThat(DmnFileLoader.list(shop)).containsExactlyInAnyOrder(
         new DmnFile("discount", "shop", "dmn/discount.dmn"), new DmnFile("tax", "base", "dmn/tax.dmn"));
   }
 
@@ -67,8 +67,8 @@ class TestProjectDmnFiles {
     Files.write(root.resolve("dmn/legacy.dmn"), new byte[] {(byte) 0xFC});
     var project = project("shop", root);
 
-    assertThat(ProjectDmnFiles.find(project, "discount")).map(DmnFile::content).contains("<definitions/>");
-    assertThatThrownBy(() -> ProjectDmnFiles.list(project))
+    assertThat(DmnFileLoader.find(project, "discount")).map(DmnFile::content).contains("<definitions/>");
+    assertThatThrownBy(() -> DmnFileLoader.list(project))
         .isInstanceOf(RuleEngineException.class).hasMessageContaining("legacy.dmn");
   }
 
