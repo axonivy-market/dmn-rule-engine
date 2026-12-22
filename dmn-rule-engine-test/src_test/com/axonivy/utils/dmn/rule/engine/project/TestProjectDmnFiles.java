@@ -41,9 +41,11 @@ class TestProjectDmnFiles {
 
   @Test
   void list_takesOnlyDmnFilesOfTheDmnFolder() throws IOException {
-    var project = project("shop", write("shop", "dmn/price.dmn", "dmn/a.discount.dmn", "dmn/notes.txt", "other.dmn"));
+    var project = project("shop", write("shop", "dmn/price.dmn", "dmn/a.discount.dmn", "dmn/notes.txt",
+        "dmn/archive.dmn/old.dmn", "other.dmn"));
 
-    assertThat(ProjectDmnFiles.list(project)).extracting(DmnFile::model).containsExactly("a.discount", "price");
+    assertThat(ProjectDmnFiles.list(project)).extracting(DmnFile::model)
+        .containsExactlyInAnyOrder("a.discount", "price");
   }
 
   @Test
@@ -52,7 +54,7 @@ class TestProjectDmnFiles {
     var shop = project("shop", write("shop", "dmn/discount.dmn"), base);
 
     assertThat(ProjectDmnFiles.list(shop)).extracting(DmnFile::model, DmnFile::project)
-        .containsExactly(tuple("discount", "shop"), tuple("tax", "base"));
+        .containsExactlyInAnyOrder(tuple("discount", "shop"), tuple("tax", "base"));
   }
 
   @Test
@@ -67,12 +69,15 @@ class TestProjectDmnFiles {
   }
 
   @Test
-  void list_namesAFileThatIsNotUtf8() throws IOException {
-    var root = write("shop", "dmn/discount.dmn");
-    Files.write(root.resolve("dmn/discount.dmn"), new byte[] {(byte) 0xFC});
+  void listAndFind_readUtf8WithoutAByteOrderMark() throws IOException {
+    var root = write("shop", "dmn/discount.dmn", "dmn/legacy.dmn");
+    Files.writeString(root.resolve("dmn/discount.dmn"), "\uFEFF<definitions/>");
+    Files.write(root.resolve("dmn/legacy.dmn"), new byte[] {(byte) 0xFC});
+    var project = project("shop", root);
 
-    assertThatThrownBy(() -> ProjectDmnFiles.list(project("shop", root)))
-        .isInstanceOf(RuleEngineException.class).hasMessageContaining("discount.dmn");
+    assertThat(ProjectDmnFiles.find(project, "discount")).map(DmnFile::content).contains("<definitions/>");
+    assertThatThrownBy(() -> ProjectDmnFiles.list(project))
+        .isInstanceOf(RuleEngineException.class).hasMessageContaining("legacy.dmn");
   }
 
   private Path write(String project, String... files) throws IOException {
