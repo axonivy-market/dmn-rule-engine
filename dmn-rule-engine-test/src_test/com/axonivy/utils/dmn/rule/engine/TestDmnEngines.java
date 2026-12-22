@@ -58,6 +58,13 @@ class TestDmnEngines {
   }
 
   @Test
+  void evaluate_takesTheModelFromTheProject() {
+    var input = Map.<String, Object>of("purchaseAmount", 1200, "type", "Gold", "country", "DE");
+
+    assertThat(RuleEngine.evaluate("discount", "discount", input).result()).hasToString("15");
+  }
+
+  @Test
   void replacedEngine_isUsedUntilReset() {
     var replaced = new DmnResult(Map.of(), List.of());
     RuleEngine.engine(engine(() -> replaced));
