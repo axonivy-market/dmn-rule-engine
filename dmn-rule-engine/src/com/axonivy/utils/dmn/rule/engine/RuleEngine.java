@@ -1,9 +1,11 @@
 package com.axonivy.utils.dmn.rule.engine;
 
 import java.util.Map;
+import java.util.Optional;
 
 import com.axonivy.utils.dmn.rule.engine.engine.DmnEngine;
 import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
+import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
 import com.axonivy.utils.dmn.rule.engine.engine.internal.Engines;
 import com.axonivy.utils.dmn.rule.engine.evaluation.EvaluateResponse;
 import com.axonivy.utils.dmn.rule.engine.evaluation.Evaluator;
@@ -12,6 +14,10 @@ import com.axonivy.utils.dmn.rule.engine.project.DmnFileLoader;
 import ch.ivyteam.ivy.application.project.Project;
 
 public final class RuleEngine {
+
+  private interface Errors {
+    String NO_PROJECT = "There is no current project to take the model from.";
+  }
 
   private static volatile DmnEngine engine;
 
@@ -30,7 +36,9 @@ public final class RuleEngine {
   }
 
   public static EvaluateResponse evaluate(String model, String decision, Map<String, Object> input) {
-    try (var loader = new DmnFileLoader(Project.current().model())) {
+    var project = Optional.ofNullable(Project.current())
+        .orElseThrow(() -> new RuleEngineException(Errors.NO_PROJECT));
+    try (var loader = new DmnFileLoader(project.model())) {
       return Evaluator.evaluate(client(), loader, model, decision, input);
     }
   }

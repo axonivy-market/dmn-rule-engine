@@ -5,13 +5,16 @@ import static com.axonivy.utils.dmn.rule.engine.DmnModels.discount;
 import static com.axonivy.utils.dmn.rule.engine.utils.DmnMessageUtils.hasErrors;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.junit.jupiter.params.provider.Arguments.argumentSet;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -48,6 +51,16 @@ class TestDmnEngines {
     var input = Map.<String, Object>of("purchaseAmount", 1200, "type", "Gold", "country", "DE");
 
     assertThat(RuleEngine.evaluate("discount", "discount", input).result()).hasToString("15");
+  }
+
+  @Test
+  void evaluate_needsTheCurrentProject() {
+    ThrowingCallable evaluate = () -> RuleEngine.evaluate("discount", "discount", Map.of());
+
+    var thrown = CompletableFuture.supplyAsync(() -> catchThrowable(evaluate)).join();
+
+    assertThat(thrown).isInstanceOf(RuleEngineException.class)
+        .hasMessage("There is no current project to take the model from.");
   }
 
   @Test
