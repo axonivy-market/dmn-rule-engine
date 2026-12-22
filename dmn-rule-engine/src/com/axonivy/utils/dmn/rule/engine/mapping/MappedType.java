@@ -36,13 +36,14 @@ public sealed interface MappedType
 
   private static MappedType ofCompositeObject(DMNType type) {
     var components = new LinkedHashMap<String, MappedType>();
-    type.getFields().forEach((name, component) -> components.put(name, of(component)));
-    return components.entrySet().stream()
-        .filter(component -> component.getValue() instanceof Unsupported)
-        .findFirst()
-        .<MappedType>map(component -> new Unsupported(
-            UNSUPPORTED_COMPONENT.formatted(type.getName(), component.getKey(), component.getValue().name())))
-        .orElseGet(() -> new CompositeObject(type.getName(), Collections.unmodifiableMap(components)));
+    for (var field : type.getFields().entrySet()) {
+      MappedType component = of(field.getValue());
+      if (component instanceof Unsupported unsupported) {
+        return new Unsupported(UNSUPPORTED_COMPONENT.formatted(type.getName(), field.getKey(), unsupported.name()));
+      }
+      components.put(field.getKey(), component);
+    }
+    return new CompositeObject(type.getName(), Collections.unmodifiableMap(components));
   }
 
   private static MappedType ofBuiltIn(String name) {
