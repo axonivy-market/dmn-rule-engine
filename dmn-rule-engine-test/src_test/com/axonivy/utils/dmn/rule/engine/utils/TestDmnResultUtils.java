@@ -50,7 +50,7 @@ class TestDmnResultUtils {
     var kie = new DMNResultImpl(null);
     kie.addDecisionResult(new DMNDecisionResultImpl("_discount", "discount", SUCCEEDED, result, List.of()));
 
-    var decision = DmnResultUtils.fromKie(kie).decision("discount").orElseThrow();
+    var decision = DmnResultUtils.fromKie(kie).decisions().get("discount");
 
     assertThat(decision.result()).isEqualTo(json);
   }

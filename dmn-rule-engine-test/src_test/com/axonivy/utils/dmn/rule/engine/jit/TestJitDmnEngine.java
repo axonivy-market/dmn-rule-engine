@@ -43,7 +43,7 @@ class TestJitDmnEngine {
   void evaluate_decidesByTheTable(int purchaseAmount, String type, String country, String discount) {
     Map<String, Object> input = Map.of("purchaseAmount", purchaseAmount, "type", type, "country", country);
 
-    var decision = engine.evaluate(discount(), input).decision("discount").orElseThrow();
+    var decision = engine.evaluate(discount(), input).decisions().get("discount");
 
     assertThat(decision.succeeded()).as(decision.messages().toString()).isTrue();
     assertThat(decision.result()).hasToString(discount);

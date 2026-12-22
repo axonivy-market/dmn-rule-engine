@@ -35,7 +35,7 @@ class TestDmnEngines {
     var client = RuleEngine.client();
     Map<String, Object> input = Map.of("purchaseAmount", 1200, "type", "Gold", "country", "DE");
 
-    var decision = client.evaluate(discount(), input).decision("discount").orElseThrow();
+    var decision = client.evaluate(discount(), input).decisions().get("discount");
 
     assertThat(hasErrors(client.validate(discount()))).isFalse();
     assertThat(hasErrors(client.validate(NO_DMN))).isTrue();
@@ -46,8 +46,8 @@ class TestDmnEngines {
   void missingInput_failsOnlyTheDecisionThatNeedsIt() {
     var result = RuleEngine.client().evaluate(TWO_DECISIONS, Map.of("a", 2));
 
-    var doubled = result.decision("doubled").orElseThrow();
-    var tripled = result.decision("tripled").orElseThrow();
+    var doubled = result.decisions().get("doubled");
+    var tripled = result.decisions().get("tripled");
     assertThat(doubled.succeeded()).isTrue();
     assertThat(doubled.result()).isEqualTo(4);
     assertThat(tripled.succeeded()).isFalse();
