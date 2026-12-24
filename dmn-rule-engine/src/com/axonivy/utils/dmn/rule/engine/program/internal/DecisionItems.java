@@ -31,8 +31,8 @@ public final class DecisionItems {
 
   public static List<SelectItem> of(RuleEngineClient client, List<DmnFile> files) {
     return files.stream()
-        .sorted(Comparator.comparing(DmnFile::model))
         .flatMap(file -> items(client, file))
+        .sorted(Comparator.comparing(SelectItem::id))
         .toList();
   }
 
@@ -45,7 +45,6 @@ public final class DecisionItems {
       return Stream.of(SelectItem.of(file.model(), label, Icons.WARNING, ex.getMessage()));
     }
     return info.decisions().entrySet().stream()
-        .sorted(Map.Entry.comparingByKey())
         .map(decision -> item(file.model(), decision.getKey(), decision.getValue()));
   }
 
