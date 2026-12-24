@@ -50,6 +50,7 @@ class TestBusinessRuleElement {
     Function<TestData, String> discount = data -> String.valueOf(data.getPurchase().getDiscount());
     Function<TestData, String> amount = data -> String.valueOf(data.getAmount());
     Function<TestData, String> recommendation = data -> describe(data.getRecommendation());
+    Function<TestData, String> nextStep = TestData::getNextStep;
     return Stream.of(
         argumentSet("the inputs read the fields with their names, the result fills the field named like the decision",
             "discountToField", 25, discount, "15"),
@@ -59,6 +60,8 @@ class TestBusinessRuleElement {
             "recommendationToComponents", null, recommendation, "null, null, null"),
         argumentSet("a structure without a declared type fills its fields, the other fields keep their values",
             "ratingToComponents", 25, recommendation, "Starter, 0.8, 2020-01-01"),
+        argumentSet("an input reads a field that its getter spells differently, as eMail and getEMail",
+            "channelByEMail", 25, nextStep, "mail"),
         argumentSet("the result is the object itself", "discountToObject", 25, amount, "15"));
   }
 
@@ -106,6 +109,7 @@ class TestBusinessRuleElement {
     purchase.setCountry("CH");
     var customer = new Customer();
     customer.setName("Ada");
+    customer.setEMail("ada@example.com");
     customer.setAge(age);
     var recommendation = new Recommendation();
     recommendation.setProduct("Old");

@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.reflect.TypeUtils;
 
 import ch.ivyteam.ivy.process.program.script.ScriptingService;
@@ -94,13 +95,18 @@ final class ProcessData {
     try {
       var properties = Introspector.getBeanInfo(TypeUtils.getRawType(type, null)).getPropertyDescriptors();
       return Arrays.stream(properties)
-          .filter(property -> property.getName().equals(name))
+          .filter(property -> property.getName().equals(propertyName(name)))
           .map(PropertyDescriptor::getReadMethod)
           .filter(Objects::nonNull)
           .findFirst();
     } catch (IntrospectionException ex) {
       throw new IllegalStateException(ex);
     }
+  }
+
+  /** The getter of the field eMail is getEMail, which makes it the property EMail. */
+  private static String propertyName(String field) {
+    return Introspector.decapitalize(StringUtils.capitalize(field));
   }
 
   private static Object invoke(Method getter, Object object) {

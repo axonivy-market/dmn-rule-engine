@@ -1738,6 +1738,130 @@
           "y": 1728
         }
       }
+    },
+    {
+      "id": "s14",
+      "type": "CallSubStart",
+      "name": "channelByEMail(TestData)",
+      "config": {
+        "signature": "channelByEMail",
+        "input": {
+          "params": [
+            {
+              "name": "data",
+              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
+              "desc": ""
+            }
+          ],
+          "map": {
+            "out": "param.data"
+          }
+        },
+        "result": {
+          "params": [
+            {
+              "name": "data",
+              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
+              "desc": ""
+            }
+          ],
+          "map": {
+            "result.data": "in"
+          }
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 96,
+          "y": 1856
+        }
+      },
+      "connect": [
+        {
+          "id": "c14a",
+          "to": "b14"
+        }
+      ]
+    },
+    {
+      "id": "b14",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "channelByEMail"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "contact#channel",
+          "input": "in.customer",
+          "output": "in.nextStep"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 280,
+          "y": 1856
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "boundaries": [
+        {
+          "id": "x14",
+          "type": "ErrorBoundaryEvent",
+          "name": "rule:engine",
+          "config": {
+            "errorCode": "rule:engine",
+            "output": {
+              "code": [
+                "in.errorCode = error.getErrorCode();",
+                "in.errorMessage = error.getMessage();"
+              ]
+            }
+          },
+          "visual": {
+            "at": {
+              "x": 320,
+              "y": 1888
+            }
+          },
+          "connect": [
+            {
+              "id": "c14x",
+              "to": "e14",
+              "via": [
+                {
+                  "x": 320,
+                  "y": 1912
+                },
+                {
+                  "x": 464,
+                  "y": 1912
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "connect": [
+        {
+          "id": "c14b",
+          "to": "e14"
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "type": "CallSubEnd",
+      "visual": {
+        "at": {
+          "x": 464,
+          "y": 1856
+        }
+      }
     }
   ]
 }

@@ -7,6 +7,9 @@
       "name": "name"
     },
     {
+      "name": "eMail"
+    },
+    {
       "name": "age",
       "type": "java.lang.Integer"
     },
