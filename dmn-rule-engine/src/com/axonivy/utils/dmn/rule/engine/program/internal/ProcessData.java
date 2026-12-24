@@ -40,12 +40,10 @@ final class ProcessData {
     return declaredType(path).isPresent();
   }
 
-  /** The declared type of a field path like in.order.discount, known also while the field is null. */
   public Type type(String path) {
     return declaredType(path).orElseThrow(() -> noField(path));
   }
 
-  /** IvyScript reads a null field as its default, e.g. 0 for a number, so a field path is read field by field. */
   public Object read(String expression) {
     if (!isFieldPath(expression)) {
       return script.executeExpression(expression, Object.class).orElse(null);
