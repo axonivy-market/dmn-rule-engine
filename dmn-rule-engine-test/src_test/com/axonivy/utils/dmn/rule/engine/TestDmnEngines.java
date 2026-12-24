@@ -96,7 +96,7 @@ class TestDmnEngines {
         }), ErrorCode.INVALID_MODEL, "no DMN"));
   }
 
-  private static DmnEngine engine(Supplier<DmnResult> evaluate) {
+  static DmnEngine engine(Supplier<DmnResult> evaluate) {
     return new DmnEngine() {
 
       @Override
