@@ -10,6 +10,12 @@ public final class InvoiceTotals {
 
   private InvoiceTotals() {}
 
+  public static void sumLines(Invoice invoice) {
+    var lines = invoice.getLines();
+    lines.forEach(line -> line.setAmount(line.getUnitPrice().multiply(new BigDecimal(line.getQuantity()))));
+    invoice.setOrderAmount(lines.stream().map(InvoiceLine::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add));
+  }
+
   public static void apply(Invoice invoice) {
     var amount = invoice.getOrderAmount();
     invoice.setDiscountAmount(percentOf(amount, invoice.getDiscountPercent()));

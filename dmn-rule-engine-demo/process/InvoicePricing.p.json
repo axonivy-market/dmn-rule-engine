@@ -46,14 +46,9 @@
       "config" : {
         "output" : {
           "code" : [
-            "import com.axonivy.utils.dmn.rule.engine.demo.InvoiceLine;",
+            "import com.axonivy.utils.dmn.rule.engine.demo.InvoiceTotals;",
             "",
-            "BigDecimal orderAmount = BigDecimal.ZERO;",
-            "for (InvoiceLine line : in.invoice.lines) {",
-            "  line.amount = line.unitPrice.multiply(BigDecimal.valueOf(line.quantity.longValue()));",
-            "  orderAmount = orderAmount.add(line.amount);",
-            "}",
-            "in.invoice.orderAmount = orderAmount;"
+            "InvoiceTotals.sumLines(in.invoice);"
           ]
         }
       },
