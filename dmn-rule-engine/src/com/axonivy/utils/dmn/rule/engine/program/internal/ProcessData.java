@@ -31,26 +31,26 @@ final class ProcessData {
   private final ScriptingService script;
   private final Object data;
 
-  ProcessData(ScriptingService script) {
+  public ProcessData(ScriptingService script) {
     this.script = script;
     this.data = script.executeExpression(DATA, Object.class).orElseThrow();
   }
 
-  static String field(String object, String name) {
+  public static String field(String object, String name) {
     return object + FIELD_SEPARATOR + name;
   }
 
-  boolean has(String path) {
+  public boolean has(String path) {
     return declaredType(path).isPresent();
   }
 
   /** The declared type of a field path like in.order.discount, known also while the field is null. */
-  Type type(String path) {
+  public Type type(String path) {
     return declaredType(path).orElseThrow(() -> noField(path));
   }
 
   /** IvyScript reads a null field as its default, e.g. 0 for a number, so a field path is read by its getters. */
-  Object read(String expression) {
+  public Object read(String expression) {
     if (!isFieldPath(expression)) {
       return script.executeExpression(expression, Object.class).orElse(null);
     }
@@ -64,7 +64,7 @@ final class ProcessData {
     return value;
   }
 
-  void write(String path, Object value) {
+  public void write(String path, Object value) {
     if (value == null) {
       script.executeScript(path + " = null;");
     } else {

@@ -21,7 +21,7 @@ final class InputMapping {
   private InputMapping() {}
 
   /** Each input reads the field of the object with its name; the only input may read the object itself. */
-  static Map<String, Object> read(ProcessData data, String object, Map<String, MappedType> inputs) {
+  public static Map<String, Object> read(ProcessData data, String object, Map<String, MappedType> inputs) {
     if (inputs.isEmpty()) {
       return Map.of();
     }
