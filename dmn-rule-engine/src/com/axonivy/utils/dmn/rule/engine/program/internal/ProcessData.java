@@ -65,11 +65,7 @@ final class ProcessData {
   }
 
   public void write(String path, Object value) {
-    if (value == null) {
-      script.executeScript(path + " = null;");
-    } else {
-      script.variable(VALUE, value).executeScript(path + " = " + VALUE + ";");
-    }
+    script.variable(VALUE, value).executeScript(path + " = " + VALUE + ";");
   }
 
   private Optional<Type> declaredType(String path) {
