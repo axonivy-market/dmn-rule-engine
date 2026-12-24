@@ -7,9 +7,9 @@
   "elements" : [ {
       "id" : "f0",
       "type" : "RequestStart",
-      "name" : "start",
+      "name" : "priceInvoice",
       "config" : {
-        "signature" : "start",
+        "signature" : "priceInvoice",
         "request" : {
           "name" : "Rule Engine Demo: invoice discount",
           "description" : "An invoice with six lines. Its discounts are decided by the table of dmn/invoice-discount.dmn, from the customer tier, the order amount and the lines. Change the invoice or the table and apply the rules again."
