@@ -3,18 +3,18 @@
   xmlns:ic="http://ivyteam.ch/jsf/component">
 <h:body>
   <ui:composition template="/layouts/frame-10-full-width.xhtml">
-    <ui:define name="title">Invoice discount · Rule Engine Demo</ui:define>
+    <ui:define name="title">#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/PageTitle')}</ui:define>
     <ui:define name="content">
       <h:outputStylesheet name="layouts/styles/invoice-discount.css" />
       <h:form id="form" styleClass="demo-content mx-auto pt-2 pb-5 text-color">
 
         <header class="flex flex-wrap justify-content-between align-items-start row-gap-3 column-gap-5 mb-3">
           <div>
-            <h1 class="mt-0 mb-1 text-3xl font-semibold">Invoice discount</h1>
-            <p:outputLabel value="Change the customer tier, a quantity or a category, then click Apply rules. The rules give a discount for the customer tier and the order amount, and a special discount for what is bought." />
+            <h1 class="mt-0 mb-1 text-3xl font-semibold">#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/Heading')}</h1>
+            <p:outputLabel value="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/InvoicePricingDialog/Intro')}" />
           </div>
           <div class="flex flex-column gap-1 py-2 px-3 border-1 surface-border border-round-lg">
-            <span class="text-color-secondary">Decided by</span>
+            <span class="text-color-secondary">#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/InvoicePricingDialog/DecidedBy')}</span>
             <strong>dmn/invoice-discount.dmn</strong>
           </div>
         </header>
@@ -22,7 +22,7 @@
         <p:messages id="messages" closable="true" />
         <h:panelGroup id="error" layout="block" styleClass="mb-3 p-3 border-left-3 border-red-600 surface-ground border-round"
           rendered="#{not empty data.errorMessage}">
-          <strong>The rules could not decide</strong> <code>#{data.errorCode}</code>
+          <strong>#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/RulesCannotDecide')}</strong> <code>#{data.errorCode}</code>
           <div>#{data.errorMessage}</div>
         </h:panelGroup>
 
@@ -30,8 +30,8 @@
           <ic:com.axonivy.utils.dmn.rule.engine.demo.component.DiscountTable id="invoice" invoice="#{data.invoice}" />
 
           <div class="flex flex-wrap align-items-center gap-2 mt-3">
-            <p:commandButton id="apply" value="Apply rules" icon="pi pi-play" actionListener="#{logic.apply}" update="@form" />
-            <p:commandButton id="reset" value="Reset the sample" icon="pi pi-refresh" actionListener="#{logic.reset}"
+            <p:commandButton id="apply" value="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/InvoicePricingDialog/ApplyRules')}" icon="pi pi-play" actionListener="#{logic.apply}" update="@form" />
+            <p:commandButton id="reset" value="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/InvoicePricingDialog/ResetSample')}" icon="pi pi-refresh" actionListener="#{logic.reset}"
               process="@this" update="@form" styleClass="ui-button-secondary ui-button-outlined" />
           </div>
         </section>
@@ -40,25 +40,25 @@
           <h:panelGroup layout="block" styleClass="col-12 lg:col-4" rendered="#{empty data.errorMessage}">
             <section class="card h-full mb-0">
               <div class="flex flex-wrap align-items-baseline row-gap-1 column-gap-3 mb-3">
-                <h2 class="m-0 text-lg font-semibold">Result</h2>
+                <h2 class="m-0 text-lg font-semibold">#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/InvoicePricingDialog/Result')}</h2>
               </div>
-              <div class="flex justify-content-between gap-3 py-2 border-bottom-1 surface-border"><span>Order amount</span>
+              <div class="flex justify-content-between gap-3 py-2 border-bottom-1 surface-border"><span>#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/InvoicePricingDialog/OrderAmount')}</span>
                 <h:outputText id="orderAmount" styleClass="text-right white-space-nowrap ip-num" value="#{data.invoice.orderAmount}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText></div>
-              <div class="flex justify-content-between gap-3 py-2 border-bottom-1 surface-border"><span>Discount
+              <div class="flex justify-content-between gap-3 py-2 border-bottom-1 surface-border"><span>#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/InvoicePricingDialog/Discount')}
                   <h:outputText id="discountPercent" value="#{data.invoice.discountPercent}"><f:convertNumber maxFractionDigits="2" /></h:outputText> %
                   <span id="discountReason" class="block text-sm text-color-secondary line-height-2">#{data.invoice.discountReason}</span></span>
                 <span class="text-right white-space-nowrap ip-num">−<h:outputText id="discountAmount" value="#{data.invoice.discountAmount}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText></span></div>
-              <div class="flex justify-content-between gap-3 py-2 border-bottom-1 surface-border"><span>Special discount
+              <div class="flex justify-content-between gap-3 py-2 border-bottom-1 surface-border"><span>#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/InvoicePricingDialog/SpecialDiscount')}
                   <h:outputText id="specialDiscountPercent" value="#{data.invoice.specialDiscountPercent}"><f:convertNumber maxFractionDigits="2" /></h:outputText> %
                   <span id="specialDiscountReason" class="block text-sm text-color-secondary line-height-2">#{data.invoice.specialDiscountReason}</span></span>
                 <span class="text-right white-space-nowrap ip-num">−<h:outputText id="specialDiscountAmount" value="#{data.invoice.specialDiscountAmount}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText></span></div>
-              <div class="flex justify-content-between gap-3 pt-3 pb-2 text-lg font-bold"><span>Total CHF</span>
+              <div class="flex justify-content-between gap-3 pt-3 pb-2 text-lg font-bold"><span>#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/InvoicePricingDialog/Total')}</span>
                 <h:outputText id="total" styleClass="text-right white-space-nowrap ip-num" value="#{data.invoice.total}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText></div>
               <h:panelGroup id="delta" layout="block" styleClass="mt-2 text-sm text-color-secondary"
                 rendered="#{not empty data.previousTotal and (data.previousTotal gt data.invoice.total or data.previousTotal lt data.invoice.total)}">
-                Before this Apply:
+                #{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/InvoicePricingDialog/PreviousTotal')}
                 <h:outputText value="#{data.previousTotal}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText>,
-                change <h:outputText value="#{data.invoice.total - data.previousTotal}"><f:convertNumber pattern="+#,##0.00;−#,##0.00" /></h:outputText>
+                #{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/InvoicePricingDialog/Change')} <h:outputText value="#{data.invoice.total - data.previousTotal}"><f:convertNumber pattern="+#,##0.00;−#,##0.00" /></h:outputText>
               </h:panelGroup>
             </section>
           </h:panelGroup>

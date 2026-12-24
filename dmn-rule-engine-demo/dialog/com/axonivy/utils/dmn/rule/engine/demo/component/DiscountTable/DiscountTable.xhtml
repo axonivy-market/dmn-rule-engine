@@ -10,51 +10,51 @@
 <cc:implementation>
   <h:outputStylesheet name="layouts/styles/invoice-discount.css" />
   <div class="flex flex-wrap align-items-baseline row-gap-1 column-gap-3 mb-3">
-    <h2 class="m-0 text-lg font-semibold">Invoice</h2>
-    <span class="text-color-secondary">The rules read the customer tier, the order amount and the lines.</span>
+    <h2 class="m-0 text-lg font-semibold">#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/Title')}</h2>
+    <span class="text-color-secondary">#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/Hint')}</span>
   </div>
   <div class="formgrid grid">
     <div class="field col-12 md:col-4">
-      <p:outputLabel for="customer" value="Customer" />
+      <p:outputLabel for="customer" value="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/Customer')}" />
       <p:inputText id="customer" value="#{cc.attrs.invoice.customer}" readonly="#{cc.attrs.readOnly}" styleClass="w-full" />
     </div>
     <div class="field col-12 md:col-4">
-      <p:outputLabel for="number" value="Invoice number" />
+      <p:outputLabel for="number" value="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/Number')}" />
       <p:inputText id="number" value="#{cc.attrs.invoice.number}" readonly="#{cc.attrs.readOnly}" styleClass="w-full" />
     </div>
     <div class="field col-12 md:col-4">
-      <p:outputLabel for="customerTier" value="Customer tier" />
+      <p:outputLabel for="customerTier" value="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/CustomerTier')}" />
       <p:selectOneMenu id="customerTier" value="#{cc.attrs.invoice.customerTier}" disabled="#{cc.attrs.readOnly}" styleClass="w-full">
-        <f:selectItem itemValue="Standard" itemLabel="Standard" />
-        <f:selectItem itemValue="Silver" itemLabel="Silver" />
-        <f:selectItem itemValue="Gold" itemLabel="Gold" />
-        <f:selectItem itemValue="Platinum" itemLabel="Platinum" />
+        <f:selectItem itemValue="Standard" itemLabel="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/CustomerTiers/Standard')}" />
+        <f:selectItem itemValue="Silver" itemLabel="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/CustomerTiers/Silver')}" />
+        <f:selectItem itemValue="Gold" itemLabel="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/CustomerTiers/Gold')}" />
+        <f:selectItem itemValue="Platinum" itemLabel="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/CustomerTiers/Platinum')}" />
       </p:selectOneMenu>
     </div>
   </div>
 
   <p:dataTable id="lines" value="#{cc.attrs.invoice.lines}" var="line" rowIndexVar="row" styleClass="ip-lines">
     <p:column headerText="#" styleClass="w-3rem text-center">#{row + 1}</p:column>
-    <p:column headerText="Product">
+    <p:column headerText="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/Product')}">
       <p:inputText id="product" value="#{line.product}" readonly="#{cc.attrs.readOnly}" styleClass="w-full" />
     </p:column>
-    <p:column headerText="Category" styleClass="w-11rem">
+    <p:column headerText="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/Category')}" styleClass="w-11rem">
       <p:selectOneMenu id="category" value="#{line.category}" disabled="#{cc.attrs.readOnly}" styleClass="w-full">
-        <f:selectItem itemValue="Hardware" itemLabel="Hardware" />
-        <f:selectItem itemValue="Accessories" itemLabel="Accessories" />
-        <f:selectItem itemValue="Software" itemLabel="Software" />
-        <f:selectItem itemValue="Services" itemLabel="Services" />
+        <f:selectItem itemValue="Hardware" itemLabel="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/Categories/Hardware')}" />
+        <f:selectItem itemValue="Accessories" itemLabel="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/Categories/Accessories')}" />
+        <f:selectItem itemValue="Software" itemLabel="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/Categories/Software')}" />
+        <f:selectItem itemValue="Services" itemLabel="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/Categories/Services')}" />
       </p:selectOneMenu>
     </p:column>
-    <p:column headerText="Qty" styleClass="w-7rem">
+    <p:column headerText="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/Quantity')}" styleClass="w-7rem">
       <p:inputNumber id="quantity" value="#{line.quantity}" decimalPlaces="0" minValue="0" maxValue="100000" readonly="#{cc.attrs.readOnly}"
-        required="true" requiredMessage="Line #{row + 1}: enter a quantity" inputStyleClass="w-full text-right ip-num" />
+        required="true" requiredMessage="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/QuantityRequired', [row + 1])}" inputStyleClass="w-full text-right ip-num" />
     </p:column>
-    <p:column headerText="Unit price" styleClass="w-9rem">
+    <p:column headerText="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/UnitPrice')}" styleClass="w-9rem">
       <p:inputNumber id="unitPrice" value="#{line.unitPrice}" decimalPlaces="2" minValue="0" readonly="#{cc.attrs.readOnly}"
-        required="true" requiredMessage="Line #{row + 1}: enter a unit price" inputStyleClass="w-full text-right ip-num" />
+        required="true" requiredMessage="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/UnitPriceRequired', [row + 1])}" inputStyleClass="w-full text-right ip-num" />
     </p:column>
-    <p:column headerText="Amount" styleClass="w-9rem text-right surface-ground">
+    <p:column headerText="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountTable/Amount')}" styleClass="w-9rem text-right surface-ground">
       <h:outputText styleClass="white-space-nowrap ip-num" value="#{line.amount}"><f:convertNumber minFractionDigits="2" maxFractionDigits="2" /></h:outputText>
     </p:column>
   </p:dataTable>
