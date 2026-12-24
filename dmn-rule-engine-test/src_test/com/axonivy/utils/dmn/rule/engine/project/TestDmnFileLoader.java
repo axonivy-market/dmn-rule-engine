@@ -38,16 +38,18 @@ class TestDmnFileLoader {
           .containsExactly(tuple("discount", DmnModels.discount()));
       assertThat(loader.find("discount")).contains(files.get(0));
       assertThat(loader.find("missing")).isEmpty();
+      assertThat(loader.find(null)).isEmpty();
     }
   }
 
   @Test
-  void list_takesOnlyDmnFilesOfTheDmnFolder() throws IOException {
-    var project = project("shop", write("shop", "dmn/price.dmn", "dmn/a.discount.dmn", "dmn/notes.txt",
+  void listAndFind_takeOnlyNamedDmnFilesOfTheDmnFolder() throws IOException {
+    var project = project("shop", write("shop", "dmn/price.dmn", "dmn/a.discount.dmn", "dmn/.dmn", "dmn/notes.txt",
         "dmn/archive.dmn/old.dmn", "other.dmn"));
 
     try (var loader = new DmnFileLoader(project)) {
       assertThat(loader.list()).extracting(DmnFile::model).containsExactlyInAnyOrder("a.discount", "price");
+      assertThat(loader.find("")).isEmpty();
     }
   }
 

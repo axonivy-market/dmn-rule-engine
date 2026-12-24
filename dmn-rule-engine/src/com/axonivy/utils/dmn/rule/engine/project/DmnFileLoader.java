@@ -1,7 +1,5 @@
 package com.axonivy.utils.dmn.rule.engine.project;
 
-import static java.util.function.Predicate.not;
-
 import java.io.IOException;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
@@ -44,12 +42,12 @@ public final class DmnFileLoader implements AutoCloseable {
   /** Of the project and the projects it requires; its own file wins over one with the same name. */
   public List<DmnFile> list() {
     var filesByModel = new HashMap<String, DmnFile>();
-    files(not(String::isEmpty)).forEach(file -> filesByModel.putIfAbsent(file.model(), file));
+    files(model -> true).forEach(file -> filesByModel.putIfAbsent(file.model(), file));
     return List.copyOf(filesByModel.values());
   }
 
   public Optional<DmnFile> find(String model) {
-    return files(model::equals).findFirst();
+    return files(Predicate.isEqual(model)).findFirst();
   }
 
   @Override
@@ -90,6 +88,7 @@ public final class DmnFileLoader implements AutoCloseable {
     try (var files = Files.list(folder)) {
       return files.filter(Files::isRegularFile)
           .filter(file -> FilenameUtils.isExtension(file.toString(), EXTENSION))
+          .filter(file -> !model(file).isEmpty())
           .filter(file -> models.test(model(file)))
           .map(file -> new DmnFile(model(file), project, content(file)))
           .toList();
