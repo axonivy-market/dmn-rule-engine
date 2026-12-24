@@ -1,0 +1,36 @@
+.demo-content {
+  max-width: 80rem;
+}
+
+.demo-content code {
+  font-family: ui-monospace, "Cascadia Code", Consolas, "Liberation Mono", monospace;
+  font-size: 0.85rem;
+}
+
+.ip-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.ip-lines .ui-datatable-tablewrapper {
+  overflow-x: auto;
+}
+
+.ip-lines table {
+  min-width: 780px;
+}
+
+.ip-dmn {
+  border-collapse: collapse;
+}
+
+.ip-dmn .ip-dmn-split {
+  border-left: 3px double var(--text-color-secondary) !important;
+}
+
+.ip-dmn-matched > td {
+  background-color: rgba(31, 138, 76, 0.14);
+}
+
+.ip-dmn-matched > td:first-child {
+  box-shadow: inset 4px 0 0 var(--green-600, #1f8a4c);
+}

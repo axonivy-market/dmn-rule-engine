@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.axonivy.com/14.0/project/data-class.json",
+  "simpleName": "InvoicePricingDialogData",
+  "namespace": "com.axonivy.utils.dmn.rule.engine.demo.InvoicePricingDialog",
+  "fields": [
+    {
+      "name": "invoice",
+      "type": "com.axonivy.utils.dmn.rule.engine.demo.Invoice"
+    },
+    {
+      "name": "errorCode"
+    },
+    {
+      "name": "errorMessage"
+    },
+    {
+      "name": "lastTotal",
+      "type": "java.math.BigDecimal"
+    },
+    {
+      "name": "previousTotal",
+      "type": "java.math.BigDecimal"
+    },
+    {
+      "name": "table",
+      "type": "com.axonivy.utils.dmn.rule.engine.demo.RuleTable"
+    }
+  ]
+}
