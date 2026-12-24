@@ -13,6 +13,7 @@ import com.axonivy.utils.dmn.rule.engine.evaluation.Evaluator;
 import com.axonivy.utils.dmn.rule.engine.mapping.DmnInputConverter;
 import com.axonivy.utils.dmn.rule.engine.mapping.DmnResultConverter;
 import com.axonivy.utils.dmn.rule.engine.mapping.MappedType;
+import com.axonivy.utils.dmn.rule.engine.program.internal.RuleElementEditor.Conf;
 import com.axonivy.utils.dmn.rule.engine.project.DmnFileLoader;
 
 import ch.ivyteam.ivy.application.project.Project;

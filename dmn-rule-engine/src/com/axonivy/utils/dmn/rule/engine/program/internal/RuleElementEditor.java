@@ -11,6 +11,12 @@ import ch.ivyteam.ivy.process.program.ui.select.SelectItem;
 
 public final class RuleElementEditor {
 
+  public interface Conf {
+    String DECISION = "decision";
+    String INPUT = "input";
+    String OUTPUT = "output";
+  }
+
   private interface Texts {
     String DECISION_GROUP = "Decision";
     String DECISION = "Decision";
