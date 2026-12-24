@@ -37,7 +37,8 @@ public final class DecisionItems {
     try {
       info = client.describe(file.content());
     } catch (RuleEngineException ex) {
-      return Stream.of(SelectItem.of(file.model(), file.model(), Icons.WARNING, Texts.UNREADABLE));
+      var value = new RuleSelection(file.model(), "").value();
+      return Stream.of(SelectItem.of(value, file.model(), Icons.WARNING, Texts.UNREADABLE));
     }
     return info.decisions().keySet().stream().map(decision -> item(file.model(), decision));
   }

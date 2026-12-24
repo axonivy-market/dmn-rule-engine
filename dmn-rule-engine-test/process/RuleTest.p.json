@@ -1917,7 +1917,7 @@
       "config": {
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
-          "decision": "unreadable",
+          "decision": "unreadable#",
           "input": "in",
           "output": "in"
         }

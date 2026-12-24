@@ -27,7 +27,7 @@ class TestDecisionItems {
     assertThat(items)
         .extracting(SelectItem::id, SelectItem::label, SelectItem::icon, SelectItem::description)
         .containsExactly(
-            tuple("broken", "broken", "⚠️", "cannot be read"),
+            tuple("broken#", "broken", "⚠️", "cannot be read"),
             tuple("discount#discount", "discount › discount", "📋", null),
             tuple("numbers#doubled", "numbers › doubled", "📋", null),
             tuple("numbers#tripled", "numbers › tripled", "📋", null));

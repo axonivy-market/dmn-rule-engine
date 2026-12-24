@@ -11,8 +11,8 @@ public record RuleSelection(String model, String decision) {
   }
 
   public static RuleSelection of(String value) {
-    var model = StringUtils.substringBefore(value, SEPARATOR);
-    var decision = StringUtils.substringAfter(value, SEPARATOR);
+    var model = StringUtils.substringBeforeLast(value, SEPARATOR);
+    var decision = StringUtils.substringAfterLast(value, SEPARATOR);
     if (StringUtils.isBlank(model)) {
       throw RuleErrors.mapping(Errors.NO_DECISION);
     }
