@@ -4,6 +4,9 @@
   "namespace": "com.axonivy.utils.dmn.rule.engine.test",
   "fields": [
     {
+      "name": "element"
+    },
+    {
       "name": "customer",
       "type": "com.axonivy.utils.dmn.rule.engine.test.Customer"
     },
@@ -39,12 +42,6 @@
     {
       "name": "recommendation",
       "type": "com.axonivy.utils.dmn.rule.engine.test.Recommendation"
-    },
-    {
-      "name": "errorCode"
-    },
-    {
-      "name": "errorMessage"
     }
   ]
 }

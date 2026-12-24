@@ -9,9 +9,9 @@
     {
       "id": "s0",
       "type": "CallSubStart",
-      "name": "discountToField(TestData)",
+      "name": "run(TestData)",
       "config": {
-        "signature": "discountToField",
+        "signature": "run",
         "input": {
           "params": [
             {
@@ -45,8 +45,198 @@
       },
       "connect": [
         {
+          "id": "c0",
+          "to": "g0"
+        }
+      ]
+    },
+    {
+      "id": "g0",
+      "type": "Alternative",
+      "name": "element?",
+      "config": {
+        "conditions": {
+          "c0a": "in.element == \"discountToField\"",
+          "c1a": "in.element == \"recommendationToComponents\"",
+          "c2a": "in.element == \"discountToObject\"",
+          "c3a": "in.element == \"noDecision\"",
+          "c4a": "in.element == \"unknownModel\"",
+          "c5a": "in.element == \"unknownDecision\"",
+          "c6a": "in.element == \"noInputsObject\"",
+          "c7a": "in.element == \"missingInputFields\"",
+          "c8a": "in.element == \"wrongInputType\"",
+          "c9a": "in.element == \"noResultsObject\"",
+          "c10a": "in.element == \"resultNotFitting\"",
+          "c11a": "in.element == \"resultNotAField\"",
+          "c12a": "in.element == \"missingResultFields\"",
+          "c13a": "in.element == \"ratingToComponents\"",
+          "c14a": "in.element == \"channelByEMail\"",
+          "c15a": "in.element == \"unreadableModel\""
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 192,
+          "y": 64
+        },
+        "labelOffset": {
+          "y": -16
+        }
+      },
+      "connect": [
+        {
           "id": "c0a",
           "to": "b0"
+        },
+        {
+          "id": "c1a",
+          "to": "b1",
+          "via": [
+            {
+              "x": 192,
+              "y": 160
+            }
+          ]
+        },
+        {
+          "id": "c2a",
+          "to": "b2",
+          "via": [
+            {
+              "x": 192,
+              "y": 256
+            }
+          ]
+        },
+        {
+          "id": "c3a",
+          "to": "b3",
+          "via": [
+            {
+              "x": 192,
+              "y": 352
+            }
+          ]
+        },
+        {
+          "id": "c4a",
+          "to": "b4",
+          "via": [
+            {
+              "x": 192,
+              "y": 448
+            }
+          ]
+        },
+        {
+          "id": "c5a",
+          "to": "b5",
+          "via": [
+            {
+              "x": 192,
+              "y": 544
+            }
+          ]
+        },
+        {
+          "id": "c6a",
+          "to": "b6",
+          "via": [
+            {
+              "x": 192,
+              "y": 640
+            }
+          ]
+        },
+        {
+          "id": "c7a",
+          "to": "b7",
+          "via": [
+            {
+              "x": 192,
+              "y": 736
+            }
+          ]
+        },
+        {
+          "id": "c8a",
+          "to": "b8",
+          "via": [
+            {
+              "x": 192,
+              "y": 832
+            }
+          ]
+        },
+        {
+          "id": "c9a",
+          "to": "b9",
+          "via": [
+            {
+              "x": 192,
+              "y": 928
+            }
+          ]
+        },
+        {
+          "id": "c10a",
+          "to": "b10",
+          "via": [
+            {
+              "x": 192,
+              "y": 1024
+            }
+          ]
+        },
+        {
+          "id": "c11a",
+          "to": "b11",
+          "via": [
+            {
+              "x": 192,
+              "y": 1120
+            }
+          ]
+        },
+        {
+          "id": "c12a",
+          "to": "b12",
+          "via": [
+            {
+              "x": 192,
+              "y": 1216
+            }
+          ]
+        },
+        {
+          "id": "c13a",
+          "to": "b13",
+          "via": [
+            {
+              "x": 192,
+              "y": 1312
+            }
+          ]
+        },
+        {
+          "id": "c14a",
+          "to": "b14",
+          "via": [
+            {
+              "x": 192,
+              "y": 1408
+            }
+          ]
+        },
+        {
+          "id": "c15a",
+          "to": "b15",
+          "via": [
+            {
+              "x": 192,
+              "y": 1504
+            }
+          ]
         }
       ]
     },
@@ -67,7 +257,7 @@
       },
       "visual": {
         "at": {
-          "x": 280,
+          "x": 336,
           "y": 64
         },
         "size": {
@@ -75,102 +265,10 @@
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x0",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 96
-            }
-          },
-          "connect": [
-            {
-              "id": "c0x",
-              "to": "e0",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 120
-                },
-                {
-                  "x": 464,
-                  "y": 120
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c0b",
           "to": "e0"
-        }
-      ]
-    },
-    {
-      "id": "e0",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 64
-        }
-      }
-    },
-    {
-      "id": "s1",
-      "type": "CallSubStart",
-      "name": "recommendationToComponents(TestData)",
-      "config": {
-        "signature": "recommendationToComponents",
-        "input": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 192
-        }
-      },
-      "connect": [
-        {
-          "id": "c1a",
-          "to": "b1"
         }
       ]
     },
@@ -191,110 +289,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 192
+          "x": 336,
+          "y": 160
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x1",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 224
-            }
-          },
-          "connect": [
-            {
-              "id": "c1x",
-              "to": "e1",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 248
-                },
-                {
-                  "x": 464,
-                  "y": 248
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c1b",
-          "to": "e1"
-        }
-      ]
-    },
-    {
-      "id": "e1",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 192
-        }
-      }
-    },
-    {
-      "id": "s2",
-      "type": "CallSubStart",
-      "name": "discountToObject(TestData)",
-      "config": {
-        "signature": "discountToObject",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 160
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 320
-        }
-      },
-      "connect": [
-        {
-          "id": "c2a",
-          "to": "b2"
+          ]
         }
       ]
     },
@@ -315,110 +327,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 320
+          "x": 336,
+          "y": 256
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x2",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 352
-            }
-          },
-          "connect": [
-            {
-              "id": "c2x",
-              "to": "e2",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 376
-                },
-                {
-                  "x": 464,
-                  "y": 376
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c2b",
-          "to": "e2"
-        }
-      ]
-    },
-    {
-      "id": "e2",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 320
-        }
-      }
-    },
-    {
-      "id": "s3",
-      "type": "CallSubStart",
-      "name": "noDecision(TestData)",
-      "config": {
-        "signature": "noDecision",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 256
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 448
-        }
-      },
-      "connect": [
-        {
-          "id": "c3a",
-          "to": "b3"
+          ]
         }
       ]
     },
@@ -438,110 +364,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 448
+          "x": 336,
+          "y": 352
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x3",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 480
-            }
-          },
-          "connect": [
-            {
-              "id": "c3x",
-              "to": "e3",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 504
-                },
-                {
-                  "x": 464,
-                  "y": 504
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c3b",
-          "to": "e3"
-        }
-      ]
-    },
-    {
-      "id": "e3",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 448
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "type": "CallSubStart",
-      "name": "unknownModel(TestData)",
-      "config": {
-        "signature": "unknownModel",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 352
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 576
-        }
-      },
-      "connect": [
-        {
-          "id": "c4a",
-          "to": "b4"
+          ]
         }
       ]
     },
@@ -562,110 +402,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 576
+          "x": 336,
+          "y": 448
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x4",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 608
-            }
-          },
-          "connect": [
-            {
-              "id": "c4x",
-              "to": "e4",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 632
-                },
-                {
-                  "x": 464,
-                  "y": 632
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c4b",
-          "to": "e4"
-        }
-      ]
-    },
-    {
-      "id": "e4",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 576
-        }
-      }
-    },
-    {
-      "id": "s5",
-      "type": "CallSubStart",
-      "name": "unknownDecision(TestData)",
-      "config": {
-        "signature": "unknownDecision",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 448
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 704
-        }
-      },
-      "connect": [
-        {
-          "id": "c5a",
-          "to": "b5"
+          ]
         }
       ]
     },
@@ -686,110 +440,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 704
+          "x": 336,
+          "y": 544
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x5",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 736
-            }
-          },
-          "connect": [
-            {
-              "id": "c5x",
-              "to": "e5",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 760
-                },
-                {
-                  "x": 464,
-                  "y": 760
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c5b",
-          "to": "e5"
-        }
-      ]
-    },
-    {
-      "id": "e5",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 704
-        }
-      }
-    },
-    {
-      "id": "s6",
-      "type": "CallSubStart",
-      "name": "noInputsObject(TestData)",
-      "config": {
-        "signature": "noInputsObject",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 544
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 832
-        }
-      },
-      "connect": [
-        {
-          "id": "c6a",
-          "to": "b6"
+          ]
         }
       ]
     },
@@ -809,110 +477,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 832
+          "x": 336,
+          "y": 640
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x6",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 864
-            }
-          },
-          "connect": [
-            {
-              "id": "c6x",
-              "to": "e6",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 888
-                },
-                {
-                  "x": 464,
-                  "y": 888
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c6b",
-          "to": "e6"
-        }
-      ]
-    },
-    {
-      "id": "e6",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 832
-        }
-      }
-    },
-    {
-      "id": "s7",
-      "type": "CallSubStart",
-      "name": "missingInputFields(TestData)",
-      "config": {
-        "signature": "missingInputFields",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 640
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 960
-        }
-      },
-      "connect": [
-        {
-          "id": "c7a",
-          "to": "b7"
+          ]
         }
       ]
     },
@@ -933,110 +515,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 960
+          "x": 336,
+          "y": 736
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x7",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 992
-            }
-          },
-          "connect": [
-            {
-              "id": "c7x",
-              "to": "e7",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 1016
-                },
-                {
-                  "x": 464,
-                  "y": 1016
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c7b",
-          "to": "e7"
-        }
-      ]
-    },
-    {
-      "id": "e7",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 960
-        }
-      }
-    },
-    {
-      "id": "s8",
-      "type": "CallSubStart",
-      "name": "wrongInputType(TestData)",
-      "config": {
-        "signature": "wrongInputType",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 736
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 1088
-        }
-      },
-      "connect": [
-        {
-          "id": "c8a",
-          "to": "b8"
+          ]
         }
       ]
     },
@@ -1057,110 +553,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 1088
+          "x": 336,
+          "y": 832
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x8",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 1120
-            }
-          },
-          "connect": [
-            {
-              "id": "c8x",
-              "to": "e8",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 1144
-                },
-                {
-                  "x": 464,
-                  "y": 1144
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c8b",
-          "to": "e8"
-        }
-      ]
-    },
-    {
-      "id": "e8",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 1088
-        }
-      }
-    },
-    {
-      "id": "s9",
-      "type": "CallSubStart",
-      "name": "noResultsObject(TestData)",
-      "config": {
-        "signature": "noResultsObject",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 832
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 1216
-        }
-      },
-      "connect": [
-        {
-          "id": "c9a",
-          "to": "b9"
+          ]
         }
       ]
     },
@@ -1180,110 +590,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 1216
+          "x": 336,
+          "y": 928
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x9",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 1248
-            }
-          },
-          "connect": [
-            {
-              "id": "c9x",
-              "to": "e9",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 1272
-                },
-                {
-                  "x": 464,
-                  "y": 1272
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c9b",
-          "to": "e9"
-        }
-      ]
-    },
-    {
-      "id": "e9",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 1216
-        }
-      }
-    },
-    {
-      "id": "s10",
-      "type": "CallSubStart",
-      "name": "resultNotFitting(TestData)",
-      "config": {
-        "signature": "resultNotFitting",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 928
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 1344
-        }
-      },
-      "connect": [
-        {
-          "id": "c10a",
-          "to": "b10"
+          ]
         }
       ]
     },
@@ -1304,110 +628,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 1344
+          "x": 336,
+          "y": 1024
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x10",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 1376
-            }
-          },
-          "connect": [
-            {
-              "id": "c10x",
-              "to": "e10",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 1400
-                },
-                {
-                  "x": 464,
-                  "y": 1400
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c10b",
-          "to": "e10"
-        }
-      ]
-    },
-    {
-      "id": "e10",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 1344
-        }
-      }
-    },
-    {
-      "id": "s11",
-      "type": "CallSubStart",
-      "name": "resultNotAField(TestData)",
-      "config": {
-        "signature": "resultNotAField",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 1024
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 1472
-        }
-      },
-      "connect": [
-        {
-          "id": "c11a",
-          "to": "b11"
+          ]
         }
       ]
     },
@@ -1428,110 +666,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 1472
+          "x": 336,
+          "y": 1120
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x11",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 1504
-            }
-          },
-          "connect": [
-            {
-              "id": "c11x",
-              "to": "e11",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 1528
-                },
-                {
-                  "x": 464,
-                  "y": 1528
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c11b",
-          "to": "e11"
-        }
-      ]
-    },
-    {
-      "id": "e11",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 1472
-        }
-      }
-    },
-    {
-      "id": "s12",
-      "type": "CallSubStart",
-      "name": "missingResultFields(TestData)",
-      "config": {
-        "signature": "missingResultFields",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 1120
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 1600
-        }
-      },
-      "connect": [
-        {
-          "id": "c12a",
-          "to": "b12"
+          ]
         }
       ]
     },
@@ -1552,110 +704,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 1600
+          "x": 336,
+          "y": 1216
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x12",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 1632
-            }
-          },
-          "connect": [
-            {
-              "id": "c12x",
-              "to": "e12",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 1656
-                },
-                {
-                  "x": 464,
-                  "y": 1656
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c12b",
-          "to": "e12"
-        }
-      ]
-    },
-    {
-      "id": "e12",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 1600
-        }
-      }
-    },
-    {
-      "id": "s13",
-      "type": "CallSubStart",
-      "name": "ratingToComponents(TestData)",
-      "config": {
-        "signature": "ratingToComponents",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 1216
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 1728
-        }
-      },
-      "connect": [
-        {
-          "id": "c13a",
-          "to": "b13"
+          ]
         }
       ]
     },
@@ -1676,110 +742,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 1728
+          "x": 336,
+          "y": 1312
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x13",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 1760
-            }
-          },
-          "connect": [
-            {
-              "id": "c13x",
-              "to": "e13",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 1784
-                },
-                {
-                  "x": 464,
-                  "y": 1784
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c13b",
-          "to": "e13"
-        }
-      ]
-    },
-    {
-      "id": "e13",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 1728
-        }
-      }
-    },
-    {
-      "id": "s14",
-      "type": "CallSubStart",
-      "name": "channelByEMail(TestData)",
-      "config": {
-        "signature": "channelByEMail",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 1312
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 1856
-        }
-      },
-      "connect": [
-        {
-          "id": "c14a",
-          "to": "b14"
+          ]
         }
       ]
     },
@@ -1800,110 +780,24 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 1856
+          "x": 336,
+          "y": 1408
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x14",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 1888
-            }
-          },
-          "connect": [
-            {
-              "id": "c14x",
-              "to": "e14",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 1912
-                },
-                {
-                  "x": 464,
-                  "y": 1912
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c14b",
-          "to": "e14"
-        }
-      ]
-    },
-    {
-      "id": "e14",
-      "type": "CallSubEnd",
-      "visual": {
-        "at": {
-          "x": 464,
-          "y": 1856
-        }
-      }
-    },
-    {
-      "id": "s15",
-      "type": "CallSubStart",
-      "name": "unreadableModel(TestData)",
-      "config": {
-        "signature": "unreadableModel",
-        "input": {
-          "params": [
+          "to": "e0",
+          "via": [
             {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
+              "x": 480,
+              "y": 1408
             }
-          ],
-          "map": {
-            "out": "param.data"
-          }
-        },
-        "result": {
-          "params": [
-            {
-              "name": "data",
-              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
-              "desc": ""
-            }
-          ],
-          "map": {
-            "result.data": "in"
-          }
-        }
-      },
-      "visual": {
-        "at": {
-          "x": 96,
-          "y": 1984
-        }
-      },
-      "connect": [
-        {
-          "id": "c15a",
-          "to": "b15"
+          ]
         }
       ]
     },
@@ -1924,66 +818,34 @@
       },
       "visual": {
         "at": {
-          "x": 280,
-          "y": 1984
+          "x": 336,
+          "y": 1504
         },
         "size": {
           "width": 144,
           "height": 60
         }
       },
-      "boundaries": [
-        {
-          "id": "x15",
-          "type": "ErrorBoundaryEvent",
-          "name": "rule:engine",
-          "config": {
-            "errorCode": "rule:engine",
-            "output": {
-              "code": [
-                "in.errorCode = error.getErrorCode();",
-                "in.errorMessage = error.getMessage();"
-              ]
-            }
-          },
-          "visual": {
-            "at": {
-              "x": 320,
-              "y": 2016
-            }
-          },
-          "connect": [
-            {
-              "id": "c15x",
-              "to": "e15",
-              "via": [
-                {
-                  "x": 320,
-                  "y": 2040
-                },
-                {
-                  "x": 464,
-                  "y": 2040
-                }
-              ]
-            }
-          ]
-        }
-      ],
       "connect": [
         {
           "id": "c15b",
-          "to": "e15"
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 1504
+            }
+          ]
         }
       ]
     },
     {
-      "id": "e15",
+      "id": "e0",
       "type": "CallSubEnd",
       "visual": {
         "at": {
-          "x": 464,
-          "y": 1984
+          "x": 480,
+          "y": 64
         }
       }
     }

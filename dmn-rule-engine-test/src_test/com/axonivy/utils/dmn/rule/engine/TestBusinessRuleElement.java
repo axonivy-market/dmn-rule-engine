@@ -1,6 +1,7 @@
 package com.axonivy.utils.dmn.rule.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.params.provider.Arguments.argumentSet;
 
 import java.time.LocalDate;
@@ -18,6 +19,7 @@ import com.axonivy.utils.dmn.rule.engine.test.TestData;
 
 import ch.ivyteam.ivy.bpm.engine.client.BpmClient;
 import ch.ivyteam.ivy.bpm.engine.client.element.BpmProcess;
+import ch.ivyteam.ivy.bpm.error.BpmError;
 import ch.ivyteam.ivy.bpm.exec.client.IvyProcessTest;
 
 @IvyProcessTest
@@ -31,17 +33,15 @@ class TestBusinessRuleElement {
       String expected, BpmClient client) {
     var result = run(client, element, data(age));
 
-    assertThat(result.getErrorMessage()).isNull();
     assertThat(written.apply(result)).isEqualTo(expected);
   }
 
   @ParameterizedTest
   @MethodSource("refusals")
   void execute_throwsAnErrorThatTheProcessCanCatch(String element, String code, String message, BpmClient client) {
-    var result = run(client, element, data(25));
-
-    assertThat(result.getErrorCode()).isEqualTo(code);
-    assertThat(result.getErrorMessage()).isEqualTo(message);
+    assertThatThrownBy(() -> run(client, element, data(25)))
+        .isInstanceOfSatisfying(BpmError.class, error -> assertThat(error.getErrorCode()).isEqualTo(code))
+        .hasMessage(message);
   }
 
   @SuppressWarnings("unused")
@@ -97,8 +97,9 @@ class TestBusinessRuleElement {
   }
 
   private static TestData run(BpmClient client, String element, TestData data) {
+    data.setElement(element);
     return client.start()
-        .subProcess(RULE_TEST.elementName(element + "(TestData)"))
+        .subProcess(RULE_TEST.elementName("run(TestData)"))
         .withParam("data", data)
         .execute()
         .subResult()
