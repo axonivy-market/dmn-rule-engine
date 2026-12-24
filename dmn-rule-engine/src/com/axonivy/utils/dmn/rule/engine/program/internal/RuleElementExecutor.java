@@ -64,7 +64,6 @@ public final class RuleElementExecutor {
     }
   }
 
-  /** Each input reads the field of the object with its name; the only input may read the object itself. */
   private Map<String, Object> readInputs(String object, Map<String, MappedType> inputs) {
     if (inputs.isEmpty()) {
       return Map.of();
@@ -90,10 +89,6 @@ public final class RuleElementExecutor {
     return values;
   }
 
-  /**
-   * The result fills the field of the object named like the decision, else a structure fills the fields named like
-   * its components, whether the decision declares its type or not, else the result is the object itself.
-   */
   private void writeResult(String object, String decision, MappedType type, Object result) {
     if (StringUtils.isBlank(object)) {
       throw RuleErrors.mapping(Errors.NO_RESULTS_OBJECT);
