@@ -61,8 +61,8 @@
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
           "decision": "discount#discount",
-          "input": "in.purchase",
-          "output": "in.purchase"
+          "input": "in",
+          "output": "in"
         }
       },
       "visual": {
@@ -184,7 +184,7 @@
       "config": {
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
-          "decision": "recommendation#recommendation",
+          "decision": "insurance#recommendation",
           "input": "in.customer.age",
           "output": "in.recommendation"
         }
@@ -309,7 +309,7 @@
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
           "decision": "discount#discount",
-          "input": "in.purchase",
+          "input": "in",
           "output": "in.amount"
         }
       },
@@ -432,8 +432,8 @@
       "config": {
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
-          "input": "in.purchase",
-          "output": "in.purchase"
+          "input": "in",
+          "output": "in"
         }
       },
       "visual": {
@@ -556,8 +556,8 @@
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
           "decision": "missing#discount",
-          "input": "in.purchase",
-          "output": "in.purchase"
+          "input": "in",
+          "output": "in"
         }
       },
       "visual": {
@@ -680,8 +680,8 @@
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
           "decision": "discount#bonus",
-          "input": "in.purchase",
-          "output": "in.purchase"
+          "input": "in",
+          "output": "in"
         }
       },
       "visual": {
@@ -804,7 +804,7 @@
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
           "decision": "discount#discount",
-          "output": "in.purchase"
+          "output": "in"
         }
       },
       "visual": {
@@ -928,7 +928,7 @@
         "userConfig": {
           "decision": "discount#discount",
           "input": "in.customer",
-          "output": "in.purchase"
+          "output": "in"
         }
       },
       "visual": {
@@ -1050,7 +1050,7 @@
       "config": {
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
-          "decision": "recommendation#recommendation",
+          "decision": "insurance#recommendation",
           "input": "in.customer.name",
           "output": "in.recommendation"
         }
@@ -1175,7 +1175,7 @@
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
           "decision": "discount#discount",
-          "input": "in.purchase"
+          "input": "in"
         }
       },
       "visual": {
@@ -1298,7 +1298,7 @@
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
           "decision": "discount#discount",
-          "input": "in.purchase",
+          "input": "in",
           "output": "in.customer"
         }
       },
@@ -1422,7 +1422,7 @@
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
           "decision": "discount#discount",
-          "input": "in.purchase",
+          "input": "in",
           "output": "in.customer.name.trim()"
         }
       },
@@ -1545,9 +1545,9 @@
       "config": {
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
-          "decision": "recommendation#recommendation",
+          "decision": "insurance#recommendation",
           "input": "in.customer.age",
-          "output": "in.purchase"
+          "output": "in.customer"
         }
       },
       "visual": {
@@ -1669,7 +1669,7 @@
       "config": {
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
-          "decision": "recommendation#rating",
+          "decision": "insurance#rating",
           "input": "in.customer.age",
           "output": "in.recommendation"
         }
@@ -1793,7 +1793,7 @@
       "config": {
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
-          "decision": "contact#channel",
+          "decision": "insurance#channel",
           "input": "in.customer",
           "output": "in.nextStep"
         }
@@ -1918,8 +1918,8 @@
         "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
         "userConfig": {
           "decision": "unreadable",
-          "input": "in.purchase",
-          "output": "in.purchase"
+          "input": "in",
+          "output": "in"
         }
       },
       "visual": {

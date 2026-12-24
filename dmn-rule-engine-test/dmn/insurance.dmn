@@ -36,6 +36,17 @@
       <typeRef>date</typeRef>
     </itemComponent>
   </itemDefinition>
+  <itemDefinition id="_type_recommendation" name="tRecommendation">
+    <itemComponent id="_type_recommendation_product" name="product">
+      <typeRef>string</typeRef>
+    </itemComponent>
+    <itemComponent id="_type_recommendation_score" name="score">
+      <typeRef>number</typeRef>
+    </itemComponent>
+    <itemComponent id="_type_recommendation_validUntil" name="validUntil">
+      <typeRef>date</typeRef>
+    </itemComponent>
+  </itemDefinition>
   <inputData id="_input_applicant" name="applicant">
     <variable id="_input_var_applicant" name="applicant" typeRef="tApplicant"/>
   </inputData>
@@ -47,6 +58,15 @@
   </inputData>
   <inputData id="_input_start" name="start">
     <variable id="_input_var_start" name="start" typeRef="date"/>
+  </inputData>
+  <inputData id="_input_customerAge" name="customerAge">
+    <variable id="_input_var_customerAge" name="customerAge" typeRef="number"/>
+  </inputData>
+  <inputData id="_input_eMail" name="eMail">
+    <variable id="_input_var_eMail" name="eMail" typeRef="string"/>
+  </inputData>
+  <inputData id="_input_name" name="name">
+    <variable id="_input_var_name" name="name" typeRef="string"/>
   </inputData>
   <businessKnowledgeModel id="_bkm_age" name="age">
     <variable id="_bkm_var_age" name="age"/>
@@ -254,6 +274,99 @@
   discounts: discounts,
   validUntil: start + duration("P30D")
 }</text>
+    </literalExpression>
+  </decision>
+  <decision id="_decision_recommendation" name="recommendation">
+    <variable id="_decision_var_recommendation" name="recommendation" typeRef="tRecommendation"/>
+    <informationRequirement id="_requirement_recommendation_customerAge">
+      <requiredInput href="#_input_customerAge"/>
+    </informationRequirement>
+    <decisionTable id="_table_recommendation" hitPolicy="UNIQUE">
+      <input id="_table_recommendation_input_customerAge" label="age">
+        <inputExpression id="_table_recommendation_expression_customerAge" typeRef="number">
+          <text>customerAge</text>
+        </inputExpression>
+      </input>
+      <output id="_table_recommendation_output_product" name="product" typeRef="string"/>
+      <output id="_table_recommendation_output_score" name="score" typeRef="number"/>
+      <output id="_table_recommendation_output_validUntil" name="validUntil" typeRef="date"/>
+      <rule id="_rule_recommendation_young">
+        <inputEntry id="_rule_recommendation_young_customerAge">
+          <text>&lt; 30</text>
+        </inputEntry>
+        <outputEntry id="_rule_recommendation_young_product">
+          <text>"Starter"</text>
+        </outputEntry>
+        <outputEntry id="_rule_recommendation_young_score">
+          <text>0.8</text>
+        </outputEntry>
+        <outputEntry id="_rule_recommendation_young_validUntil">
+          <text>date("2027-01-31")</text>
+        </outputEntry>
+      </rule>
+      <rule id="_rule_recommendation_other">
+        <inputEntry id="_rule_recommendation_other_customerAge">
+          <text>&gt;= 30</text>
+        </inputEntry>
+        <outputEntry id="_rule_recommendation_other_product">
+          <text>"Classic"</text>
+        </outputEntry>
+        <outputEntry id="_rule_recommendation_other_score">
+          <text>0.6</text>
+        </outputEntry>
+        <outputEntry id="_rule_recommendation_other_validUntil">
+          <text>date("2027-06-30")</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="_decision_rating" name="rating">
+    <variable id="_decision_var_rating" name="rating"/>
+    <informationRequirement id="_requirement_rating_customerAge">
+      <requiredInput href="#_input_customerAge"/>
+    </informationRequirement>
+    <decisionTable id="_table_rating" hitPolicy="UNIQUE">
+      <input id="_table_rating_input_customerAge" label="age">
+        <inputExpression id="_table_rating_expression_customerAge" typeRef="number">
+          <text>customerAge</text>
+        </inputExpression>
+      </input>
+      <output id="_table_rating_output_product" name="product" typeRef="string"/>
+      <output id="_table_rating_output_score" name="score" typeRef="number"/>
+      <rule id="_rule_rating_young">
+        <inputEntry id="_rule_rating_young_customerAge">
+          <text>&lt; 30</text>
+        </inputEntry>
+        <outputEntry id="_rule_rating_young_product">
+          <text>"Starter"</text>
+        </outputEntry>
+        <outputEntry id="_rule_rating_young_score">
+          <text>0.8</text>
+        </outputEntry>
+      </rule>
+      <rule id="_rule_rating_other">
+        <inputEntry id="_rule_rating_other_customerAge">
+          <text>&gt;= 30</text>
+        </inputEntry>
+        <outputEntry id="_rule_rating_other_product">
+          <text>"Classic"</text>
+        </outputEntry>
+        <outputEntry id="_rule_rating_other_score">
+          <text>0.6</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="_decision_channel" name="channel">
+    <variable id="_decision_var_channel" name="channel" typeRef="string"/>
+    <informationRequirement id="_requirement_channel_eMail">
+      <requiredInput href="#_input_eMail"/>
+    </informationRequirement>
+    <informationRequirement id="_requirement_channel_name">
+      <requiredInput href="#_input_name"/>
+    </informationRequirement>
+    <literalExpression id="_expression_channel">
+      <text>if eMail != null and name != null then "mail" else "post"</text>
     </literalExpression>
   </decision>
 </definitions>

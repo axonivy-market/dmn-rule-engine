@@ -13,7 +13,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.axonivy.utils.dmn.rule.engine.program.internal.RuleErrors;
 import com.axonivy.utils.dmn.rule.engine.test.Customer;
-import com.axonivy.utils.dmn.rule.engine.test.Purchase;
 import com.axonivy.utils.dmn.rule.engine.test.Recommendation;
 import com.axonivy.utils.dmn.rule.engine.test.TestData;
 
@@ -47,7 +46,7 @@ class TestBusinessRuleElement {
 
   @SuppressWarnings("unused")
   static Stream<Arguments> answers() {
-    Function<TestData, String> discount = data -> String.valueOf(data.getPurchase().getDiscount());
+    Function<TestData, String> discount = data -> String.valueOf(data.getDiscount());
     Function<TestData, String> amount = data -> String.valueOf(data.getAmount());
     Function<TestData, String> recommendation = data -> describe(data.getRecommendation());
     Function<TestData, String> nextStep = TestData::getNextStep;
@@ -93,7 +92,7 @@ class TestBusinessRuleElement {
         argumentSet("results to a calculation", "resultNotAField", RuleErrors.MAPPING,
             "in.customer.name.trim() is no field of the process data."),
         argumentSet("no fields for the components", "missingResultFields", RuleErrors.MAPPING,
-            "in.purchase has no field for the results [product, score, validUntil]: each result fills the field "
+            "in.customer has no field for the results [product, score, validUntil]: each result fills the field "
                 + "with its name."));
   }
 
@@ -107,10 +106,6 @@ class TestBusinessRuleElement {
   }
 
   private static TestData data(Integer age) {
-    var purchase = new Purchase();
-    purchase.setPurchaseAmount(1500);
-    purchase.setType("Gold");
-    purchase.setCountry("CH");
     var customer = new Customer();
     customer.setName("Ada");
     customer.setEMail("ada@example.com");
@@ -120,7 +115,9 @@ class TestBusinessRuleElement {
     recommendation.setScore(0.1);
     recommendation.setValidUntil(LocalDate.of(2020, 1, 1));
     var data = new TestData();
-    data.setPurchase(purchase);
+    data.setPurchaseAmount(1500);
+    data.setType("Gold");
+    data.setCountry("CH");
     data.setCustomer(customer);
     data.setRecommendation(recommendation);
     return data;

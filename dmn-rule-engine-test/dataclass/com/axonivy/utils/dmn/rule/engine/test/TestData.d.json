@@ -23,8 +23,18 @@
       "type": "List<com.axonivy.utils.dmn.rule.engine.test.Address>"
     },
     {
-      "name": "purchase",
-      "type": "com.axonivy.utils.dmn.rule.engine.test.Purchase"
+      "name": "purchaseAmount",
+      "type": "Number"
+    },
+    {
+      "name": "type"
+    },
+    {
+      "name": "country"
+    },
+    {
+      "name": "discount",
+      "type": "Number"
     },
     {
       "name": "recommendation",
