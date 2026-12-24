@@ -18,10 +18,9 @@ public final class RuleElementEditor {
   }
 
   private interface Texts {
-    String DECISION_GROUP = "Decision";
+    String GROUP = "Decision";
     String DECISION = "Decision";
     String DECISION_HELP = "A decision of a .dmn file in the dmn folder of the project or of a project it requires.";
-    String MAPPING_GROUP = "Mapping";
     String INPUT = "Inputs from";
     String INPUT_HELP = "Each input reads the field with its name. A decision with one input may read the object "
         + "itself.";
@@ -32,11 +31,10 @@ public final class RuleElementEditor {
 
   private RuleElementEditor() {}
 
+  /** The Designer opens only the first group, so all fields are in one. */
   public static void editor(ProgramUiBuilder ui) {
-    ui.group(Texts.DECISION_GROUP)
+    ui.group(Texts.GROUP)
         .add(ui.select(Conf.DECISION).items(decisions()).label(Texts.DECISION).help(Texts.DECISION_HELP).create())
-        .create();
-    ui.group(Texts.MAPPING_GROUP)
         .add(ui.scriptField(Conf.INPUT).requireType(Object.class).label(Texts.INPUT).help(Texts.INPUT_HELP).create())
         .add(ui.scriptField(Conf.OUTPUT).requireType(Object.class).label(Texts.OUTPUT).help(Texts.OUTPUT_HELP)
             .create())
