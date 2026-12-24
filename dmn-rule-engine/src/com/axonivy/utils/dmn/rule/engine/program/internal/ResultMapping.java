@@ -1,5 +1,6 @@
 package com.axonivy.utils.dmn.rule.engine.program.internal;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.TreeSet;
 
@@ -21,7 +22,7 @@ final class ResultMapping {
 
   /**
    * The result fills the field of the object named like the decision, else a structure fills the fields named like
-   * its components, else the result is the object itself.
+   * its components, whether the decision declares its type or not, else the result is the object itself.
    */
   static void write(ProcessData data, String object, String decision, MappedType type, Object result) {
     if (StringUtils.isBlank(object)) {
@@ -31,21 +32,23 @@ final class ResultMapping {
     if (data.has(field)) {
       write(data, field, result);
     } else if (type instanceof MappedType.CompositeObject composite) {
-      writeComponents(data, object, composite, result instanceof Map<?, ?> row ? row : Map.of());
+      var row = result instanceof Map<?, ?> structure ? structure : Map.of();
+      writeComponents(data, object, composite.components().keySet(), row);
+    } else if (result instanceof Map<?, ?> row) {
+      writeComponents(data, object, row.keySet(), row);
     } else {
       write(data, object, result);
     }
   }
 
-  private static void writeComponents(ProcessData data, String object, MappedType.CompositeObject type,
-      Map<?, ?> row) {
-    var missing = new TreeSet<>(type.components().keySet());
+  private static void writeComponents(ProcessData data, String object, Collection<?> components, Map<?, ?> row) {
+    var names = components.stream().map(String::valueOf).toList();
+    var missing = new TreeSet<>(names);
     missing.removeIf(component -> data.has(ProcessData.field(object, component)));
     if (!missing.isEmpty()) {
       throw RuleErrors.mapping(Errors.NO_FIELDS.formatted(object, missing));
     }
-    type.components().keySet()
-        .forEach(component -> write(data, ProcessData.field(object, component), row.get(component)));
+    names.forEach(component -> write(data, ProcessData.field(object, component), row.get(component)));
   }
 
   private static void write(ProcessData data, String field, Object result) {

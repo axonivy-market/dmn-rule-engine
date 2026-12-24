@@ -57,6 +57,8 @@ class TestBusinessRuleElement {
             "recommendationToComponents", 25, recommendation, "Starter, 0.8, 2027-01-31"),
         argumentSet("no rule matched: the fields are cleared",
             "recommendationToComponents", null, recommendation, "null, null, null"),
+        argumentSet("a structure without a declared type fills its fields, the other fields keep their values",
+            "ratingToComponents", 25, recommendation, "Starter, 0.8, 2020-01-01"),
         argumentSet("the result is the object itself", "discountToObject", 25, amount, "15"));
   }
 

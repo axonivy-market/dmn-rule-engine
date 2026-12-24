@@ -58,4 +58,41 @@
       </rule>
     </decisionTable>
   </decision>
+  <decision id="_decision_rating" name="rating">
+    <variable id="_decision_var_rating" name="rating"/>
+    <informationRequirement id="_requirement_rating_age">
+      <requiredInput href="#_input_age"/>
+    </informationRequirement>
+    <decisionTable id="_table_rating" hitPolicy="UNIQUE">
+      <input id="_table_rating_input_age" label="age">
+        <inputExpression id="_table_rating_expression_age" typeRef="number">
+          <text>age</text>
+        </inputExpression>
+      </input>
+      <output id="_table_rating_output_product" name="product" typeRef="string"/>
+      <output id="_table_rating_output_score" name="score" typeRef="number"/>
+      <rule id="_rule_rating_young">
+        <inputEntry id="_rule_rating_young_age">
+          <text>&lt; 30</text>
+        </inputEntry>
+        <outputEntry id="_rule_rating_young_product">
+          <text>"Starter"</text>
+        </outputEntry>
+        <outputEntry id="_rule_rating_young_score">
+          <text>0.8</text>
+        </outputEntry>
+      </rule>
+      <rule id="_rule_rating_other">
+        <inputEntry id="_rule_rating_other_age">
+          <text>&gt;= 30</text>
+        </inputEntry>
+        <outputEntry id="_rule_rating_other_product">
+          <text>"Classic"</text>
+        </outputEntry>
+        <outputEntry id="_rule_rating_other_score">
+          <text>0.6</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
 </definitions>

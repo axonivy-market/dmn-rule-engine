@@ -1614,6 +1614,130 @@
           "y": 1600
         }
       }
+    },
+    {
+      "id": "s13",
+      "type": "CallSubStart",
+      "name": "ratingToComponents(TestData)",
+      "config": {
+        "signature": "ratingToComponents",
+        "input": {
+          "params": [
+            {
+              "name": "data",
+              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
+              "desc": ""
+            }
+          ],
+          "map": {
+            "out": "param.data"
+          }
+        },
+        "result": {
+          "params": [
+            {
+              "name": "data",
+              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
+              "desc": ""
+            }
+          ],
+          "map": {
+            "result.data": "in"
+          }
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 96,
+          "y": 1728
+        }
+      },
+      "connect": [
+        {
+          "id": "c13a",
+          "to": "b13"
+        }
+      ]
+    },
+    {
+      "id": "b13",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "ratingToComponents"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "recommendation#rating",
+          "input": "in.customer.age",
+          "output": "in.recommendation"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 280,
+          "y": 1728
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "boundaries": [
+        {
+          "id": "x13",
+          "type": "ErrorBoundaryEvent",
+          "name": "rule:engine",
+          "config": {
+            "errorCode": "rule:engine",
+            "output": {
+              "code": [
+                "in.errorCode = error.getErrorCode();",
+                "in.errorMessage = error.getMessage();"
+              ]
+            }
+          },
+          "visual": {
+            "at": {
+              "x": 320,
+              "y": 1760
+            }
+          },
+          "connect": [
+            {
+              "id": "c13x",
+              "to": "e13",
+              "via": [
+                {
+                  "x": 320,
+                  "y": 1784
+                },
+                {
+                  "x": 464,
+                  "y": 1784
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "connect": [
+        {
+          "id": "c13b",
+          "to": "e13"
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "type": "CallSubEnd",
+      "visual": {
+        "at": {
+          "x": 464,
+          "y": 1728
+        }
+      }
     }
   ]
 }
