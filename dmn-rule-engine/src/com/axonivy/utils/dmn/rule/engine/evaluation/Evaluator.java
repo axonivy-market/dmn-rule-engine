@@ -1,7 +1,6 @@
 package com.axonivy.utils.dmn.rule.engine.evaluation;
 
 import java.util.Map;
-import java.util.Optional;
 
 import com.axonivy.utils.dmn.rule.engine.engine.DmnResult;
 import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
@@ -21,7 +20,7 @@ public final class Evaluator {
 
   public static EvaluateResponse evaluate(RuleEngineClient client, DmnFileLoader loader, String model,
       String decision, Map<String, Object> input) {
-    var file = Optional.ofNullable(model).flatMap(loader::find)
+    var file = loader.find(model)
         .orElseThrow(() -> refused(ErrorCode.MODEL_NOT_FOUND, Errors.MODEL_NOT_FOUND.formatted(model)));
     var result = client.evaluate(file.content(), decision, input);
     var evaluated = result.decisions().get(decision);
