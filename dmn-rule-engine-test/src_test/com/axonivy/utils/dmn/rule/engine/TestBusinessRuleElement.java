@@ -70,6 +70,10 @@ class TestBusinessRuleElement {
     return Stream.of(
         argumentSet("no decision", "noDecision", RuleErrors.MAPPING,
             "No decision is chosen. Choose a decision of a .dmn file of the project."),
+        argumentSet("the entry of a file that cannot be read", "unreadableModel", "rule:engine:dmn:invalid_model",
+            "The DMN engine cannot read the model: Required input '_input_missing' not found for node 'answer' "
+                + "from model with namespace 'https://axonivy.com/dmn/unreadable' "
+                + "(The referenced node was not found)"),
         argumentSet("unknown model", "unknownModel", "rule:engine:dmn:model_not_found",
             "The project has no model 'missing'."),
         argumentSet("unknown decision", "unknownDecision", "rule:engine:dmn:decision_not_found",

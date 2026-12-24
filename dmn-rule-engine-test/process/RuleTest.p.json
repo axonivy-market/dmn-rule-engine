@@ -1862,6 +1862,130 @@
           "y": 1856
         }
       }
+    },
+    {
+      "id": "s15",
+      "type": "CallSubStart",
+      "name": "unreadableModel(TestData)",
+      "config": {
+        "signature": "unreadableModel",
+        "input": {
+          "params": [
+            {
+              "name": "data",
+              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
+              "desc": ""
+            }
+          ],
+          "map": {
+            "out": "param.data"
+          }
+        },
+        "result": {
+          "params": [
+            {
+              "name": "data",
+              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
+              "desc": ""
+            }
+          ],
+          "map": {
+            "result.data": "in"
+          }
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 96,
+          "y": 1984
+        }
+      },
+      "connect": [
+        {
+          "id": "c15a",
+          "to": "b15"
+        }
+      ]
+    },
+    {
+      "id": "b15",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "unreadableModel"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "unreadable",
+          "input": "in.purchase",
+          "output": "in.purchase"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 280,
+          "y": 1984
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "boundaries": [
+        {
+          "id": "x15",
+          "type": "ErrorBoundaryEvent",
+          "name": "rule:engine",
+          "config": {
+            "errorCode": "rule:engine",
+            "output": {
+              "code": [
+                "in.errorCode = error.getErrorCode();",
+                "in.errorMessage = error.getMessage();"
+              ]
+            }
+          },
+          "visual": {
+            "at": {
+              "x": 320,
+              "y": 2016
+            }
+          },
+          "connect": [
+            {
+              "id": "c15x",
+              "to": "e15",
+              "via": [
+                {
+                  "x": 320,
+                  "y": 2040
+                },
+                {
+                  "x": 464,
+                  "y": 2040
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "connect": [
+        {
+          "id": "c15b",
+          "to": "e15"
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "type": "CallSubEnd",
+      "visual": {
+        "at": {
+          "x": 464,
+          "y": 1984
+        }
+      }
     }
   ]
 }
