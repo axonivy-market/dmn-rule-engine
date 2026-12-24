@@ -2,8 +2,6 @@ package com.axonivy.utils.dmn.rule.engine.program.internal;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.axonivy.utils.dmn.rule.engine.engine.DmnModelInfo;
@@ -22,9 +20,7 @@ public final class DecisionItems {
 
   private interface Texts {
     String LABEL = "%s › %s";
-    String UNREADABLE = "%s (cannot be read)";
-    String DESCRIPTION = "in: %s · out: %s";
-    String INPUT = "%s: %s";
+    String UNREADABLE = "cannot be read";
   }
 
   private DecisionItems() {}
@@ -41,20 +37,13 @@ public final class DecisionItems {
     try {
       info = client.describe(file.content());
     } catch (RuleEngineException ex) {
-      var label = Texts.UNREADABLE.formatted(file.model());
-      return Stream.of(SelectItem.of(file.model(), label, Icons.WARNING, ex.getMessage()));
+      return Stream.of(SelectItem.of(file.model(), file.model(), Icons.WARNING, Texts.UNREADABLE));
     }
-    return info.decisions().entrySet().stream()
-        .map(decision -> item(file.model(), decision.getKey(), decision.getValue()));
+    return info.decisions().keySet().stream().map(decision -> item(file.model(), decision));
   }
 
-  private static SelectItem item(String model, String name, DmnModelInfo.Decision decision) {
-    var inputs = decision.inputs().entrySet().stream()
-        .sorted(Map.Entry.comparingByKey())
-        .map(input -> Texts.INPUT.formatted(input.getKey(), input.getValue().name()))
-        .collect(Collectors.joining(", "));
-    var description = Texts.DESCRIPTION.formatted(inputs, decision.type().name());
-    return SelectItem.of(new RuleSelection(model, name).value(), Texts.LABEL.formatted(model, name), Icons.DECISION,
-        description);
+  private static SelectItem item(String model, String decision) {
+    var label = Texts.LABEL.formatted(model, decision);
+    return SelectItem.of(new RuleSelection(model, decision).value(), label, Icons.DECISION, null);
   }
 }

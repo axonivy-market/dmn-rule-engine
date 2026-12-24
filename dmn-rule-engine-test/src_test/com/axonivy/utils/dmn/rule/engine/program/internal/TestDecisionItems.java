@@ -24,15 +24,12 @@ class TestDecisionItems {
 
     var items = DecisionItems.of(RuleEngine.client(), files);
 
-    assertThat(items).extracting(SelectItem::id, SelectItem::label, SelectItem::icon).containsExactly(
-        tuple("broken", "broken (cannot be read)", "⚠️"),
-        tuple("discount#discount", "discount › discount", "📋"),
-        tuple("numbers#doubled", "numbers › doubled", "📋"),
-        tuple("numbers#tripled", "numbers › tripled", "📋"));
-    assertThat(items).extracting(SelectItem::description).zipSatisfy(List.of(
-        "The DMN engine cannot read the model: ",
-        "in: country: string, purchaseAmount: number, type: string · out: number",
-        "in: a: number · out: number",
-        "in: b: number · out: number"), (description, start) -> assertThat(description).startsWith(start));
+    assertThat(items)
+        .extracting(SelectItem::id, SelectItem::label, SelectItem::icon, SelectItem::description)
+        .containsExactly(
+            tuple("broken", "broken", "⚠️", "cannot be read"),
+            tuple("discount#discount", "discount › discount", "📋", null),
+            tuple("numbers#doubled", "numbers › doubled", "📋", null),
+            tuple("numbers#tripled", "numbers › tripled", "📋", null));
   }
 }
