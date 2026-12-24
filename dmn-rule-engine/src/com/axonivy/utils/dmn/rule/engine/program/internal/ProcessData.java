@@ -1,21 +1,17 @@
 package com.axonivy.utils.dmn.rule.engine.program.internal;
 
-import java.beans.IntrospectionException;
-import java.beans.Introspector;
-import java.beans.PropertyDescriptor;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
+import java.lang.reflect.Field;
 import java.lang.reflect.Type;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.reflect.TypeUtils;
 
 import ch.ivyteam.ivy.process.program.script.ScriptingService;
+import ch.ivyteam.ivy.scripting.objects.CompositeObject;
 
 final class ProcessData {
 
@@ -49,7 +45,7 @@ final class ProcessData {
     return declaredType(path).orElseThrow(() -> noField(path));
   }
 
-  /** IvyScript reads a null field as its default, e.g. 0 for a number, so a field path is read by its getters. */
+  /** IvyScript reads a null field as its default, e.g. 0 for a number, so a field path is read field by field. */
   public Object read(String expression) {
     if (!isFieldPath(expression)) {
       return script.executeExpression(expression, Object.class).orElse(null);
@@ -59,7 +55,7 @@ final class ProcessData {
       if (value == null) {
         return null;
       }
-      value = invoke(getter(value.getClass(), name).orElseThrow(() -> noField(expression)), value);
+      value = get(value, name, expression);
     }
     return value;
   }
@@ -74,7 +70,7 @@ final class ProcessData {
     }
     Optional<Type> type = Optional.of(data.getClass());
     for (var name : names(path)) {
-      type = type.flatMap(object -> getter(object, name)).map(Method::getGenericReturnType);
+      type = type.flatMap(object -> declaredField(object, name)).map(Field::getGenericType);
     }
     return type;
   }
@@ -87,29 +83,22 @@ final class ProcessData {
     return Arrays.stream(path.split(Pattern.quote(FIELD_SEPARATOR))).skip(1).toList();
   }
 
-  private static Optional<Method> getter(Type type, String name) {
-    try {
-      var properties = Introspector.getBeanInfo(TypeUtils.getRawType(type, null)).getPropertyDescriptors();
-      return Arrays.stream(properties)
-          .filter(property -> property.getName().equals(propertyName(name)))
-          .map(PropertyDescriptor::getReadMethod)
-          .filter(Objects::nonNull)
-          .findFirst();
-    } catch (IntrospectionException ex) {
-      throw new IllegalStateException(ex);
+  private static Optional<Field> declaredField(Type type, String name) {
+    var dataClass = TypeUtils.getRawType(type, null);
+    if (dataClass == null || !CompositeObject.class.isAssignableFrom(dataClass)) {
+      return Optional.empty();
     }
+    return Optional.ofNullable(FieldUtils.getDeclaredField(dataClass, name, true));
   }
 
-  /** The getter of the field eMail is getEMail, which makes it the property EMail. */
-  private static String propertyName(String field) {
-    return Introspector.decapitalize(StringUtils.capitalize(field));
-  }
-
-  private static Object invoke(Method getter, Object object) {
+  private static Object get(Object object, String name, String path) {
+    if (!(object instanceof CompositeObject dataClass)) {
+      throw noField(path);
+    }
     try {
-      return getter.invoke(object);
-    } catch (IllegalAccessException | InvocationTargetException ex) {
-      throw new IllegalStateException(ex);
+      return dataClass.get(name);
+    } catch (NoSuchFieldException ex) {
+      throw noField(path);
     }
   }
 
