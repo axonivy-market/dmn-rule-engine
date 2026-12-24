@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test;
 class TestRuleSelection {
 
   @Test
-  void of_readsAModelWhoseNameHasTheSeparator() {
-    var selection = new RuleSelection("price#2027", "discount");
+  void of_readsADecisionWhoseNameHasTheSeparator() {
+    var selection = new RuleSelection("discount", "net/gross");
 
     assertThat(RuleSelection.of(selection.value())).isEqualTo(selection);
   }
