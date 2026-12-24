@@ -42,6 +42,9 @@ public final class MappedTypes {
           <itemComponent name="billing"><typeRef>tAddress</typeRef></itemComponent>
           <itemComponent name="shipping"><typeRef>tAddress</typeRef></itemComponent>
         </itemDefinition>
+        <itemDefinition name="tRoute">
+          <itemComponent name="stops"><typeRef>tAddresses</typeRef></itemComponent>
+        </itemDefinition>
         <itemDefinition name="tService">
           <itemComponent name="city"><typeRef>string</typeRef></itemComponent>
           <itemComponent name="wait"><typeRef>days and time duration</typeRef></itemComponent>

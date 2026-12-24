@@ -20,8 +20,9 @@ public sealed interface MappedType
     return switch (type) {
       case DMNType any when DMNTypeUtils.isFEELAny(any) -> new Unsupported(any.getName());
       case DMNType list when list.isCollection() -> ofList(list);
-      case DMNType composite when composite.isComposite() -> ofCompositeObject(composite);
+      // KIE copies the components of a type that a component refers to, but not whether it is a list
       case DMNType alias when alias.getBaseType() != null -> of(alias.getBaseType());
+      case DMNType composite when composite.isComposite() -> ofCompositeObject(composite);
       default -> ofBuiltIn(type.getName());
     };
   }

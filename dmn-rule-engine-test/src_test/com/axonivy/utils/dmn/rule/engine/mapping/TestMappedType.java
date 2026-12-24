@@ -6,6 +6,7 @@ import static org.junit.jupiter.params.provider.Arguments.argumentSet;
 
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -35,6 +36,13 @@ class TestMappedType {
 
     assertThat(((CompositeObject) list.element()).components())
         .containsExactly(entry("city", new Value(BuiltInType.STRING)));
+  }
+
+  @Test
+  void of_aComponentOfAListType_isAList() {
+    var route = (CompositeObject) MappedTypes.type("tRoute");
+
+    assertThat(route.components().get("stops")).isEqualTo(MappedTypes.type("tAddresses"));
   }
 
   @SuppressWarnings("unused")
