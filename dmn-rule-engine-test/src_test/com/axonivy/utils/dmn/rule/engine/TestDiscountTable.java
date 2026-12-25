@@ -43,8 +43,11 @@ class TestDiscountTable {
 
   @ParameterizedTest
   @MethodSource("results")
-  void markMatching_marksTheRuleWithTheResult(String percent, String reason, List<Integer> marked) {
+  void markMatching_marksTheOnlyRuleWithTheResult(String percent, String reason, List<Integer> sameAsRule2,
+      List<Integer> marked) {
     var table = DiscountTable.read();
+    var rules = table.getRules();
+    sameAsRule2.forEach(number -> rules.get(number - 1).setOutputs(rules.get(1).getOutputs()));
     var invoice = new Invoice();
     invoice.setDiscountPercent(new BigDecimal(percent));
     invoice.setDiscountReason(reason);
@@ -61,7 +64,9 @@ class TestDiscountTable {
   @SuppressWarnings("unused")
   static Stream<Arguments> results() {
     return Stream.of(
-        argumentSet("a number of another scale is the same", "22.00", "Platinum, order of 10,000 or more", List.of(2)),
-        argumentSet("no rule gives the result", "3", "Silver customer", List.of()));
+        argumentSet("a number of another scale is the same", "22.00", "Platinum, order of 10,000 or more", List.of(),
+            List.of(2)),
+        argumentSet("two rules give the result", "22", "Platinum, order of 10,000 or more", List.of(5), List.of()),
+        argumentSet("no rule gives the result", "3", "Silver customer", List.of(), List.of()));
   }
 }

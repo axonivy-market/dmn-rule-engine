@@ -55,14 +55,15 @@ public final class DiscountTable {
     return shown;
   }
 
-  /** The engine gives the result, not the rule: with hit policy FIRST, the first rule with these outputs decided. */
   public static void markMatching(RuleTable table, Invoice invoice) {
     var outputs = table.getOutputs();
-    table.getRules().stream()
+    var giving = table.getRules().stream()
         .filter(rule -> IntStream.range(0, outputs.size())
             .allMatch(column -> same(rule.getOutputs().get(column), value(invoice, outputs.get(column)))))
-        .findFirst()
-        .ifPresent(rule -> rule.setMatched(true));
+        .toList();
+    if (giving.size() == 1) {
+      giving.getFirst().setMatched(true);
+    }
   }
 
   private static DecisionTable decisionTable(String dmn) {
