@@ -13,6 +13,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
@@ -23,9 +24,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import com.axonivy.utils.dmn.rule.engine.test.Address;
+import com.axonivy.utils.dmn.rule.engine.test.Recommendation;
 import com.axonivy.utils.dmn.rule.engine.test.Segment;
 import com.axonivy.utils.dmn.rule.engine.test.TestData;
 
+import ch.ivyteam.ivy.scripting.objects.CompositeObject;
 import ch.ivyteam.ivy.scripting.objects.Date;
 import ch.ivyteam.ivy.scripting.objects.Duration;
 
@@ -41,12 +45,26 @@ class TestDmnResultConverter {
   }
 
   @Test
+  void convert_ofACompositeObject_fillsANewObjectOfTheDataClass() {
+    var dmnValue = Map.of("product", "Gold offer", "score", new BigDecimal("2.5"), "validUntil", "2027-01-31");
+
+    var recommendation = (Recommendation) CONVERTER.convert(NAME, dmnValue, Recommendation.class);
+
+    assertThat(recommendation.getProduct()).isEqualTo("Gold offer");
+    assertThat(recommendation.getScore()).isEqualTo(2.5);
+    assertThat(recommendation.getValidUntil()).isEqualTo(LocalDate.of(2027, 1, 31));
+    assertThat(CONVERTER.convert(NAME, null, Recommendation.class)).isNull();
+  }
+
+  @Test
   @SuppressWarnings("unchecked")
   void convert_ofAList_fillsTheListOfTheField() throws NoSuchMethodException {
     Object labels = CONVERTER.convert(NAME, List.of("a", "b"), field("Labels"));
+    Object positions = CONVERTER.convert(NAME, List.of(Map.of("city", "Bern")), field("Positions"));
 
     assertThat(labels).isInstanceOf(ch.ivyteam.ivy.scripting.objects.List.class);
     assertThat((List<String>) labels).containsExactly("a", "b");
+    assertThat((List<Address>) positions).singleElement().extracting(Address::getCity).isEqualTo("Bern");
   }
 
   @ParameterizedTest
@@ -100,6 +118,8 @@ class TestDmnResultConverter {
         argumentSet("a text for a list", "Zug", field("Labels"), "order.value: value 'Zug' of type java.lang.String"),
         argumentSet("a date of Axon Ivy", null, Date.class, "order.value: type " + Date.class.getName()),
         argumentSet("a duration", null, Duration.class, "order.value: type " + Duration.class.getName()),
+        argumentSet("an abstract data class", null, CompositeObject.class,
+            "order.value: type " + CompositeObject.class.getName()),
         argumentSet("an enum", null, Segment.class, "order.value: type " + Segment.class.getName()),
         argumentSet("Object", null, Object.class, "order.value: type java.lang.Object is unsupported."),
         argumentSet("a list without a type of its elements", List.of(), java.util.List.class,
@@ -129,11 +149,24 @@ class TestDmnResultConverter {
             "does not fit type java.time.LocalDate."),
         argumentSet("a number in a list of texts", List.of("a", 7), field("Labels"),
             "order.value[1]: value '7' of type java.lang.Integer does not fit type java.lang.String."),
+        argumentSet("a component", Map.of("score", "high"), Recommendation.class,
+            "order.value.score: value 'high' of type java.lang.String does not fit type java.lang.Double."),
+        argumentSet("a component the data class lacks", Map.of("rating", 5), Recommendation.class,
+            "order.value: data class " + Recommendation.class.getName() + " has no field 'rating'."),
+        argumentSet("a data class that cannot be created", Map.of(), Broken.class,
+            "$Broken cannot be created: IllegalStateException: no connection"),
         argumentSet("a number class without a conversion", 7, AtomicInteger.class,
             "order.value: type java.util.concurrent.atomic.AtomicInteger is unsupported."));
   }
 
   private static Type field(String name) throws NoSuchMethodException {
     return TestData.class.getMethod("get" + name).getGenericReturnType();
+  }
+
+  public static final class Broken extends CompositeObject {
+
+    public Broken() {
+      throw new IllegalStateException("no connection");
+    }
   }
 }

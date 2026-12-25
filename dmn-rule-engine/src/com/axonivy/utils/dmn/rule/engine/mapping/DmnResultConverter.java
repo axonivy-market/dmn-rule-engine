@@ -1,5 +1,6 @@
 package com.axonivy.utils.dmn.rule.engine.mapping;
 
+import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -8,6 +9,7 @@ import java.util.Optional;
 
 import org.apache.commons.lang3.reflect.TypeUtils;
 
+import ch.ivyteam.ivy.scripting.objects.CompositeObject;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -33,7 +35,7 @@ public final class DmnResultConverter implements DmnConverter<Type> {
       boolean creatable = isIvyList(type) || rawType(type).isAssignableFrom(ArrayList.class);
       return creatable && isMapped(elementType(type));
     }
-    return DmnTypeExtension.ofJava(type).isPresent();
+    return DmnTypeExtension.ofJava(type).isPresent() || isDataClass(type);
   }
 
   private static boolean isList(Type type) {
@@ -42,6 +44,11 @@ public final class DmnResultConverter implements DmnConverter<Type> {
 
   private static boolean isIvyList(Type type) {
     return rawType(type) == ch.ivyteam.ivy.scripting.objects.List.class;
+  }
+
+  private static boolean isDataClass(Type type) {
+    Class<?> dataClass = rawType(type);
+    return CompositeObject.class.isAssignableFrom(dataClass) && !Modifier.isAbstract(dataClass.getModifiers());
   }
 
   private static Type elementType(Type list) {
