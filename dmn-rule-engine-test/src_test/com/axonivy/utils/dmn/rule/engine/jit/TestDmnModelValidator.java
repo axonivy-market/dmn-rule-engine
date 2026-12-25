@@ -13,9 +13,9 @@ import com.axonivy.utils.dmn.rule.engine.utils.DmnMessageUtils.EngineTexts;
 import ch.ivyteam.ivy.environment.IvyTest;
 
 @IvyTest
-class TestJitDmnModelValidator {
+class TestDmnModelValidator {
 
-  private final JitDmnModelValidator validator = new JitDmnModelValidator();
+  private final DmnModelValidator validator = new DmnModelValidator();
 
   @Test
   void validate_acceptsTheModel() {

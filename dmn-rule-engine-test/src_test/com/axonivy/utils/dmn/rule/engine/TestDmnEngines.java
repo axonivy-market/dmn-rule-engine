@@ -27,7 +27,7 @@ import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException.ErrorCode;
-import com.axonivy.utils.dmn.rule.engine.jit.JitDmnEngine;
+import com.axonivy.utils.dmn.rule.engine.jit.KieDmnEngine;
 
 import ch.ivyteam.ivy.environment.IvyTest;
 
@@ -107,7 +107,7 @@ class TestDmnEngines {
 
       @Override
       public DmnModelInfo describe(String dmn) {
-        return JitDmnEngine.instance().describe(dmn);
+        return KieDmnEngine.instance().describe(dmn);
       }
 
       @Override

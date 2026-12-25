@@ -28,21 +28,21 @@ import com.axonivy.utils.dmn.rule.engine.utils.DmnMessageUtils;
 import com.axonivy.utils.dmn.rule.engine.utils.DmnModelInfoUtils;
 import com.axonivy.utils.dmn.rule.engine.utils.DmnResultUtils;
 
-public final class JitDmnEngine implements DmnEngine {
+public final class KieDmnEngine implements DmnEngine {
 
   private interface Errors {
     String UNREADABLE_MODEL = "The DMN engine cannot read the model: %s";
   }
 
-  private static final JitDmnEngine INSTANCE = new JitDmnEngine();
+  private static final KieDmnEngine INSTANCE = new KieDmnEngine();
 
-  private final JitDmnModelValidator validator = new JitDmnModelValidator();
+  private final DmnModelValidator validator = new DmnModelValidator();
 
   private record Compiled(DMNRuntime runtime, DMNModel model) {}
 
-  private JitDmnEngine() {}
+  private KieDmnEngine() {}
 
-  public static JitDmnEngine instance() {
+  public static KieDmnEngine instance() {
     return INSTANCE;
   }
 

@@ -22,9 +22,9 @@ import com.axonivy.utils.dmn.rule.engine.utils.DmnMessageUtils.EngineTexts;
 import ch.ivyteam.ivy.environment.IvyTest;
 
 @IvyTest
-class TestJitDmnEngine {
+class TestKieDmnEngine {
 
-  private final JitDmnEngine engine = JitDmnEngine.instance();
+  private final KieDmnEngine engine = KieDmnEngine.instance();
 
   @Test
   void validate_checksTheModel() {

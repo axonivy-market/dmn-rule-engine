@@ -17,7 +17,7 @@ import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
 import com.axonivy.utils.dmn.rule.engine.engine.internal.KieClassLoader;
 import com.axonivy.utils.dmn.rule.engine.utils.DmnMessageUtils;
 
-public final class JitDmnModelValidator {
+public final class DmnModelValidator {
 
   /** Lazy, so that KIE creates it inside {@link KieClassLoader#run}. */
   private static final class Validator {
