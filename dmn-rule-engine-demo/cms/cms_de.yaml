@@ -1,0 +1,60 @@
+Dialogs:
+  com:
+    axonivy:
+      utils:
+        dmn:
+          rule:
+            engine:
+              demo:
+                component:
+                  DiscountRules:
+                    Hint: 'Die Regeln werden von oben nach unten gelesen: Die erste, die zutrifft, entscheidet. Eine Spalte kann ihren Wert in FEEL aus den Positionen der Rechnung berechnen.'
+                    HitPolicy: Hit Policy {0}
+                    Title: Die Regeln
+                    Try: 'Probieren Sie: Gold als Kundenstufe, mit seinen 3 Zubehörpositionen: 1 % mehr · eine Position in eine andere Kategorie ändern, für weniger Zubehörpositionen oder Kategorien · 5 Laptops, für eine Bestellung ab 10.000. Oder ändern Sie die Tabelle in dmn/invoice-discount.dmn: Das nächste Regeln anwenden verwendet sie.'
+                  DiscountTable:
+                    Amount: Betrag
+                    Categories:
+                      Accessories: Zubehör
+                      Hardware: Hardware
+                      Services: Dienstleistungen
+                      Software: Software
+                    Category: Kategorie
+                    Customer: Kunde
+                    CustomerTier: Kundenstufe
+                    CustomerTiers:
+                      Gold: Gold
+                      Platinum: Platin
+                      Silver: Silber
+                      Standard: Standard
+                    Hint: Die Regeln lesen die Kundenstufe, den Bestellbetrag und die Positionen.
+                    Number: Rechnungsnummer
+                    Product: Produkt
+                    Quantity: Menge
+                    QuantityRequired: 'Position {0}: Menge eingeben'
+                    Title: Rechnung
+                    UnitPrice: Stückpreis
+                    UnitPriceRequired: 'Position {0}: Stückpreis eingeben'
+                ErrorPricingDialog:
+                  Intro: Klicken Sie auf Weiter. Zwei Regeln von dmn/invoice-discount-unique.dmn treffen auf diese Rechnung zu, daher können die Regeln ihre Rabatte nicht bestimmen, und eine Aufgabe bittet eine Person, sie zu genehmigen oder abzulehnen.
+                Heading: Rechnungsrabatt
+                InvoicePricingDialog:
+                  ApplyRules: Regeln anwenden
+                  Change: Änderung
+                  DecidedBy: Entschieden von
+                  Discount: Rabatt
+                  Intro: Ändern Sie die Kundenstufe, eine Menge oder eine Kategorie und klicken Sie dann auf Regeln anwenden. Die Regeln geben einen Rabatt für die Kundenstufe und den Bestellbetrag sowie einen Sonderrabatt für das, was gekauft wird.
+                  OrderAmount: Bestellbetrag
+                  PreviousTotal: 'Vor dem Anwenden:'
+                  ResetSample: Beispiel zurücksetzen
+                  Result: Ergebnis
+                  SpecialDiscount: Sonderrabatt
+                  Total: Total CHF
+                PageTitle: Rechnungsrabatt · Rule Engine Demo
+                ReadOnlyInvoicePricingDialog:
+                  Intro: Die Regeln konnten die Rabatte dieser Rechnung nicht bestimmen. Prüfen Sie die Rechnung und genehmigen oder lehnen Sie sie ab.
+                RulesCannotDecide: Die Regeln konnten nicht entscheiden
+Labels:
+  Approve: Genehmigen
+  Next: Weiter
+  Reject: Ablehnen

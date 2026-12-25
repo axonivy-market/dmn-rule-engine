@@ -1,0 +1,90 @@
+package com.axonivy.utils.dmn.rule.engine.mapping;
+
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import org.kie.dmn.api.core.DMNModel;
+import org.kie.dmn.api.core.DMNType;
+import org.kie.dmn.api.core.ast.ItemDefNode;
+import org.kie.dmn.feel.lang.types.BuiltInType;
+
+import com.axonivy.utils.dmn.rule.engine.DmnModels;
+
+public final class MappedTypes {
+
+  private static final String ITEM_DEFINITIONS = """
+        <itemDefinition name="tAddress">
+          <itemComponent name="city"><typeRef>string</typeRef></itemComponent>
+        </itemDefinition>
+        <itemDefinition name="tPostalAddress">
+          <itemComponent name="city"><typeRef>string</typeRef></itemComponent>
+          <itemComponent name="zip"><typeRef>string</typeRef></itemComponent>
+        </itemDefinition>
+        <itemDefinition name="tAddresses" isCollection="true"><typeRef>tAddress</typeRef></itemDefinition>
+        <itemDefinition name="tCities" isCollection="true">
+          <itemComponent name="city"><typeRef>string</typeRef></itemComponent>
+        </itemDefinition>
+        <itemDefinition name="tNames" isCollection="true"><typeRef>string</typeRef></itemDefinition>
+        <itemDefinition name="tAnything" isCollection="true"/>
+        <itemDefinition name="tAmount"><typeRef>number</typeRef></itemDefinition>
+        <itemDefinition name="tCustomer">
+          <itemComponent name="name"><typeRef>string</typeRef></itemComponent>
+          <itemComponent name="birthday"><typeRef>date</typeRef></itemComponent>
+          <itemComponent name="tags" isCollection="true"><typeRef>string</typeRef></itemComponent>
+          <itemComponent name="address"><typeRef>tAddress</typeRef></itemComponent>
+        </itemDefinition>
+        <itemDefinition name="tDelivery">
+          <itemComponent name="billing"><typeRef>tAddress</typeRef></itemComponent>
+          <itemComponent name="shipping"><typeRef>tAddress</typeRef></itemComponent>
+        </itemDefinition>
+        <itemDefinition name="tRoute">
+          <itemComponent name="stops"><typeRef>tAddresses</typeRef></itemComponent>
+        </itemDefinition>
+        <itemDefinition name="tService">
+          <itemComponent name="city"><typeRef>string</typeRef></itemComponent>
+          <itemComponent name="wait"><typeRef>days and time duration</typeRef></itemComponent>
+        </itemDefinition>
+      """;
+
+  private static final String INPUT = """
+        <inputData id="_input%1$d" name="input%1$d"><variable name="input%1$d" typeRef="%2$s"/></inputData>
+      """;
+
+  /** Declared by an input: an item definition would give a type of its own. */
+  private static final List<String> BUILT_IN_TYPES = List.of("date and time", "days and time duration", "Any");
+
+  private static final DMNModel MODEL = compile();
+
+  private MappedTypes() {}
+
+  public static MappedType value(BuiltInType type) {
+    return new MappedType.Value(type);
+  }
+
+  public static MappedType type(String name) {
+    return MappedType.of(kieType(name));
+  }
+
+  private static DMNType kieType(String name) {
+    return MODEL.getItemDefinitions().stream()
+        .filter(item -> item.getName().equals(name))
+        .map(ItemDefNode::getType)
+        .findFirst()
+        .orElseGet(() -> MODEL.getInputs().stream()
+            .filter(input -> input.getType().getName().equals(name))
+            .findFirst().orElseThrow().getType());
+  }
+
+  private static DMNModel compile() {
+    String inputs = IntStream.range(0, BUILT_IN_TYPES.size())
+        .mapToObj(index -> INPUT.formatted(index, BUILT_IN_TYPES.get(index)))
+        .collect(Collectors.joining());
+    String dmn = """
+        <definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/"
+            id="_types" name="types" namespace="https://axonivy.com/dmn/types">
+        %s%s</definitions>
+        """.formatted(ITEM_DEFINITIONS, inputs);
+    return DmnModels.compile(dmn);
+  }
+}

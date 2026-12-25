@@ -1,0 +1,33 @@
+package com.axonivy.utils.dmn.rule.engine.core.internal;
+
+import com.axonivy.utils.dmn.rule.engine.core.RuleEngineClient;
+import com.axonivy.utils.dmn.rule.engine.kie.KieDmnEngine;
+
+import ch.ivyteam.ivy.environment.Ivy;
+
+public final class Engines {
+
+  private static final String ENGINE_LOG = "Rule engine: Apache KIE evaluates the DMN rules inside the Ivy Engine.";
+
+  private static volatile boolean logged;
+
+  private Engines() {}
+
+  public static RuleEngineClient client() {
+    var client = RuleEngineClient.builder().engine(KieDmnEngine.instance()).build();
+    log();
+    return client;
+  }
+
+  private static void log() {
+    if (logged) {
+      return;
+    }
+    try {
+      Ivy.log().info(ENGINE_LOG);
+      logged = true;
+    } catch (RuntimeException ex) {
+      // no Ivy log outside of a request
+    }
+  }
+}

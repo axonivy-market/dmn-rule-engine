@@ -1,0 +1,60 @@
+Dialogs:
+  com:
+    axonivy:
+      utils:
+        dmn:
+          rule:
+            engine:
+              demo:
+                component:
+                  DiscountRules:
+                    Hint: 'Les règles sont lues de haut en bas : la première qui correspond décide. Une colonne peut calculer sa valeur en FEEL à partir des lignes de la facture.'
+                    HitPolicy: hit policy {0}
+                    Title: Les règles
+                    Try: 'Essayez : Or comme niveau client, avec ses 3 lignes d''accessoires : 1 % de plus · une ligne dans une autre catégorie, pour moins de lignes d''accessoires ou de catégories · 5 ordinateurs portables, pour une commande de 10 000 ou plus. Ou modifiez la table dans dmn/invoice-discount.dmn : le prochain Appliquer les règles l''utilise.'
+                  DiscountTable:
+                    Amount: Montant
+                    Categories:
+                      Accessories: Accessoires
+                      Hardware: Matériel
+                      Services: Services
+                      Software: Logiciels
+                    Category: Catégorie
+                    Customer: Client
+                    CustomerTier: Niveau client
+                    CustomerTiers:
+                      Gold: Or
+                      Platinum: Platine
+                      Silver: Argent
+                      Standard: Standard
+                    Hint: Les règles lisent le niveau client, le montant de la commande et les lignes.
+                    Number: Numéro de facture
+                    Product: Produit
+                    Quantity: Qté
+                    QuantityRequired: 'Ligne {0} : saisissez une quantité'
+                    Title: Facture
+                    UnitPrice: Prix unitaire
+                    UnitPriceRequired: 'Ligne {0} : saisissez un prix unitaire'
+                ErrorPricingDialog:
+                  Intro: 'Cliquez sur Suivant. Deux règles de dmn/invoice-discount-unique.dmn correspondent à cette facture : les règles ne peuvent donc pas décider de ses remises, et une tâche demande à une personne de l''approuver ou de la rejeter.'
+                Heading: Remise sur facture
+                InvoicePricingDialog:
+                  ApplyRules: Appliquer les règles
+                  Change: variation
+                  DecidedBy: Décidé par
+                  Discount: Remise
+                  Intro: Modifiez le niveau client, une quantité ou une catégorie, puis cliquez sur Appliquer les règles. Les règles accordent une remise selon le niveau client et le montant de la commande, et une remise spéciale selon ce qui est acheté.
+                  OrderAmount: Montant de la commande
+                  PreviousTotal: 'Avant l''application :'
+                  ResetSample: Réinitialiser l'exemple
+                  Result: Résultat
+                  SpecialDiscount: Remise spéciale
+                  Total: Total CHF
+                PageTitle: Remise sur facture · Démo Rule Engine
+                ReadOnlyInvoicePricingDialog:
+                  Intro: Les règles n'ont pas pu décider des remises de cette facture. Vérifiez la facture, puis approuvez-la ou rejetez-la.
+                RulesCannotDecide: Les règles n'ont pas pu décider
+Labels:
+  Approve: Approuver
+  Next: Suivant
+  Reject: Rejeter

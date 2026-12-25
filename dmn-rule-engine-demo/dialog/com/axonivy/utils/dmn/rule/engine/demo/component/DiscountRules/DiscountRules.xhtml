@@ -1,0 +1,47 @@
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:f="jakarta.faces.core"
+  xmlns:h="jakarta.faces.html" xmlns:ui="jakarta.faces.facelets"
+  xmlns:cc="jakarta.faces.composite" xmlns:ic="http://ivyteam.ch/jsf/component"
+  xmlns:p="primefaces" xmlns:pe="primefaces.extensions">
+<cc:interface componentType="IvyComponent">
+  <cc:attribute name="table" required="true" />
+</cc:interface>
+
+<cc:implementation>
+  <h:outputStylesheet name="layouts/styles/invoice-discount.css" />
+  <section class="card h-full mb-0">
+    <div class="flex flex-wrap align-items-baseline row-gap-1 column-gap-3 mb-3">
+      <h2 class="m-0 text-lg font-semibold">#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountRules/Title')}</h2>
+    </div>
+    <p class="text-color-secondary">#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountRules/Hint')}</p>
+    <div class="flex flex-wrap align-items-baseline row-gap-1 column-gap-3 mb-3">
+      <h3 class="m-0 text-base font-semibold">#{cc.attrs.table.decision}</h3>
+      <span class="text-xs px-2 py-1 border-1 surface-border border-round-3xl surface-ground text-color-secondary">#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountRules/HitPolicy', [cc.attrs.table.hitPolicy])}</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="ip-dmn w-full">
+        <thead>
+          <tr>
+            <th class="w-3rem px-2 py-1 border-1 surface-border text-center text-sm font-semibold text-color-secondary white-space-nowrap"
+              title="#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountRules/HitPolicy', [cc.attrs.table.hitPolicy])}">#{cc.attrs.table.hitPolicy.substring(0, 1)}</th>
+            <ui:repeat value="#{cc.attrs.table.inputs}" var="input" varStatus="column">
+              <th class="px-2 py-1 border-1 surface-border text-left text-sm font-semibold white-space-nowrap surface-ground">#{input}<h:panelGroup styleClass="block font-normal text-color-secondary" rendered="#{cc.attrs.table.inputExpressions[column.index] ne input}"><code class="text-xs">#{cc.attrs.table.inputExpressions[column.index]}</code></h:panelGroup></th>
+            </ui:repeat>
+            <ui:repeat value="#{cc.attrs.table.outputs}" var="output" varStatus="status"><th class="px-2 py-1 border-1 surface-border text-left text-sm font-semibold white-space-nowrap surface-ground text-primary #{status.first ? 'ip-dmn-split' : ''}">#{output}</th></ui:repeat>
+          </tr>
+        </thead>
+        <tbody>
+          <ui:repeat value="#{cc.attrs.table.rules}" var="rule">
+            <tr class="#{rule.matched ? 'ip-dmn-matched' : ''}">
+              <td class="px-2 py-1 border-1 surface-border text-center white-space-nowrap #{rule.matched ? 'text-color font-semibold' : 'text-color-secondary'}">#{rule.number}</td>
+              <ui:repeat value="#{rule.inputs}" var="cell"><td class="px-2 py-1 border-1 surface-border white-space-nowrap"><code>#{cell}</code></td></ui:repeat>
+              <ui:repeat value="#{rule.outputs}" var="cell" varStatus="status"><td class="px-2 py-1 border-1 surface-border white-space-nowrap #{status.first ? 'ip-dmn-split' : ''}"><code>#{cell}</code></td></ui:repeat>
+            </tr>
+          </ui:repeat>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 mb-0 line-height-3 text-color-secondary">#{ivy.cms.co('/Dialogs/com/axonivy/utils/dmn/rule/engine/demo/component/DiscountRules/Try')}</p>
+  </section>
+</cc:implementation>
+
+</html>

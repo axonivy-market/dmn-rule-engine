@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/" id="_definitions_insurance" name="insurance" namespace="https://axonivy.com/dmn/insurance" expressionLanguage="https://www.omg.org/spec/DMN/20230324/FEEL/" typeLanguage="https://www.omg.org/spec/DMN/20230324/FEEL/" exporter="Axon Ivy Rules Engine">
+  <itemDefinition id="_type_applicant" name="tApplicant">
+    <itemComponent id="_type_applicant_birthDate" name="birthDate">
+      <typeRef>date</typeRef>
+    </itemComponent>
+    <itemComponent id="_type_applicant_country" name="country">
+      <typeRef>string</typeRef>
+    </itemComponent>
+  </itemDefinition>
+  <itemDefinition id="_type_car" name="tCar">
+    <itemComponent id="_type_car_value" name="value">
+      <typeRef>number</typeRef>
+    </itemComponent>
+    <itemComponent id="_type_car_type" name="type">
+      <typeRef>string</typeRef>
+    </itemComponent>
+  </itemDefinition>
+  <itemDefinition id="_type_claims" name="tClaims" isCollection="true">
+    <typeRef>number</typeRef>
+  </itemDefinition>
+  <itemDefinition id="_type_discounts" name="tDiscounts" isCollection="true">
+    <typeRef>string</typeRef>
+  </itemDefinition>
+  <itemDefinition id="_type_offer" name="tOffer">
+    <itemComponent id="_type_offer_risk" name="risk">
+      <typeRef>string</typeRef>
+    </itemComponent>
+    <itemComponent id="_type_offer_price" name="price">
+      <typeRef>number</typeRef>
+    </itemComponent>
+    <itemComponent id="_type_offer_discounts" name="discounts">
+      <typeRef>tDiscounts</typeRef>
+    </itemComponent>
+    <itemComponent id="_type_offer_validUntil" name="validUntil">
+      <typeRef>date</typeRef>
+    </itemComponent>
+  </itemDefinition>
+  <itemDefinition id="_type_recommendation" name="tRecommendation">
+    <itemComponent id="_type_recommendation_product" name="product">
+      <typeRef>string</typeRef>
+    </itemComponent>
+    <itemComponent id="_type_recommendation_score" name="score">
+      <typeRef>number</typeRef>
+    </itemComponent>
+    <itemComponent id="_type_recommendation_validUntil" name="validUntil">
+      <typeRef>date</typeRef>
+    </itemComponent>
+  </itemDefinition>
+  <inputData id="_input_applicant" name="applicant">
+    <variable id="_input_var_applicant" name="applicant" typeRef="tApplicant"/>
+  </inputData>
+  <inputData id="_input_car" name="car">
+    <variable id="_input_var_car" name="car" typeRef="tCar"/>
+  </inputData>
+  <inputData id="_input_claims" name="claims">
+    <variable id="_input_var_claims" name="claims" typeRef="tClaims"/>
+  </inputData>
+  <inputData id="_input_start" name="start">
+    <variable id="_input_var_start" name="start" typeRef="date"/>
+  </inputData>
+  <inputData id="_input_customerAge" name="customerAge">
+    <variable id="_input_var_customerAge" name="customerAge" typeRef="number"/>
+  </inputData>
+  <inputData id="_input_eMail" name="eMail">
+    <variable id="_input_var_eMail" name="eMail" typeRef="string"/>
+  </inputData>
+  <inputData id="_input_name" name="name">
+    <variable id="_input_var_name" name="name" typeRef="string"/>
+  </inputData>
+  <businessKnowledgeModel id="_bkm_age" name="age">
+    <variable id="_bkm_var_age" name="age"/>
+    <encapsulatedLogic id="_bkm_logic_age">
+      <formalParameter id="_bkm_parameter_birthDate" name="birthDate" typeRef="date"/>
+      <formalParameter id="_bkm_parameter_referenceDate" name="referenceDate" typeRef="date"/>
+      <literalExpression id="_bkm_expression_age" typeRef="number">
+        <text>years and months duration(birthDate, referenceDate).years</text>
+      </literalExpression>
+    </encapsulatedLogic>
+  </businessKnowledgeModel>
+  <decision id="_decision_risk" name="risk">
+    <variable id="_decision_var_risk" name="risk" typeRef="string"/>
+    <informationRequirement id="_requirement_risk_applicant">
+      <requiredInput href="#_input_applicant"/>
+    </informationRequirement>
+    <informationRequirement id="_requirement_risk_claims">
+      <requiredInput href="#_input_claims"/>
+    </informationRequirement>
+    <informationRequirement id="_requirement_risk_start">
+      <requiredInput href="#_input_start"/>
+    </informationRequirement>
+    <knowledgeRequirement id="_requirement_risk_age">
+      <requiredKnowledge href="#_bkm_age"/>
+    </knowledgeRequirement>
+    <decisionTable id="_table_risk" hitPolicy="UNIQUE">
+      <input id="_table_risk_input_age" label="age">
+        <inputExpression id="_table_risk_expression_age" typeRef="number">
+          <text>age(applicant.birthDate, start)</text>
+        </inputExpression>
+      </input>
+      <input id="_table_risk_input_claims" label="claims">
+        <inputExpression id="_table_risk_expression_claims" typeRef="number">
+          <text>count(claims)</text>
+        </inputExpression>
+      </input>
+      <output id="_table_risk_output" typeRef="string"/>
+      <rule id="_rule_risk_young">
+        <inputEntry id="_rule_risk_young_age">
+          <text>&lt; 25</text>
+        </inputEntry>
+        <inputEntry id="_rule_risk_young_claims">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="_rule_risk_young_output">
+          <text>"high"</text>
+        </outputEntry>
+      </rule>
+      <rule id="_rule_risk_careful">
+        <inputEntry id="_rule_risk_careful_age">
+          <text>[25..65]</text>
+        </inputEntry>
+        <inputEntry id="_rule_risk_careful_claims">
+          <text>0</text>
+        </inputEntry>
+        <outputEntry id="_rule_risk_careful_output">
+          <text>"low"</text>
+        </outputEntry>
+      </rule>
+      <rule id="_rule_risk_claimed">
+        <inputEntry id="_rule_risk_claimed_age">
+          <text>[25..65]</text>
+        </inputEntry>
+        <inputEntry id="_rule_risk_claimed_claims">
+          <text>&gt; 0</text>
+        </inputEntry>
+        <outputEntry id="_rule_risk_claimed_output">
+          <text>"medium"</text>
+        </outputEntry>
+      </rule>
+      <rule id="_rule_risk_senior">
+        <inputEntry id="_rule_risk_senior_age">
+          <text>&gt; 65</text>
+        </inputEntry>
+        <inputEntry id="_rule_risk_senior_claims">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="_rule_risk_senior_output">
+          <text>"medium"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="_decision_premium" name="premium">
+    <variable id="_decision_var_premium" name="premium" typeRef="number"/>
+    <informationRequirement id="_requirement_premium_car">
+      <requiredInput href="#_input_car"/>
+    </informationRequirement>
+    <informationRequirement id="_requirement_premium_claims">
+      <requiredInput href="#_input_claims"/>
+    </informationRequirement>
+    <informationRequirement id="_requirement_premium_risk">
+      <requiredDecision href="#_decision_risk"/>
+    </informationRequirement>
+    <context id="_context_premium">
+      <contextEntry id="_context_premium_rate">
+        <variable id="_context_premium_var_rate" name="rate" typeRef="number"/>
+        <literalExpression id="_context_premium_expression_rate">
+          <text>if risk = "low" then 0.02 else if risk = "medium" then 0.03 else 0.05</text>
+        </literalExpression>
+      </contextEntry>
+      <contextEntry id="_context_premium_claimCharge">
+        <variable id="_context_premium_var_claimCharge" name="claimCharge" typeRef="number"/>
+        <literalExpression id="_context_premium_expression_claimCharge">
+          <text>sum(concatenate([0], claims)) * 0.1</text>
+        </literalExpression>
+      </contextEntry>
+      <contextEntry id="_context_premium_result">
+        <literalExpression id="_context_premium_expression_result">
+          <text>decimal(car.value * rate + claimCharge, 2)</text>
+        </literalExpression>
+      </contextEntry>
+    </context>
+  </decision>
+  <decision id="_decision_discounts" name="discounts">
+    <variable id="_decision_var_discounts" name="discounts" typeRef="tDiscounts"/>
+    <informationRequirement id="_requirement_discounts_applicant">
+      <requiredInput href="#_input_applicant"/>
+    </informationRequirement>
+    <informationRequirement id="_requirement_discounts_car">
+      <requiredInput href="#_input_car"/>
+    </informationRequirement>
+    <informationRequirement id="_requirement_discounts_claims">
+      <requiredInput href="#_input_claims"/>
+    </informationRequirement>
+    <decisionTable id="_table_discounts" hitPolicy="COLLECT">
+      <input id="_table_discounts_input_country" label="country">
+        <inputExpression id="_table_discounts_expression_country" typeRef="string">
+          <text>applicant.country</text>
+        </inputExpression>
+      </input>
+      <input id="_table_discounts_input_claims" label="claims">
+        <inputExpression id="_table_discounts_expression_claims" typeRef="number">
+          <text>count(claims)</text>
+        </inputExpression>
+      </input>
+      <input id="_table_discounts_input_car" label="car type">
+        <inputExpression id="_table_discounts_expression_car" typeRef="string">
+          <text>car.type</text>
+        </inputExpression>
+      </input>
+      <output id="_table_discounts_output" typeRef="string"/>
+      <rule id="_rule_discounts_home">
+        <inputEntry id="_rule_discounts_home_country">
+          <text>"CH"</text>
+        </inputEntry>
+        <inputEntry id="_rule_discounts_home_claims">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_rule_discounts_home_car">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="_rule_discounts_home_output">
+          <text>"home market"</text>
+        </outputEntry>
+      </rule>
+      <rule id="_rule_discounts_noClaims">
+        <inputEntry id="_rule_discounts_noClaims_country">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_rule_discounts_noClaims_claims">
+          <text>0</text>
+        </inputEntry>
+        <inputEntry id="_rule_discounts_noClaims_car">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="_rule_discounts_noClaims_output">
+          <text>"no claims"</text>
+        </outputEntry>
+      </rule>
+      <rule id="_rule_discounts_green">
+        <inputEntry id="_rule_discounts_green_country">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_rule_discounts_green_claims">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_rule_discounts_green_car">
+          <text>"electric"</text>
+        </inputEntry>
+        <outputEntry id="_rule_discounts_green_output">
+          <text>"green car"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="_decision_offer" name="offer">
+    <variable id="_decision_var_offer" name="offer" typeRef="tOffer"/>
+    <informationRequirement id="_requirement_offer_start">
+      <requiredInput href="#_input_start"/>
+    </informationRequirement>
+    <informationRequirement id="_requirement_offer_risk">
+      <requiredDecision href="#_decision_risk"/>
+    </informationRequirement>
+    <informationRequirement id="_requirement_offer_premium">
+      <requiredDecision href="#_decision_premium"/>
+    </informationRequirement>
+    <informationRequirement id="_requirement_offer_discounts">
+      <requiredDecision href="#_decision_discounts"/>
+    </informationRequirement>
+    <literalExpression id="_expression_offer">
+      <text>{
+  risk: risk,
+  price: decimal(premium * (1 - 0.05 * count(discounts)), 2),
+  discounts: discounts,
+  validUntil: start + duration("P30D")
+}</text>
+    </literalExpression>
+  </decision>
+  <decision id="_decision_recommendation" name="recommendation">
+    <variable id="_decision_var_recommendation" name="recommendation" typeRef="tRecommendation"/>
+    <informationRequirement id="_requirement_recommendation_customerAge">
+      <requiredInput href="#_input_customerAge"/>
+    </informationRequirement>
+    <decisionTable id="_table_recommendation" hitPolicy="UNIQUE">
+      <input id="_table_recommendation_input_customerAge" label="age">
+        <inputExpression id="_table_recommendation_expression_customerAge" typeRef="number">
+          <text>customerAge</text>
+        </inputExpression>
+      </input>
+      <output id="_table_recommendation_output_product" name="product" typeRef="string"/>
+      <output id="_table_recommendation_output_score" name="score" typeRef="number"/>
+      <output id="_table_recommendation_output_validUntil" name="validUntil" typeRef="date"/>
+      <rule id="_rule_recommendation_young">
+        <inputEntry id="_rule_recommendation_young_customerAge">
+          <text>&lt; 30</text>
+        </inputEntry>
+        <outputEntry id="_rule_recommendation_young_product">
+          <text>"Starter"</text>
+        </outputEntry>
+        <outputEntry id="_rule_recommendation_young_score">
+          <text>0.8</text>
+        </outputEntry>
+        <outputEntry id="_rule_recommendation_young_validUntil">
+          <text>date("2027-01-31")</text>
+        </outputEntry>
+      </rule>
+      <rule id="_rule_recommendation_other">
+        <inputEntry id="_rule_recommendation_other_customerAge">
+          <text>&gt;= 30</text>
+        </inputEntry>
+        <outputEntry id="_rule_recommendation_other_product">
+          <text>"Classic"</text>
+        </outputEntry>
+        <outputEntry id="_rule_recommendation_other_score">
+          <text>0.6</text>
+        </outputEntry>
+        <outputEntry id="_rule_recommendation_other_validUntil">
+          <text>date("2027-06-30")</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="_decision_rating" name="rating">
+    <variable id="_decision_var_rating" name="rating"/>
+    <informationRequirement id="_requirement_rating_customerAge">
+      <requiredInput href="#_input_customerAge"/>
+    </informationRequirement>
+    <decisionTable id="_table_rating" hitPolicy="UNIQUE">
+      <input id="_table_rating_input_customerAge" label="age">
+        <inputExpression id="_table_rating_expression_customerAge" typeRef="number">
+          <text>customerAge</text>
+        </inputExpression>
+      </input>
+      <output id="_table_rating_output_product" name="product" typeRef="string"/>
+      <output id="_table_rating_output_score" name="score" typeRef="number"/>
+      <rule id="_rule_rating_young">
+        <inputEntry id="_rule_rating_young_customerAge">
+          <text>&lt; 30</text>
+        </inputEntry>
+        <outputEntry id="_rule_rating_young_product">
+          <text>"Starter"</text>
+        </outputEntry>
+        <outputEntry id="_rule_rating_young_score">
+          <text>0.8</text>
+        </outputEntry>
+      </rule>
+      <rule id="_rule_rating_other">
+        <inputEntry id="_rule_rating_other_customerAge">
+          <text>&gt;= 30</text>
+        </inputEntry>
+        <outputEntry id="_rule_rating_other_product">
+          <text>"Classic"</text>
+        </outputEntry>
+        <outputEntry id="_rule_rating_other_score">
+          <text>0.6</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="_decision_channel" name="channel">
+    <variable id="_decision_var_channel" name="channel" typeRef="string"/>
+    <informationRequirement id="_requirement_channel_eMail">
+      <requiredInput href="#_input_eMail"/>
+    </informationRequirement>
+    <informationRequirement id="_requirement_channel_name">
+      <requiredInput href="#_input_name"/>
+    </informationRequirement>
+    <literalExpression id="_expression_channel">
+      <text>if eMail != null and name != null then "mail" else "post"</text>
+    </literalExpression>
+  </decision>
+</definitions>

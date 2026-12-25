@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.axonivy.com/14.0/project/data-class.json",
+  "simpleName": "TestData",
+  "namespace": "com.axonivy.utils.dmn.rule.engine.test",
+  "fields": [
+    {
+      "name": "element"
+    },
+    {
+      "name": "customer",
+      "type": "com.axonivy.utils.dmn.rule.engine.test.Customer"
+    },
+    {
+      "name": "amount",
+      "type": "Number"
+    },
+    {
+      "name": "nextStep"
+    },
+    {
+      "name": "labels",
+      "type": "List<String>"
+    },
+    {
+      "name": "positions",
+      "type": "List<com.axonivy.utils.dmn.rule.engine.test.Address>"
+    },
+    {
+      "name": "purchaseAmount",
+      "type": "Number"
+    },
+    {
+      "name": "type"
+    },
+    {
+      "name": "country"
+    },
+    {
+      "name": "discount",
+      "type": "Number"
+    },
+    {
+      "name": "recommendation",
+      "type": "com.axonivy.utils.dmn.rule.engine.test.Recommendation"
+    }
+  ]
+}

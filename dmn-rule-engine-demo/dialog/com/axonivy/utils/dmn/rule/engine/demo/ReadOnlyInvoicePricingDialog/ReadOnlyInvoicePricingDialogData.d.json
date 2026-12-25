@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.axonivy.com/14.0/project/data-class.json",
+  "simpleName": "ReadOnlyInvoicePricingDialogData",
+  "namespace": "com.axonivy.utils.dmn.rule.engine.demo.ReadOnlyInvoicePricingDialog",
+  "fields": [
+    {
+      "name": "invoice",
+      "type": "com.axonivy.utils.dmn.rule.engine.demo.Invoice"
+    },
+    {
+      "name": "errorCode"
+    },
+    {
+      "name": "errorMessage"
+    },
+    {
+      "name": "approved",
+      "type": "Boolean"
+    }
+  ]
+}

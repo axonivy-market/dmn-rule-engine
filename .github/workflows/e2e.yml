@@ -1,0 +1,23 @@
+name: E2E-Build
+
+on:
+  schedule:
+    - cron:  '0 1 * * 0' # 1 AM on Sunday
+  workflow_dispatch:
+    inputs:
+      ivyVersion:
+        type: string
+        required: false
+        default: nightly-14
+        description: ivy engine permalink (e.g. sprint, nightly, dev)
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  build:
+    uses: axonivy-market/github-workflows/.github/workflows/ci.yml@v14
+    with:
+      mvnArgs: -P e2e.test
+      ivyVersion: ${{ inputs.ivyVersion || 'nightly-14' }}
