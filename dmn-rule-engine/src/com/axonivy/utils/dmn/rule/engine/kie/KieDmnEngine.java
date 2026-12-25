@@ -1,4 +1,4 @@
-package com.axonivy.utils.dmn.rule.engine.jit;
+package com.axonivy.utils.dmn.rule.engine.kie;
 
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;

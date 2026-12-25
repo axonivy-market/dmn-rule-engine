@@ -1,4 +1,4 @@
-package com.axonivy.utils.dmn.rule.engine.jit;
+package com.axonivy.utils.dmn.rule.engine.kie;
 
 import static org.kie.dmn.validation.DMNValidator.Validation.ANALYZE_DECISION_TABLE;
 import static org.kie.dmn.validation.DMNValidator.Validation.VALIDATE_COMPILATION;

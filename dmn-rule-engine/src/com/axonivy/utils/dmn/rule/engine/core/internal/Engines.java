@@ -1,7 +1,7 @@
 package com.axonivy.utils.dmn.rule.engine.core.internal;
 
 import com.axonivy.utils.dmn.rule.engine.core.RuleEngineClient;
-import com.axonivy.utils.dmn.rule.engine.jit.KieDmnEngine;
+import com.axonivy.utils.dmn.rule.engine.kie.KieDmnEngine;
 
 import ch.ivyteam.ivy.environment.Ivy;
 

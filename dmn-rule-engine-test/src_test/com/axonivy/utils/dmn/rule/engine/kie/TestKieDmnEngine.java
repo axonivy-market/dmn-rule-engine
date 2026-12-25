@@ -1,4 +1,4 @@
-package com.axonivy.utils.dmn.rule.engine.jit;
+package com.axonivy.utils.dmn.rule.engine.kie;
 
 import static com.axonivy.utils.dmn.rule.engine.DmnModels.NO_DMN;
 import static com.axonivy.utils.dmn.rule.engine.DmnModels.discount;
