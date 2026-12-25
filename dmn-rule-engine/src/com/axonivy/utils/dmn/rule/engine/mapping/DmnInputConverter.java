@@ -26,10 +26,10 @@ public final class DmnInputConverter implements DmnConverter<MappedType> {
   }
 
   private Object simpleToDmnValue(String name, Object value, BuiltInType type) {
-    if (DmnTypeExtension.ofJava(value.getClass()).orElse(null) != type) {
+    if (DmnTypes.ofJava(value.getClass()).orElse(null) != type) {
       throw wrongType(name, type.getName(), value);
     }
-    return DmnTypeExtension.isTemporal(type) ? value.toString() : value;
+    return DmnTypes.isTemporal(type) ? value.toString() : value;
   }
 
   private Map<String, Object> compositeObjectToDmnValue(String name, Object value,

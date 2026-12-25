@@ -26,18 +26,18 @@ import com.axonivy.utils.dmn.rule.engine.test.TestData;
 import ch.ivyteam.ivy.scripting.objects.Date;
 import ch.ivyteam.ivy.scripting.objects.Duration;
 
-class TestDmnTypeExtension {
+class TestDmnTypes {
 
   @ParameterizedTest
   @MethodSource("javaTypes")
   void ofJava(Type type, BuiltInType dmnType) {
-    assertThat(DmnTypeExtension.ofJava(type)).isEqualTo(Optional.ofNullable(dmnType));
+    assertThat(DmnTypes.ofJava(type)).isEqualTo(Optional.ofNullable(dmnType));
   }
 
   @ParameterizedTest
   @EnumSource(names = {"STRING", "BOOLEAN", "NUMBER", "DATE", "TIME", "DATE_TIME"})
   void ofDmn_findsEachTypeByItsName(BuiltInType type) {
-    assertThat(DmnTypeExtension.ofDmn(type.getName())).contains(type);
+    assertThat(DmnTypes.ofDmn(type.getName())).contains(type);
   }
 
   @ParameterizedTest
@@ -50,7 +50,7 @@ class TestDmnTypeExtension {
       ,
       """)
   void ofDmn_otherNames(String name, BuiltInType type) {
-    assertThat(DmnTypeExtension.ofDmn(name)).isEqualTo(Optional.ofNullable(type));
+    assertThat(DmnTypes.ofDmn(name)).isEqualTo(Optional.ofNullable(type));
   }
 
   @SuppressWarnings("unused")

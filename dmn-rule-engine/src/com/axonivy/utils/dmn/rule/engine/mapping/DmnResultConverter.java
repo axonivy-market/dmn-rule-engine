@@ -35,7 +35,7 @@ public final class DmnResultConverter implements DmnConverter<Type> {
       boolean creatable = isIvyList(type) || rawType(type).isAssignableFrom(ArrayList.class);
       return creatable && isMapped(elementType(type));
     }
-    return DmnTypeExtension.ofJava(type).isPresent() || isDataClass(type);
+    return DmnTypes.ofJava(type).isPresent() || isDataClass(type);
   }
 
   private static boolean isList(Type type) {
