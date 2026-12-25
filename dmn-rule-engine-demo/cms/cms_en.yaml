@@ -1,0 +1,60 @@
+Dialogs:
+  com:
+    axonivy:
+      utils:
+        dmn:
+          rule:
+            engine:
+              demo:
+                component:
+                  DiscountRules:
+                    Hint: 'The rules are read from top to bottom: the first one that matches decides. A column can compute its value from the lines of the invoice, in FEEL.'
+                    HitPolicy: hit policy {0}
+                    Title: The rules
+                    Try: 'Try: Gold as customer tier, with its 3 accessory lines: 1 % more · change a line to another category, for fewer accessory lines or categories · 5 laptops, for an order of 10,000 or more. Or change the table in dmn/invoice-discount.dmn: the next Apply rules uses it.'
+                  DiscountTable:
+                    Amount: Amount
+                    Categories:
+                      Accessories: Accessories
+                      Hardware: Hardware
+                      Services: Services
+                      Software: Software
+                    Category: Category
+                    Customer: Customer
+                    CustomerTier: Customer tier
+                    CustomerTiers:
+                      Gold: Gold
+                      Platinum: Platinum
+                      Silver: Silver
+                      Standard: Standard
+                    Hint: The rules read the customer tier, the order amount and the lines.
+                    Number: Invoice number
+                    Product: Product
+                    Quantity: Qty
+                    QuantityRequired: 'Line {0}: enter a quantity'
+                    Title: Invoice
+                    UnitPrice: Unit price
+                    UnitPriceRequired: 'Line {0}: enter a unit price'
+                ErrorPricingDialog:
+                  Intro: Click Next. Two rules of dmn/invoice-discount-unique.dmn match this invoice, so the rules cannot decide its discounts, and a task asks a person to approve or reject it.
+                Heading: Invoice discount
+                InvoicePricingDialog:
+                  ApplyRules: Apply rules
+                  Change: change
+                  DecidedBy: Decided by
+                  Discount: Discount
+                  Intro: Change the customer tier, a quantity or a category, then click Apply rules. The rules give a discount for the customer tier and the order amount, and a special discount for what is bought.
+                  OrderAmount: Order amount
+                  PreviousTotal: 'Before this Apply:'
+                  ResetSample: Reset the sample
+                  Result: Result
+                  SpecialDiscount: Special discount
+                  Total: Total CHF
+                PageTitle: Invoice discount · Rule Engine Demo
+                ReadOnlyInvoicePricingDialog:
+                  Intro: The rules could not decide the discounts of this invoice. Check the invoice, then approve or reject it.
+                RulesCannotDecide: The rules could not decide
+Labels:
+  Approve: Approve
+  Next: Next
+  Reject: Reject

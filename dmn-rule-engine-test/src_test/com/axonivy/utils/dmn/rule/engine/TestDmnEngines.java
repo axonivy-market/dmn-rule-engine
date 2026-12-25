@@ -27,6 +27,7 @@ import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException.ErrorCode;
+import com.axonivy.utils.dmn.rule.engine.jit.JitDmnEngine;
 
 import ch.ivyteam.ivy.environment.IvyTest;
 
@@ -96,7 +97,7 @@ class TestDmnEngines {
         }), ErrorCode.INVALID_MODEL, "no DMN"));
   }
 
-  private static DmnEngine engine(Supplier<DmnResult> evaluate) {
+  static DmnEngine engine(Supplier<DmnResult> evaluate) {
     return new DmnEngine() {
 
       @Override
@@ -106,7 +107,7 @@ class TestDmnEngines {
 
       @Override
       public DmnModelInfo describe(String dmn) {
-        return new DmnModelInfo(Map.of(), Map.of());
+        return JitDmnEngine.instance().describe(dmn);
       }
 
       @Override

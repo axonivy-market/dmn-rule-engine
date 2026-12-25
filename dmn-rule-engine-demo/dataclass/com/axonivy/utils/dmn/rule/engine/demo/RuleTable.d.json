@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.axonivy.com/14.0/project/data-class.json",
+  "simpleName": "RuleTable",
+  "namespace": "com.axonivy.utils.dmn.rule.engine.demo",
+  "fields": [
+    {
+      "name": "decision"
+    },
+    {
+      "name": "hitPolicy"
+    },
+    {
+      "name": "inputs",
+      "type": "List<String>"
+    },
+    {
+      "name": "inputExpressions",
+      "type": "List<String>"
+    },
+    {
+      "name": "outputs",
+      "type": "List<String>"
+    },
+    {
+      "name": "rules",
+      "type": "List<com.axonivy.utils.dmn.rule.engine.demo.RuleRow>"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "$schema" : "https://json-schema.axonivy.com/14.0/project/process.json",
+  "id" : "1A2A77695B984E4E",
+  "kind" : "HTML_DIALOG",
+  "config" : {
+    "data" : "com.axonivy.utils.dmn.rule.engine.demo.ErrorPricingDialog.ErrorPricingDialogData"
+  },
+  "elements" : [ {
+      "id" : "f0",
+      "type" : "HtmlDialogStart",
+      "name" : "start()",
+      "config" : {
+        "signature" : "start",
+        "input" : {
+          "code" : [
+            "import com.axonivy.utils.dmn.rule.engine.demo.InvoiceSamples;",
+            "",
+            "out.invoice = InvoiceSamples.standard();",
+            "out.invoice.customerTier = \"Gold\";"
+          ]
+        },
+        "result" : {
+          "params" : [
+            { "name" : "invoice", "type" : "com.axonivy.utils.dmn.rule.engine.demo.Invoice", "desc" : "The invoice as entered" }
+          ],
+          "map" : {
+            "result.invoice" : "in.invoice"
+          }
+        },
+        "guid" : "1A2A77695BE6A8C4"
+      },
+      "visual" : {
+        "at" : { "x" : 96, "y" : 64 }
+      },
+      "connect" : [
+        { "id" : "f2", "to" : "f1" }
+      ]
+    }, {
+      "id" : "f1",
+      "type" : "HtmlDialogEnd",
+      "visual" : {
+        "at" : { "x" : 224, "y" : 64 }
+      }
+    }, {
+      "id" : "f3",
+      "type" : "HtmlDialogEventStart",
+      "name" : "close",
+      "config" : {
+        "guid" : "1A2A77695E8D1DCC"
+      },
+      "visual" : {
+        "at" : { "x" : 96, "y" : 160 }
+      },
+      "connect" : [
+        { "id" : "f5", "to" : "f4" }
+      ]
+    }, {
+      "id" : "f4",
+      "type" : "HtmlDialogExit",
+      "visual" : {
+        "at" : { "x" : 224, "y" : 160 }
+      }
+    } ]
+}

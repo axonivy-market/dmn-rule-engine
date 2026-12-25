@@ -1,0 +1,60 @@
+Dialogs:
+  com:
+    axonivy:
+      utils:
+        dmn:
+          rule:
+            engine:
+              demo:
+                component:
+                  DiscountRules:
+                    Hint: 'Las reglas se leen de arriba abajo: la primera que coincide decide. Una columna puede calcular su valor en FEEL a partir de las líneas de la factura.'
+                    HitPolicy: hit policy {0}
+                    Title: Las reglas
+                    Try: 'Pruebe: Oro como nivel de cliente, con sus 3 líneas de accesorios: 1 % más · una línea en otra categoría, para menos líneas de accesorios o categorías · 5 portátiles, para un pedido de 10.000 o más. O cambie la tabla en dmn/invoice-discount.dmn: el próximo Aplicar las reglas la usa.'
+                  DiscountTable:
+                    Amount: Importe
+                    Categories:
+                      Accessories: Accesorios
+                      Hardware: Hardware
+                      Services: Servicios
+                      Software: Software
+                    Category: Categoría
+                    Customer: Cliente
+                    CustomerTier: Nivel de cliente
+                    CustomerTiers:
+                      Gold: Oro
+                      Platinum: Platino
+                      Silver: Plata
+                      Standard: Estándar
+                    Hint: Las reglas leen el nivel de cliente, el importe del pedido y las líneas.
+                    Number: Número de factura
+                    Product: Producto
+                    Quantity: Cant.
+                    QuantityRequired: 'Línea {0}: introduzca una cantidad'
+                    Title: Factura
+                    UnitPrice: Precio unitario
+                    UnitPriceRequired: 'Línea {0}: introduzca un precio unitario'
+                ErrorPricingDialog:
+                  Intro: Haga clic en Siguiente. Dos reglas de dmn/invoice-discount-unique.dmn coinciden con esta factura, por lo que las reglas no pueden decidir sus descuentos, y una tarea pide a una persona que la apruebe o la rechace.
+                Heading: Descuento de factura
+                InvoicePricingDialog:
+                  ApplyRules: Aplicar las reglas
+                  Change: cambio
+                  DecidedBy: Decidido por
+                  Discount: Descuento
+                  Intro: Cambie el nivel de cliente, una cantidad o una categoría y haga clic en Aplicar las reglas. Las reglas dan un descuento según el nivel de cliente y el importe del pedido, y un descuento especial según lo que se compra.
+                  OrderAmount: Importe del pedido
+                  PreviousTotal: 'Antes de aplicar:'
+                  ResetSample: Restablecer el ejemplo
+                  Result: Resultado
+                  SpecialDiscount: Descuento especial
+                  Total: Total CHF
+                PageTitle: Descuento de factura · Demo Rule Engine
+                ReadOnlyInvoicePricingDialog:
+                  Intro: Las reglas no pudieron decidir los descuentos de esta factura. Revise la factura y apruébela o rechácela.
+                RulesCannotDecide: Las reglas no pudieron decidir
+Labels:
+  Approve: Aprobar
+  Next: Siguiente
+  Reject: Rechazar

@@ -1,0 +1,209 @@
+{
+  "$schema" : "https://json-schema.axonivy.com/14.0/project/process.json",
+  "id" : "EA6274C17F798F3A",
+  "config" : {
+    "data" : "com.axonivy.utils.dmn.rule.engine.demo.RuleErrorsDemoData"
+  },
+  "elements" : [ {
+      "id" : "f0",
+      "type" : "RequestStart",
+      "name" : "handleRuleError",
+      "config" : {
+        "signature" : "handleRuleError",
+        "request" : {
+          "name" : "Rule Engine Demo: an error of the rules",
+          "description" : "An invoice whose discounts are decided by the UNIQUE table of dmn/invoice-discount-unique.dmn. If two rules match, the Business Rule element throws an error, and a task asks a person to approve or reject the invoice."
+        }
+      },
+      "tags" : [
+        "demo"
+      ],
+      "visual" : {
+        "at" : { "x" : 96, "y" : 64 }
+      },
+      "connect" : [
+        { "id" : "f1", "to" : "f2" }
+      ]
+    }, {
+      "id" : "f2",
+      "type" : "DialogCall",
+      "name" : "Enter the invoice",
+      "config" : {
+        "dialog" : "com.axonivy.utils.dmn.rule.engine.demo.ErrorPricingDialog:start()",
+        "output" : {
+          "map" : {
+            "out" : "in",
+            "out.invoice" : "result.invoice"
+          }
+        }
+      },
+      "visual" : {
+        "at" : { "x" : 224, "y" : 64 }
+      },
+      "connect" : [
+        { "id" : "f3", "to" : "f4" }
+      ]
+    }, {
+      "id" : "f4",
+      "type" : "Script",
+      "name" : "Sum the lines",
+      "config" : {
+        "output" : {
+          "code" : [
+            "import com.axonivy.utils.dmn.rule.engine.demo.InvoiceTotals;",
+            "",
+            "InvoiceTotals.sumLines(in.invoice);"
+          ]
+        }
+      },
+      "visual" : {
+        "at" : { "x" : 368, "y" : 64 }
+      },
+      "connect" : [
+        { "id" : "f5", "to" : "f6" }
+      ]
+    }, {
+      "id" : "f6",
+      "type" : "ProgramInterface",
+      "name" : [
+        "Business Rule element",
+        "invoice-discount-unique"
+      ],
+      "config" : {
+        "javaClass" : "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig" : {
+          "decision" : "invoice-discount-unique/invoice_discount",
+          "input" : "in.invoice",
+          "output" : "in.invoice"
+        }
+      },
+      "visual" : {
+        "at" : { "x" : 528, "y" : 64 },
+        "size" : { "width" : 160 }
+      },
+      "boundaries" : [ {
+          "id" : "f12",
+          "type" : "ErrorBoundaryEvent",
+          "name" : "rule:engine:dmn:evaluation_failed",
+          "config" : {
+            "errorCode" : "rule:engine:dmn:evaluation_failed",
+            "output" : {
+              "code" : [
+                "in.errorCode = error.getErrorCode();",
+                "in.errorMessage = error.getMessage();"
+              ]
+            }
+          },
+          "visual" : {
+            "at" : { "x" : 568, "y" : 96 },
+            "labelOffset" : { "x" : 97, "y" : 21 }
+          },
+          "connect" : [
+            { "id" : "f13", "to" : "f14", "via" : [ { "x" : 568, "y" : 192 } ] }
+          ]
+        } ],
+      "connect" : [
+        { "id" : "f7", "to" : "f8" }
+      ]
+    }, {
+      "id" : "f8",
+      "type" : "Script",
+      "name" : "Apply the discounts",
+      "config" : {
+        "output" : {
+          "code" : [
+            "import com.axonivy.utils.dmn.rule.engine.demo.InvoiceTotals;",
+            "",
+            "InvoiceTotals.apply(in.invoice);"
+          ]
+        }
+      },
+      "visual" : {
+        "at" : { "x" : 704, "y" : 64 }
+      },
+      "connect" : [
+        { "id" : "f9", "to" : "f10" }
+      ]
+    }, {
+      "id" : "f10",
+      "type" : "TaskEnd",
+      "name" : "priced",
+      "visual" : {
+        "at" : { "x" : 848, "y" : 64 }
+      }
+    }, {
+      "id" : "f14",
+      "type" : "UserTask",
+      "name" : "Review the invoice",
+      "config" : {
+        "dialog" : "com.axonivy.utils.dmn.rule.engine.demo.ReadOnlyInvoicePricingDialog:start(com.axonivy.utils.dmn.rule.engine.demo.Invoice,String,String)",
+        "call" : {
+          "map" : {
+            "param.invoice" : "in.invoice",
+            "param.errorCode" : "in.errorCode",
+            "param.errorMessage" : "in.errorMessage"
+          }
+        },
+        "task" : {
+          "name" : "Review invoice <%=in.invoice.number%>: the rules could not decide"
+        },
+        "output" : {
+          "map" : {
+            "out" : "in",
+            "out.approved" : "result.approved"
+          }
+        }
+      },
+      "visual" : {
+        "at" : { "x" : 704, "y" : 192 }
+      },
+      "connect" : [
+        { "id" : "f15", "to" : "f16" }
+      ]
+    }, {
+      "id" : "f16",
+      "type" : "Alternative",
+      "name" : "approved?",
+      "config" : {
+        "conditions" : {
+          "f17" : "in.approved"
+        }
+      },
+      "visual" : {
+        "at" : { "x" : 848, "y" : 192 },
+        "labelOffset" : { "x" : 0, "y" : -24 }
+      },
+      "connect" : [
+        { "id" : "f17", "to" : "f18", "label" : { "name" : "yes" } },
+        { "id" : "f19", "to" : "f20", "via" : [ { "x" : 848, "y" : 288 } ], "label" : { "name" : "no" } }
+      ]
+    }, {
+      "id" : "f18",
+      "type" : "TaskEnd",
+      "name" : "approved",
+      "visual" : {
+        "at" : { "x" : 976, "y" : 192 }
+      }
+    }, {
+      "id" : "f20",
+      "type" : "TaskEnd",
+      "name" : "rejected",
+      "visual" : {
+        "at" : { "x" : 976, "y" : 288 }
+      }
+    }, {
+      "id" : "f30",
+      "type" : "ProcessAnnotation",
+      "name" : [
+        "The boundary catches rule:engine:dmn:evaluation_failed: the rules cannot decide for this invoice,",
+        "e.g. two rules of a UNIQUE table match. A person reviews it.",
+        "",
+        "The other errors of the element are not caught: a missing model or decision, rule:engine:mapping.",
+        "They are faults of the process, not of the invoice, and stop the case."
+      ],
+      "visual" : {
+        "at" : { "x" : 464, "y" : 384 },
+        "size" : { "width" : 608, "height" : 96 }
+      }
+    } ]
+}
