@@ -55,10 +55,12 @@ public final class RuleElementExecutor {
     var client = RuleEngine.client();
     try (var loader = new DmnFileLoader(Project.current().model())) {
       var file = Evaluator.file(loader, selection.model());
-      var decision = client.describe(file.content()).decisions().get(selection.decision());
-      // the evaluation refuses an unknown decision and names the decisions of the model
-      var inputs = decision == null ? Map.<String, MappedType>of() : decision.inputs();
-      var input = readInputs(config.get(Conf.INPUT), inputs);
+      var decisions = client.describe(file.content()).decisions();
+      var decision = decisions.get(selection.decision());
+      if (decision == null) {
+        throw RuleEngineException.decisionNotFound(selection.decision(), decisions.keySet());
+      }
+      var input = readInputs(config.get(Conf.INPUT), decision.inputs());
       var response = Evaluator.evaluate(client, file, selection.decision(), input);
       writeResult(config.get(Conf.OUTPUT), selection.decision(), decision.type(), response.result());
     }

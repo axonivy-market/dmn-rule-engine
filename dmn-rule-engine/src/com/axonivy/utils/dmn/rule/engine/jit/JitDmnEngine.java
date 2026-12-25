@@ -32,7 +32,6 @@ public final class JitDmnEngine implements DmnEngine {
 
   private interface Errors {
     String UNREADABLE_MODEL = "The DMN engine cannot read the model: %s";
-    String DECISION_NOT_FOUND = "The model has no decision '%s'. Its decisions are: %s";
   }
 
   private static final JitDmnEngine INSTANCE = new JitDmnEngine();
@@ -74,10 +73,8 @@ public final class JitDmnEngine implements DmnEngine {
 
   private static void requireDecision(DMNModel model, String decision) {
     if (model.getDecisionByName(decision) == null) {
-      var decisions = model.getDecisions().stream().map(DecisionNode::getName).sorted()
-          .collect(Collectors.joining(", "));
-      var message = Errors.DECISION_NOT_FOUND.formatted(decision, decisions);
-      throw new RuleEngineException(ErrorCode.DECISION_NOT_FOUND, message, null);
+      throw RuleEngineException.decisionNotFound(decision,
+          model.getDecisions().stream().map(DecisionNode::getName).toList());
     }
   }
 
