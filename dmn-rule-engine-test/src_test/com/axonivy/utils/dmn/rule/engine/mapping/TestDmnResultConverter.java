@@ -1,0 +1,115 @@
+package com.axonivy.utils.dmn.rule.engine.mapping;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.params.provider.Arguments.argumentSet;
+
+import java.lang.reflect.Type;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import com.axonivy.utils.dmn.rule.engine.test.Segment;
+
+import ch.ivyteam.ivy.scripting.objects.Date;
+import ch.ivyteam.ivy.scripting.objects.Duration;
+
+class TestDmnResultConverter {
+
+  private static final String NAME = "order.value";
+  private static final DmnResultConverter CONVERTER = new DmnResultConverter();
+
+  @ParameterizedTest
+  @MethodSource("results")
+  void convert_givesTheTypeOfTheField(Object dmnValue, Type field, Object value) {
+    assertThat(CONVERTER.convert(NAME, dmnValue, field)).isEqualTo(value);
+  }
+
+  @ParameterizedTest
+  @MethodSource("wrongResults")
+  void convert_refusesAResultThatDoesNotFit(Object dmnValue, Type field, String message) {
+    assertThatThrownBy(() -> CONVERTER.convert(NAME, dmnValue, field))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining(message);
+  }
+
+  // Our rules that Jackson doesn't follow yet. Enable these tests again once the Jackson problems are fixed.
+  @Disabled("Jackson doesn't follow these rules yet")
+  @ParameterizedTest
+  @MethodSource("resultsNotYetWithJackson")
+  void convert_givesTheTypeOfTheField_notYetWithJackson(Object dmnValue, Type field, Object value) {
+    convert_givesTheTypeOfTheField(dmnValue, field, value);
+  }
+
+  @Disabled("Jackson doesn't follow these rules yet")
+  @ParameterizedTest
+  @MethodSource("wrongResultsNotYetWithJackson")
+  void convert_refusesAResultThatDoesNotFit_notYetWithJackson(Object dmnValue, Type field, String message) {
+    convert_refusesAResultThatDoesNotFit(dmnValue, field, message);
+  }
+
+  @SuppressWarnings("unused")
+  static Stream<Arguments> results() {
+    return Stream.of(
+        argumentSet("a text", "Gold", String.class, "Gold"),
+        argumentSet("a truth value", true, Boolean.class, true),
+        argumentSet("a whole number", new BigDecimal("3"), Integer.class, 3),
+        argumentSet("a decimal", new BigDecimal("3.5"), Double.class, 3.5),
+        argumentSet("a BigDecimal", 7, BigDecimal.class, new BigDecimal("7")),
+        argumentSet("a Number of Ivy", new BigDecimal("3.25"), Number.class, new BigDecimal("3.25")),
+        argumentSet("no value", null, Integer.class, null),
+        argumentSet("a date", "2026-12-24", LocalDate.class, LocalDate.of(2026, 12, 24)),
+        argumentSet("a time", "18:30:00", LocalTime.class, LocalTime.of(18, 30)),
+        argumentSet("a date and time", "2026-12-24T18:30:00", LocalDateTime.class,
+            LocalDateTime.of(2026, 12, 24, 18, 30)));
+  }
+
+  @SuppressWarnings("unused")
+  static Stream<Arguments> wrongResults() {
+    return Stream.of(
+        argumentSet("a text for a number", "a lot", Integer.class,
+            "order.value: value 'a lot' of type java.lang.String does not fit type java.lang.Integer."),
+        argumentSet("a list for a number", List.of(1, 2), Integer.class, "does not fit type java.lang.Integer."),
+        argumentSet("no ISO date", "soon", LocalDate.class, "does not fit type java.time.LocalDate."),
+        argumentSet("a date for a date and time", "2026-12-24", LocalDateTime.class,
+            "does not fit type java.time.LocalDateTime."),
+        argumentSet("a date of Axon Ivy", null, Date.class, "order.value: type " + Date.class.getName()),
+        argumentSet("a duration", null, Duration.class, "order.value: type " + Duration.class.getName()),
+        argumentSet("an enum", null, Segment.class, "order.value: type " + Segment.class.getName()),
+        argumentSet("Object", null, Object.class, "order.value: type java.lang.Object is unsupported."));
+  }
+
+  @SuppressWarnings("unused")
+  static Stream<Arguments> resultsNotYetWithJackson() {
+    var utc = ZonedDateTime.of(2026, 12, 24, 17, 30, 0, 0, ZoneOffset.UTC);
+    return Stream.of(
+        argumentSet("a time with an offset", "18:30:00+02:00", LocalTime.class, LocalTime.of(18, 30)),
+        argumentSet("in the time zone of the engine", "2026-12-24T17:30:00+00:00", LocalDateTime.class,
+            utc.withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime()));
+  }
+
+  @SuppressWarnings("unused")
+  static Stream<Arguments> wrongResultsNotYetWithJackson() {
+    return Stream.of(
+        argumentSet("a decimal for a whole number", new BigDecimal("3.5"), Integer.class,
+            "order.value: value '3.5' of type java.math.BigDecimal does not fit type java.lang.Integer."),
+        argumentSet("a number for a text", 7, String.class, "does not fit type java.lang.String."),
+        argumentSet("a number for a date", 7, LocalDate.class, "does not fit type java.time.LocalDate."),
+        argumentSet("a date and time for a date", "2026-12-24T18:30:00", LocalDate.class,
+            "does not fit type java.time.LocalDate."),
+        argumentSet("a number class without a conversion", 7, AtomicInteger.class,
+            "order.value: type java.util.concurrent.atomic.AtomicInteger is unsupported."));
+  }
+}

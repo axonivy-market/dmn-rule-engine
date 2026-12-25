@@ -1,0 +1,74 @@
+package com.axonivy.utils.dmn.rule.engine.mapping;
+
+import static com.axonivy.utils.dmn.rule.engine.mapping.MappedTypes.type;
+import static com.axonivy.utils.dmn.rule.engine.mapping.MappedTypes.value;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.params.provider.Arguments.argumentSet;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.kie.dmn.feel.lang.types.BuiltInType;
+
+import com.axonivy.utils.dmn.rule.engine.test.Segment;
+
+import ch.ivyteam.ivy.scripting.objects.Date;
+
+class TestDmnInputConverter {
+
+  private static final String NAME = "order.value";
+  private static final DmnInputConverter CONVERTER = new DmnInputConverter();
+
+  @ParameterizedTest
+  @MethodSource("values")
+  void convert_followsTheTypeOfTheModel(Object data, BuiltInType type, Object dmnValue) {
+    assertThat(CONVERTER.convert(NAME, data, value(type))).isEqualTo(dmnValue);
+  }
+
+  @ParameterizedTest
+  @MethodSource("wrongValues")
+  void convert_refusesAValueThatDoesNotFit(Object value, MappedType type, String message) {
+    assertThatThrownBy(() -> CONVERTER.convert(NAME, value, type)).isInstanceOf(IllegalArgumentException.class)
+        .hasMessage(message);
+  }
+
+  @SuppressWarnings("unused")
+  static Stream<Arguments> values() {
+    return Stream.of(
+        argumentSet("a text", "Gold", BuiltInType.STRING, "Gold"),
+        argumentSet("a number", new BigDecimal("1.50"), BuiltInType.NUMBER, new BigDecimal("1.50")),
+        argumentSet("a truth value", true, BuiltInType.BOOLEAN, true),
+        argumentSet("no value", null, BuiltInType.DATE, null),
+        argumentSet("a date", LocalDate.of(2026, 1, 5), BuiltInType.DATE, "2026-01-05"),
+        argumentSet("a time", LocalTime.of(7, 5, 9), BuiltInType.TIME, "07:05:09"),
+        argumentSet("a date and time", LocalDateTime.of(2026, 11, 14, 8, 15, 30), BuiltInType.DATE_TIME,
+            "2026-11-14T08:15:30"));
+  }
+
+  @SuppressWarnings("unused")
+  static Stream<Arguments> wrongValues() {
+    return Stream.of(
+        argumentSet("a number for a text", 7, value(BuiltInType.STRING),
+            "order.value: type string is expected, but the value has type java.lang.Integer."),
+        argumentSet("a text for a date", "2026-01-05", value(BuiltInType.DATE),
+            "order.value: type date is expected, but the value has type java.lang.String."),
+        argumentSet("a date and time for a date", LocalDateTime.of(2026, 1, 5, 8, 15), value(BuiltInType.DATE),
+            "order.value: type date is expected, but the value has type java.time.LocalDateTime."),
+        argumentSet("a date for a date and time", LocalDate.of(2026, 1, 5), value(BuiltInType.DATE_TIME),
+            "order.value: type date and time is expected, but the value has type java.time.LocalDate."),
+        argumentSet("a date of Axon Ivy", new Date(2026, 1, 5), value(BuiltInType.DATE),
+            "order.value: type date is expected, but the value has type " + Date.class.getName() + "."),
+        argumentSet("an enum for a text", Segment.GOLD, value(BuiltInType.STRING),
+            "order.value: type string is expected, but the value has type " + Segment.class.getName() + "."),
+        argumentSet("a type that is not supported", "P1D", type("days and time duration"),
+            "order.value: type days and time duration is unsupported."),
+        argumentSet("no type", "P1D", type("Any"), "order.value: type Any is unsupported."));
+  }
+}
