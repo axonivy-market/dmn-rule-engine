@@ -11,5 +11,5 @@ public interface DmnEngine {
 
   DmnModelInfo describe(String dmn);
 
-  DmnResult evaluate(String dmn, Map<String, Object> input);
+  DmnResult evaluate(String dmn, String decision, Map<String, Object> input);
 }

@@ -45,7 +45,7 @@ class TestJitDmnEngine {
   void evaluate_decidesByTheTable(int purchaseAmount, String type, String country, String discount) {
     Map<String, Object> input = Map.of("purchaseAmount", purchaseAmount, "type", type, "country", country);
 
-    var decision = engine.evaluate(discount(), input).decisions().get("discount");
+    var decision = engine.evaluate(discount(), "discount", input).decisions().get("discount");
 
     assertThat(decision.succeeded()).as(decision.messages().toString()).isTrue();
     assertThat(decision.result()).hasToString(discount);
@@ -55,7 +55,7 @@ class TestJitDmnEngine {
   void evaluate_takesOnlyTheInputsOfTheModel() {
     Map<String, Object> input = Map.of("purchaseAmount", 1200, "type", "Gold", "country", "DE", "discount", 99);
 
-    var decision = engine.evaluate(discount(), input).decisions().get("discount");
+    var decision = engine.evaluate(discount(), "discount", input).decisions().get("discount");
 
     assertThat(decision.succeeded()).isTrue();
     assertThat(decision.result()).hasToString("15");
@@ -64,7 +64,7 @@ class TestJitDmnEngine {
   @ParameterizedTest
   @MethodSource("com.axonivy.utils.dmn.rule.engine.DmnModels#unreadable")
   void evaluate_rejectsAsInvalidModel(String dmn) {
-    assertInvalidModel(() -> engine.evaluate(dmn, Map.of()));
+    assertInvalidModel(() -> engine.evaluate(dmn, "discount", Map.of()));
   }
 
   @ParameterizedTest

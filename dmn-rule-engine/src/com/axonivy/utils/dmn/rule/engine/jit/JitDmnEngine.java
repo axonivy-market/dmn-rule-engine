@@ -12,6 +12,7 @@ import org.kie.dmn.api.core.DMNMessage;
 import org.kie.dmn.api.core.DMNModel;
 import org.kie.dmn.api.core.DMNResult;
 import org.kie.dmn.api.core.DMNRuntime;
+import org.kie.dmn.api.core.ast.DecisionNode;
 import org.kie.dmn.core.internal.utils.DMNRuntimeBuilder;
 import org.kie.dmn.core.internal.utils.DynamicDMNContextBuilder;
 import org.kie.internal.io.ResourceFactory;
@@ -31,6 +32,7 @@ public final class JitDmnEngine implements DmnEngine {
 
   private interface Errors {
     String UNREADABLE_MODEL = "The DMN engine cannot read the model: %s";
+    String DECISION_NOT_FOUND = "The model has no decision '%s'. Its decisions are: %s";
   }
 
   private static final JitDmnEngine INSTANCE = new JitDmnEngine();
@@ -56,17 +58,27 @@ public final class JitDmnEngine implements DmnEngine {
   }
 
   @Override
-  public DmnResult evaluate(String dmn, Map<String, Object> input) {
+  public DmnResult evaluate(String dmn, String decision, Map<String, Object> input) {
     return KieClassLoader.run(() -> {
       Compiled compiled = compile(dmn);
       DMNRuntime runtime = compiled.runtime();
       DMNModel model = compiled.model();
+      requireDecision(model, decision);
 
       Map<String, Object> inputs = inputsOf(model, input);
       DMNContext context = new DynamicDMNContextBuilder(runtime.newContext(), model).populateContextWith(inputs);
-      DMNResult result = runtime.evaluateAll(model, context);
+      DMNResult result = runtime.evaluateByName(model, context, decision);
       return DmnResultUtils.toDmnResult(result);
     });
+  }
+
+  private static void requireDecision(DMNModel model, String decision) {
+    if (model.getDecisionByName(decision) == null) {
+      var decisions = model.getDecisions().stream().map(DecisionNode::getName).sorted()
+          .collect(Collectors.joining(", "));
+      var message = Errors.DECISION_NOT_FOUND.formatted(decision, decisions);
+      throw new RuleEngineException(ErrorCode.DECISION_NOT_FOUND, message, null);
+    }
   }
 
   /** KIE would take a key with the name of a decision as its result, and skip the decision. */
