@@ -2,7 +2,6 @@ package com.axonivy.utils.dmn.rule.engine.project;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.tuple;
 
 import java.io.IOException;
 import java.nio.file.ClosedFileSystemException;
@@ -32,11 +31,8 @@ class TestDmnFileLoader {
   @Test
   void listAndFind_readTheFilesOfTheCurrentProject() {
     try (var loader = new DmnFileLoader(Project.current().model())) {
-      var files = loader.list();
-
-      assertThat(files).extracting(DmnFile::model, DmnFile::content)
-          .containsExactly(tuple("discount", DmnModels.discount()));
-      assertThat(loader.find("discount")).contains(files.get(0));
+      assertThat(loader.list()).extracting(DmnFile::model).containsExactlyInAnyOrder("discount", "insurance");
+      assertThat(loader.find("discount")).map(DmnFile::content).contains(DmnModels.discount());
       assertThat(loader.find("missing")).isEmpty();
       assertThat(loader.find(null)).isEmpty();
     }
