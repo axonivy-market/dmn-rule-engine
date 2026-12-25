@@ -16,12 +16,15 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
+import org.apache.commons.lang3.reflect.TypeUtils;
 import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.axonivy.utils.dmn.rule.engine.test.Segment;
+import com.axonivy.utils.dmn.rule.engine.test.TestData;
 
 import ch.ivyteam.ivy.scripting.objects.Date;
 import ch.ivyteam.ivy.scripting.objects.Duration;
@@ -35,6 +38,15 @@ class TestDmnResultConverter {
   @MethodSource("results")
   void convert_givesTheTypeOfTheField(Object dmnValue, Type field, Object value) {
     assertThat(CONVERTER.convert(NAME, dmnValue, field)).isEqualTo(value);
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void convert_ofAList_fillsTheListOfTheField() throws NoSuchMethodException {
+    Object labels = CONVERTER.convert(NAME, List.of("a", "b"), field("Labels"));
+
+    assertThat(labels).isInstanceOf(ch.ivyteam.ivy.scripting.objects.List.class);
+    assertThat((List<String>) labels).containsExactly("a", "b");
   }
 
   @ParameterizedTest
@@ -77,7 +89,7 @@ class TestDmnResultConverter {
   }
 
   @SuppressWarnings("unused")
-  static Stream<Arguments> wrongResults() {
+  static Stream<Arguments> wrongResults() throws NoSuchMethodException {
     return Stream.of(
         argumentSet("a text for a number", "a lot", Integer.class,
             "order.value: value 'a lot' of type java.lang.String does not fit type java.lang.Integer."),
@@ -85,10 +97,16 @@ class TestDmnResultConverter {
         argumentSet("no ISO date", "soon", LocalDate.class, "does not fit type java.time.LocalDate."),
         argumentSet("a date for a date and time", "2026-12-24", LocalDateTime.class,
             "does not fit type java.time.LocalDateTime."),
+        argumentSet("a text for a list", "Zug", field("Labels"), "order.value: value 'Zug' of type java.lang.String"),
         argumentSet("a date of Axon Ivy", null, Date.class, "order.value: type " + Date.class.getName()),
         argumentSet("a duration", null, Duration.class, "order.value: type " + Duration.class.getName()),
         argumentSet("an enum", null, Segment.class, "order.value: type " + Segment.class.getName()),
-        argumentSet("Object", null, Object.class, "order.value: type java.lang.Object is unsupported."));
+        argumentSet("Object", null, Object.class, "order.value: type java.lang.Object is unsupported."),
+        argumentSet("a list without a type of its elements", List.of(), java.util.List.class,
+            "order.value: type java.util.List is unsupported."),
+        argumentSet("a list with a wildcard", List.of(),
+            TypeUtils.parameterize(java.util.List.class, TypeUtils.WILDCARD_ALL),
+            "order.value: type java.util.List<?> is unsupported."));
   }
 
   @SuppressWarnings("unused")
@@ -101,7 +119,7 @@ class TestDmnResultConverter {
   }
 
   @SuppressWarnings("unused")
-  static Stream<Arguments> wrongResultsNotYetWithJackson() {
+  static Stream<Arguments> wrongResultsNotYetWithJackson() throws NoSuchMethodException {
     return Stream.of(
         argumentSet("a decimal for a whole number", new BigDecimal("3.5"), Integer.class,
             "order.value: value '3.5' of type java.math.BigDecimal does not fit type java.lang.Integer."),
@@ -109,7 +127,13 @@ class TestDmnResultConverter {
         argumentSet("a number for a date", 7, LocalDate.class, "does not fit type java.time.LocalDate."),
         argumentSet("a date and time for a date", "2026-12-24T18:30:00", LocalDate.class,
             "does not fit type java.time.LocalDate."),
+        argumentSet("a number in a list of texts", List.of("a", 7), field("Labels"),
+            "order.value[1]: value '7' of type java.lang.Integer does not fit type java.lang.String."),
         argumentSet("a number class without a conversion", 7, AtomicInteger.class,
             "order.value: type java.util.concurrent.atomic.AtomicInteger is unsupported."));
+  }
+
+  private static Type field(String name) throws NoSuchMethodException {
+    return TestData.class.getMethod("get" + name).getGenericReturnType();
   }
 }

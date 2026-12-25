@@ -10,8 +10,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.HashSet;
+import java.util.List;
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -30,6 +33,16 @@ class TestDmnInputConverter {
   @MethodSource("values")
   void convert_followsTheTypeOfTheModel(Object data, BuiltInType type, Object dmnValue) {
     assertThat(CONVERTER.convert(NAME, data, value(type))).isEqualTo(dmnValue);
+  }
+
+  @Test
+  void convert_ofAList_givesItsElements() {
+    var tags = ch.ivyteam.ivy.scripting.objects.List.create(String.class, List.of("vip", "newsletter"));
+
+    assertThat(CONVERTER.convert(NAME, tags, type("tNames"))).isEqualTo(List.of("vip", "newsletter"));
+    assertThat(CONVERTER.convert(NAME, new String[] {"vip"}, type("tNames"))).isEqualTo(List.of("vip"));
+    assertThat(CONVERTER.convert(NAME, new int[] {1, 2}, new MappedType.ListOf(value(BuiltInType.NUMBER))))
+        .isEqualTo(List.of(1, 2));
   }
 
   @ParameterizedTest
@@ -67,6 +80,16 @@ class TestDmnInputConverter {
             "order.value: type date is expected, but the value has type " + Date.class.getName() + "."),
         argumentSet("an enum for a text", Segment.GOLD, value(BuiltInType.STRING),
             "order.value: type string is expected, but the value has type " + Segment.class.getName() + "."),
+        argumentSet("an element of a list", List.of("a", 7), type("tNames"),
+            "order.value[1]: type string is expected, but the value has type java.lang.Integer."),
+        argumentSet("a single value for a list", "vip", type("tNames"),
+            "order.value: type list of string is expected, but the value has type java.lang.String."),
+        argumentSet("a set for a list", new HashSet<>(List.of("vip")), type("tNames"),
+            "order.value: type list of string is expected, but the value has type java.util.HashSet."),
+        argumentSet("an empty list without a type", List.of(), type("tAnything"),
+            "order.value: type list of Any is unsupported."),
+        argumentSet("no value for a type that is not supported", null, type("Any"),
+            "order.value: type Any is unsupported."),
         argumentSet("a type that is not supported", "P1D", type("days and time duration"),
             "order.value: type days and time duration is unsupported."),
         argumentSet("no type", "P1D", type("Any"), "order.value: type Any is unsupported."));

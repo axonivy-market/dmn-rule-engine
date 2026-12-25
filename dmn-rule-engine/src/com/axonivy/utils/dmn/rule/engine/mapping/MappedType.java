@@ -4,35 +4,49 @@ import org.kie.dmn.api.core.DMNType;
 import org.kie.dmn.feel.lang.types.BuiltInType;
 import org.kie.dmn.typesafe.DMNTypeUtils;
 
-public sealed interface MappedType permits MappedType.Value, MappedType.Unsupported {
+public sealed interface MappedType permits MappedType.Value, MappedType.ListOf, MappedType.Unsupported {
 
-  String label();
+  String LIST_OF = "list of ";
+
+  String name();
 
   static MappedType of(DMNType type) {
-    if (type.isCollection() || type.isComposite()) {
-      return new Unsupported(type.getName());
-    }
-    // the model can define its own type on a built-in one, e.g. tAmount on number
-    if (!DMNTypeUtils.isFEELBuiltInType(type) && type.getBaseType() != null) {
-      return of(type.getBaseType());
-    }
-    return DmnTypeExtension.ofDmn(type.getName()).<MappedType>map(Value::new)
-        .orElseGet(() -> new Unsupported(type.getName()));
+    return switch (type) {
+      case DMNType any when DMNTypeUtils.isFEELAny(any) -> new Unsupported(any.getName());
+      case DMNType list when list.isCollection() -> ofList(list);
+      case DMNType structure when structure.isComposite() -> new Unsupported(structure.getName());
+      case DMNType alias when alias.getBaseType() != null -> of(alias.getBaseType());
+      default -> ofBuiltIn(type.getName());
+    };
+  }
+
+  private static MappedType ofList(DMNType list) {
+    var element = list.getBaseType() == null ? new Unsupported(list.getName()) : of(list.getBaseType());
+    return switch (element) {
+      case Unsupported unsupported -> new Unsupported(LIST_OF + unsupported.name());
+      default -> new ListOf(element);
+    };
+  }
+
+  private static MappedType ofBuiltIn(String name) {
+    return DmnTypeExtension.ofDmn(name).<MappedType>map(Value::new).orElseGet(() -> new Unsupported(name));
   }
 
   record Value(BuiltInType type) implements MappedType {
 
     @Override
-    public String label() {
+    public String name() {
       return type.getName();
     }
   }
 
-  record Unsupported(String name) implements MappedType {
+  record ListOf(MappedType element) implements MappedType {
 
     @Override
-    public String label() {
-      return name;
+    public String name() {
+      return LIST_OF + element.name();
     }
   }
+
+  record Unsupported(String name) implements MappedType {}
 }
