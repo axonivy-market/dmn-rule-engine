@@ -5,8 +5,8 @@ import java.util.List;
 import org.kie.api.builder.Message.Level;
 import org.kie.dmn.api.core.DMNMessage;
 
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage.Severity;
+import com.axonivy.utils.dmn.rule.engine.core.entity.DmnMessage;
+import com.axonivy.utils.dmn.rule.engine.core.entity.DmnMessage.Severity;
 
 public final class DmnMessageUtils {
 

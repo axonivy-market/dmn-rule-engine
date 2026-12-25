@@ -2,7 +2,7 @@ package com.axonivy.utils.dmn.rule.engine.program.internal;
 
 import java.util.Locale;
 
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException;
 
 import ch.ivyteam.ivy.bpm.error.BpmError;
 

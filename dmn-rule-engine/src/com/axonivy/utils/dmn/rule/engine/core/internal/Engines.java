@@ -1,7 +1,7 @@
-package com.axonivy.utils.dmn.rule.engine.engine.internal;
+package com.axonivy.utils.dmn.rule.engine.core.internal;
 
-import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
-import com.axonivy.utils.dmn.rule.engine.jit.JitDmnEngine;
+import com.axonivy.utils.dmn.rule.engine.core.RuleEngineClient;
+import com.axonivy.utils.dmn.rule.engine.kie.KieDmnEngine;
 
 import ch.ivyteam.ivy.environment.Ivy;
 
@@ -14,7 +14,7 @@ public final class Engines {
   private Engines() {}
 
   public static RuleEngineClient client() {
-    var client = RuleEngineClient.builder().engine(JitDmnEngine.instance()).build();
+    var client = RuleEngineClient.builder().engine(KieDmnEngine.instance()).build();
     log();
     return client;
   }

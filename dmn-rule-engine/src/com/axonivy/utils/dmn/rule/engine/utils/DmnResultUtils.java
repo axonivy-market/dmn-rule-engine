@@ -13,7 +13,7 @@ import org.kie.dmn.api.core.DMNDecisionResult;
 import org.kie.dmn.api.core.DMNResult;
 import org.kie.dmn.core.internal.utils.MarshallingStubUtils;
 
-import com.axonivy.utils.dmn.rule.engine.engine.DmnResult;
+import com.axonivy.utils.dmn.rule.engine.core.DmnResult;
 
 public final class DmnResultUtils {
 

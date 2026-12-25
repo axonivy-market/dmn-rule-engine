@@ -1,4 +1,4 @@
-package com.axonivy.utils.dmn.rule.engine.engine.internal;
+package com.axonivy.utils.dmn.rule.engine.core.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

@@ -48,7 +48,7 @@ public sealed interface MappedType
   }
 
   private static MappedType ofBuiltIn(String name) {
-    return DmnTypeExtension.ofDmn(name).<MappedType>map(Value::new).orElseGet(() -> new Unsupported(name));
+    return DmnTypes.ofDmn(name).<MappedType>map(Value::new).orElseGet(() -> new Unsupported(name));
   }
 
   record Value(BuiltInType type) implements MappedType {

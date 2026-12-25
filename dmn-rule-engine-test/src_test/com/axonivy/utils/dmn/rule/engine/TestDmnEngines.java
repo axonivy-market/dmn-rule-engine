@@ -20,14 +20,14 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.axonivy.utils.dmn.rule.engine.engine.DmnEngine;
-import com.axonivy.utils.dmn.rule.engine.engine.DmnModelInfo;
-import com.axonivy.utils.dmn.rule.engine.engine.DmnResult;
-import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException.ErrorCode;
-import com.axonivy.utils.dmn.rule.engine.jit.JitDmnEngine;
+import com.axonivy.utils.dmn.rule.engine.core.DmnEngine;
+import com.axonivy.utils.dmn.rule.engine.core.DmnModelInfo;
+import com.axonivy.utils.dmn.rule.engine.core.DmnResult;
+import com.axonivy.utils.dmn.rule.engine.core.RuleEngineClient;
+import com.axonivy.utils.dmn.rule.engine.core.entity.DmnMessage;
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException;
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException.ErrorCode;
+import com.axonivy.utils.dmn.rule.engine.kie.KieDmnEngine;
 
 import ch.ivyteam.ivy.environment.IvyTest;
 
@@ -107,7 +107,7 @@ class TestDmnEngines {
 
       @Override
       public DmnModelInfo describe(String dmn) {
-        return JitDmnEngine.instance().describe(dmn);
+        return KieDmnEngine.instance().describe(dmn);
       }
 
       @Override

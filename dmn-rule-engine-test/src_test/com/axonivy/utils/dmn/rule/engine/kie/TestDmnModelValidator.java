@@ -1,4 +1,4 @@
-package com.axonivy.utils.dmn.rule.engine.jit;
+package com.axonivy.utils.dmn.rule.engine.kie;
 
 import static com.axonivy.utils.dmn.rule.engine.DmnModels.discount;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -7,15 +7,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
+import com.axonivy.utils.dmn.rule.engine.core.entity.DmnMessage;
 import com.axonivy.utils.dmn.rule.engine.utils.DmnMessageUtils.EngineTexts;
 
 import ch.ivyteam.ivy.environment.IvyTest;
 
 @IvyTest
-class TestJitDmnModelValidator {
+class TestDmnModelValidator {
 
-  private final JitDmnModelValidator validator = new JitDmnModelValidator();
+  private final DmnModelValidator validator = new DmnModelValidator();
 
   @Test
   void validate_acceptsTheModel() {

@@ -13,7 +13,7 @@ import org.kie.dmn.feel.lang.types.BuiltInType;
 import org.kie.dmn.feel.util.BuiltInTypeUtils;
 
 /** Adds to {@link BuiltInTypeUtils} of KIE what it lacks. */
-public final class DmnTypeExtension {
+public final class DmnTypes {
 
   private static final Set<BuiltInType> SUPPORTED_TYPES = Set.of(BuiltInType.STRING, BuiltInType.BOOLEAN,
       BuiltInType.NUMBER, BuiltInType.DATE, BuiltInType.TIME, BuiltInType.DATE_TIME);
@@ -24,7 +24,7 @@ public final class DmnTypeExtension {
       LocalTime.class, BuiltInType.TIME,
       LocalDateTime.class, BuiltInType.DATE_TIME);
 
-  private DmnTypeExtension() {}
+  private DmnTypes() {}
 
   public static Optional<BuiltInType> ofDmn(String name) {
     return supported(Set.of(BuiltInTypeUtils.determineTypeFromName(name)));

@@ -18,9 +18,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.axonivy.utils.dmn.rule.engine.DmnModels;
 import com.axonivy.utils.dmn.rule.engine.RuleEngine;
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException.ErrorCode;
+import com.axonivy.utils.dmn.rule.engine.core.entity.DmnMessage;
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException;
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException.ErrorCode;
 import com.axonivy.utils.dmn.rule.engine.project.DmnFileLoader;
 
 import ch.ivyteam.ivy.environment.IvyTest;

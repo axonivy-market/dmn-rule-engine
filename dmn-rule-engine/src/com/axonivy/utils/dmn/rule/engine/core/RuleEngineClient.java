@@ -1,4 +1,4 @@
-package com.axonivy.utils.dmn.rule.engine.engine;
+package com.axonivy.utils.dmn.rule.engine.core;
 
 import java.util.List;
 import java.util.Map;
@@ -6,8 +6,8 @@ import java.util.function.Supplier;
 
 import org.apache.commons.lang3.StringUtils;
 
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
+import com.axonivy.utils.dmn.rule.engine.core.entity.DmnMessage;
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException;
 
 public class RuleEngineClient {
 

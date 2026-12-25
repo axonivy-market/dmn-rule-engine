@@ -12,10 +12,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException;
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException.ErrorCode;
 import com.axonivy.utils.dmn.rule.engine.demo.Invoice;
 import com.axonivy.utils.dmn.rule.engine.demo.InvoiceSamples;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException.ErrorCode;
 
 import ch.ivyteam.ivy.bpm.engine.client.BpmClient;
 import ch.ivyteam.ivy.bpm.engine.client.element.BpmElement;

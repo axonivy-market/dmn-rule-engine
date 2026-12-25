@@ -11,7 +11,7 @@ import org.kie.dmn.api.core.ast.DMNNode;
 import org.kie.dmn.api.core.ast.DecisionNode;
 import org.kie.dmn.api.core.ast.InputDataNode;
 
-import com.axonivy.utils.dmn.rule.engine.engine.DmnModelInfo;
+import com.axonivy.utils.dmn.rule.engine.core.DmnModelInfo;
 import com.axonivy.utils.dmn.rule.engine.mapping.MappedType;
 
 public final class DmnModelInfoUtils {

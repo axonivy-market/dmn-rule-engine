@@ -1,4 +1,4 @@
-package com.axonivy.utils.dmn.rule.engine.engine.internal;
+package com.axonivy.utils.dmn.rule.engine.core.internal;
 
 import java.util.function.Supplier;
 

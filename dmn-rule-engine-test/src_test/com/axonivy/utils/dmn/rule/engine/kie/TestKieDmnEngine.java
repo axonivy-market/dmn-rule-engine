@@ -1,4 +1,4 @@
-package com.axonivy.utils.dmn.rule.engine.jit;
+package com.axonivy.utils.dmn.rule.engine.kie;
 
 import static com.axonivy.utils.dmn.rule.engine.DmnModels.NO_DMN;
 import static com.axonivy.utils.dmn.rule.engine.DmnModels.discount;
@@ -14,17 +14,17 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException.ErrorCode;
+import com.axonivy.utils.dmn.rule.engine.core.entity.DmnMessage;
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException;
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException.ErrorCode;
 import com.axonivy.utils.dmn.rule.engine.utils.DmnMessageUtils.EngineTexts;
 
 import ch.ivyteam.ivy.environment.IvyTest;
 
 @IvyTest
-class TestJitDmnEngine {
+class TestKieDmnEngine {
 
-  private final JitDmnEngine engine = JitDmnEngine.instance();
+  private final KieDmnEngine engine = KieDmnEngine.instance();
 
   @Test
   void validate_checksTheModel() {

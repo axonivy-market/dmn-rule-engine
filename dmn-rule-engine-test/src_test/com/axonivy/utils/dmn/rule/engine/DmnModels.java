@@ -14,7 +14,7 @@ import org.kie.dmn.api.core.DMNModel;
 import org.kie.dmn.core.internal.utils.DMNRuntimeBuilder;
 import org.kie.internal.io.ResourceFactory;
 
-import com.axonivy.utils.dmn.rule.engine.engine.internal.KieClassLoader;
+import com.axonivy.utils.dmn.rule.engine.core.internal.KieClassLoader;
 
 import ch.ivyteam.ivy.application.project.Project;
 

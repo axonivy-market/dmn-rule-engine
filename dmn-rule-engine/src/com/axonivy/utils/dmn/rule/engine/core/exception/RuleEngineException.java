@@ -1,4 +1,4 @@
-package com.axonivy.utils.dmn.rule.engine.engine.exception;
+package com.axonivy.utils.dmn.rule.engine.core.exception;
 
 import java.util.Collection;
 import java.util.stream.Collectors;

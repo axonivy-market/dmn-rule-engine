@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.kie.dmn.feel.lang.types.BuiltInType;
 
 import com.axonivy.utils.dmn.rule.engine.DmnModels;
-import com.axonivy.utils.dmn.rule.engine.engine.DmnModelInfo;
+import com.axonivy.utils.dmn.rule.engine.core.DmnModelInfo;
 import com.axonivy.utils.dmn.rule.engine.mapping.MappedType;
 import com.axonivy.utils.dmn.rule.engine.mapping.MappedType.CompositeObject;
 import com.axonivy.utils.dmn.rule.engine.mapping.MappedType.ListOf;
