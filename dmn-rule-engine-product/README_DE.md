@@ -42,7 +42,7 @@ Installieren Sie das Produkt aus dem Market. Es fügt Ihrem Projekt den Konnekto
 
 ### DMN-Datei hinzufügen
 
-Legen Sie Ihr Modell in den Ordner `dmn` Ihres Projekts, als `dmn/<model>.dmn`. Der Name der Datei ist der Name des Modells. Bearbeiten Sie sie mit einem DMN-Editor, zum Beispiel dem DMN-Editor von Apache KIE.
+Legen Sie Ihr Modell direkt in den Ordner `dmn` Ihres Projekts, als `dmn/<model>.dmn`. Der Name der Datei ist der Name des Modells. Bearbeiten Sie sie mit einem DMN-Editor, zum Beispiel dem DMN-Editor von Apache KIE.
 
 - Die DMN-Dateien der Projekte, die Ihr Projekt benötigt, zählen auch, auch die gepackter Projekte (`.iar`).
 - Haben zwei Dateien denselben Namen, gewinnt die Ihres eigenen Projekts gegen die eines benötigten Projekts. Zwischen zwei benötigten Projekten gewinnt das erste in der Reihenfolge von Axon Ivy.
@@ -52,8 +52,8 @@ Legen Sie Ihr Modell in den Ordner `dmn` Ihres Projekts, als `dmn/<model>.dmn`. 
 1. Fügen Sie ein **Program**-Element hinzu und wählen Sie die Java-Klasse `com.axonivy.utils.dmn.rule.engine.BusinessRuleElement`.
 2. Legen Sie in seiner Maske fest:
    - **Decision:** Jede Entscheidung der DMN-Dateien steht in der Liste als `model › decision`. Eine Datei, die die DMN-Engine nicht lesen kann, ist mit ⚠️ markiert, und das Element nennt den Grund, wenn es läuft.
-   - **Inputs from:** das Objekt, aus dem die Eingaben kommen, zum Beispiel `in.invoice`.
-   - **Results to:** das Objekt, in das das Ergebnis geht.
+   - **Inputs from:** das Objekt, aus dem die Eingaben kommen: eine Axon Ivy Datenklasse wie `in.invoice` oder ein Wert für eine Entscheidung mit nur einer Eingabe. Objekte einfacher Java-Klassen werden nicht unterstützt.
+   - **Results to:** das Objekt, in das das Ergebnis geht: eine Axon Ivy Datenklasse oder ein Feld für ein Ergebnis, das ein einzelner Wert ist.
 
 Felder werden über ihren Namen zugeordnet:
 
@@ -111,3 +111,6 @@ response.messages();   // Warnungen der Engine, zum Beispiel dass keine Regel zu
 - Die Axon Ivy Typen `Date`, `Time` und `DateTime` sowie `java.util.Date` werden noch nicht unterstützt.
 - Die Regeln ändern sich mit dem Projekt: Auf einer Axon Ivy Engine deployen Sie das Projekt erneut, um eine Regel zu ändern. Im Designer verwendet die nächste Auswertung die gespeicherte Datei.
 - Jede Auswertung liest und kompiliert das Modell erneut, und das Business Rule element kompiliert es zweimal.
+- Nur die Dateien direkt im Ordner `dmn` werden gefunden, nicht die in seinen Unterordnern.
+- Für die Eingaben und Ergebnisse werden nur Axon Ivy Datenklassen unterstützt, keine Objekte einfacher Java-Klassen.
+- Ein Modell, das eine andere DMN-Datei importiert, wird mit `rule:engine:dmn:invalid_model` abgelehnt.

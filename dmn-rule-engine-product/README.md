@@ -42,7 +42,7 @@ Install the product from the Market. It adds the connector `dmn-rule-engine` to 
 
 ### Add a DMN file
 
-Put your model into the `dmn` folder of your project, as `dmn/<model>.dmn`. The name of the file is the name of the model. Edit it with a DMN editor, for example the DMN editor of Apache KIE.
+Put your model directly into the `dmn` folder of your project, as `dmn/<model>.dmn`. The name of the file is the name of the model. Edit it with a DMN editor, for example the DMN editor of Apache KIE.
 
 - The DMN files of the projects your project requires count too, also of packed projects (`.iar`).
 - If two files have the same name, the one of your own project wins over the one of a required project. Between two required projects, the first in the order of Axon Ivy wins.
@@ -52,8 +52,8 @@ Put your model into the `dmn` folder of your project, as `dmn/<model>.dmn`. The 
 1. Add a **Program** element and choose the Java class `com.axonivy.utils.dmn.rule.engine.BusinessRuleElement`.
 2. In its mask, set:
    - **Decision:** each decision of the DMN files is listed as `model › decision`. A file the DMN engine cannot read is marked with ⚠️, and the element gives the reason when it runs.
-   - **Inputs from:** the object the inputs come from, for example `in.invoice`.
-   - **Results to:** the object the result goes to.
+   - **Inputs from:** the object the inputs come from: an Axon Ivy data class such as `in.invoice`, or a value for a decision with a single input. Objects of plain Java classes are not supported.
+   - **Results to:** the object the result goes to: an Axon Ivy data class, or a field for a result that is a single value.
 
 Fields are matched by name:
 
@@ -111,3 +111,6 @@ response.messages();   // warnings of the engine, for example that no rule match
 - The Axon Ivy types `Date`, `Time` and `DateTime` and `java.util.Date` are not supported yet.
 - The rules change with the project: on an Axon Ivy Engine, deploy the project again to change a rule. In the Designer, the next evaluation uses the saved file.
 - Each evaluation reads and compiles the model again, and the Business Rule element compiles it twice.
+- Only the files directly in the `dmn` folder are found, not those in its subfolders.
+- Only Axon Ivy data classes are supported for the inputs and results, not objects of plain Java classes.
+- A model that imports another DMN file is refused with `rule:engine:dmn:invalid_model`.
