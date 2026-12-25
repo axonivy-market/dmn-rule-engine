@@ -1,0 +1,60 @@
+Dialogs:
+  com:
+    axonivy:
+      utils:
+        dmn:
+          rule:
+            engine:
+              demo:
+                component:
+                  DiscountRules:
+                    Hint: ルールは上から順に読まれ、最初に一致したルールが決定します。列は、請求書の明細から FEEL で値を計算できます。
+                    HitPolicy: ヒットポリシー {0}
+                    Title: ルール
+                    Try: お試しください：顧客ランクをゴールドにすると、3件のアクセサリー明細で1%追加 · 明細を別のカテゴリーに変更すると、アクセサリー明細やカテゴリーが減ります · ノートパソコン5台で、注文金額が10,000以上になります。または dmn/invoice-discount.dmn の表を変更すると、次の「ルールを適用」で使われます。
+                  DiscountTable:
+                    Amount: 金額
+                    Categories:
+                      Accessories: アクセサリー
+                      Hardware: ハードウェア
+                      Services: サービス
+                      Software: ソフトウェア
+                    Category: カテゴリー
+                    Customer: 顧客
+                    CustomerTier: 顧客ランク
+                    CustomerTiers:
+                      Gold: ゴールド
+                      Platinum: プラチナ
+                      Silver: シルバー
+                      Standard: スタンダード
+                    Hint: ルールは顧客ランク、注文金額、明細を読み取ります。
+                    Number: 請求書番号
+                    Product: 製品
+                    Quantity: 数量
+                    QuantityRequired: 明細 {0}：数量を入力してください
+                    Title: 請求書
+                    UnitPrice: 単価
+                    UnitPriceRequired: 明細 {0}：単価を入力してください
+                ErrorPricingDialog:
+                  Intro: 「次へ」をクリックしてください。dmn/invoice-discount-unique.dmn の2つのルールがこの請求書に一致するため、ルールは割引を決定できず、タスクが担当者に承認または却下を依頼します。
+                Heading: 請求書の割引
+                InvoicePricingDialog:
+                  ApplyRules: ルールを適用
+                  Change: 差額
+                  DecidedBy: 決定元
+                  Discount: 割引
+                  Intro: 顧客ランク、数量、またはカテゴリーを変更してから「ルールを適用」をクリックしてください。ルールは顧客ランクと注文金額に応じた割引と、購入内容に応じた特別割引を決定します。
+                  OrderAmount: 注文金額
+                  PreviousTotal: 今回の適用前：
+                  ResetSample: サンプルをリセット
+                  Result: 結果
+                  SpecialDiscount: 特別割引
+                  Total: 合計 CHF
+                PageTitle: 請求書の割引 · Rule Engine デモ
+                ReadOnlyInvoicePricingDialog:
+                  Intro: ルールはこの請求書の割引を決定できませんでした。請求書を確認して、承認または却下してください。
+                RulesCannotDecide: ルールは決定できませんでした
+Labels:
+  Approve: 承認
+  Next: 次へ
+  Reject: 却下
