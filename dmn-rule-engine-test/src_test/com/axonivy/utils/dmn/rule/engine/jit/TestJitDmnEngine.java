@@ -7,10 +7,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Map;
 
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullSource;
 
 import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
 import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
@@ -62,7 +64,18 @@ class TestJitDmnEngine {
   @ParameterizedTest
   @MethodSource("com.axonivy.utils.dmn.rule.engine.DmnModels#unreadable")
   void evaluate_rejectsAsInvalidModel(String dmn) {
-    assertThatThrownBy(() -> engine.evaluate(dmn, Map.of()))
+    assertInvalidModel(() -> engine.evaluate(dmn, Map.of()));
+  }
+
+  @ParameterizedTest
+  @NullSource
+  @MethodSource("com.axonivy.utils.dmn.rule.engine.DmnModels#unreadable")
+  void describe_rejectsAsInvalidModel(String dmn) {
+    assertInvalidModel(() -> engine.describe(dmn));
+  }
+
+  private static void assertInvalidModel(ThrowingCallable call) {
+    assertThatThrownBy(call)
         .hasMessageNotContaining(EngineTexts.PREFIX)
         .isInstanceOfSatisfying(RuleEngineException.class,
             ex -> assertThat(ex.code()).isEqualTo(ErrorCode.INVALID_MODEL));
