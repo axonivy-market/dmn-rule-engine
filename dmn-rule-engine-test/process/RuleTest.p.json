@@ -1,0 +1,853 @@
+{
+  "$schema": "https://json-schema.axonivy.com/14.0/project/process.json",
+  "id": "19B4C2E7A1D3F0B5",
+  "kind": "CALLABLE_SUB",
+  "config": {
+    "data": "com.axonivy.utils.dmn.rule.engine.test.TestData"
+  },
+  "elements": [
+    {
+      "id": "s0",
+      "type": "CallSubStart",
+      "name": "run(TestData)",
+      "config": {
+        "signature": "run",
+        "input": {
+          "params": [
+            {
+              "name": "data",
+              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
+              "desc": ""
+            }
+          ],
+          "map": {
+            "out": "param.data"
+          }
+        },
+        "result": {
+          "params": [
+            {
+              "name": "data",
+              "type": "com.axonivy.utils.dmn.rule.engine.test.TestData",
+              "desc": ""
+            }
+          ],
+          "map": {
+            "result.data": "in"
+          }
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 96,
+          "y": 64
+        }
+      },
+      "connect": [
+        {
+          "id": "c0",
+          "to": "g0"
+        }
+      ]
+    },
+    {
+      "id": "g0",
+      "type": "Alternative",
+      "name": "element?",
+      "config": {
+        "conditions": {
+          "c0a": "in.element == \"discountToField\"",
+          "c1a": "in.element == \"recommendationToComponents\"",
+          "c2a": "in.element == \"discountToObject\"",
+          "c3a": "in.element == \"noDecision\"",
+          "c4a": "in.element == \"unknownModel\"",
+          "c5a": "in.element == \"unknownDecision\"",
+          "c6a": "in.element == \"noInputsObject\"",
+          "c7a": "in.element == \"missingInputFields\"",
+          "c8a": "in.element == \"wrongInputType\"",
+          "c9a": "in.element == \"noResultsObject\"",
+          "c10a": "in.element == \"resultNotFitting\"",
+          "c11a": "in.element == \"resultNotAField\"",
+          "c12a": "in.element == \"missingResultFields\"",
+          "c13a": "in.element == \"ratingToComponents\"",
+          "c14a": "in.element == \"channelByEMail\"",
+          "c15a": "in.element == \"unreadableModel\""
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 192,
+          "y": 64
+        },
+        "labelOffset": {
+          "y": -16
+        }
+      },
+      "connect": [
+        {
+          "id": "c0a",
+          "to": "b0"
+        },
+        {
+          "id": "c1a",
+          "to": "b1",
+          "via": [
+            {
+              "x": 192,
+              "y": 160
+            }
+          ]
+        },
+        {
+          "id": "c2a",
+          "to": "b2",
+          "via": [
+            {
+              "x": 192,
+              "y": 256
+            }
+          ]
+        },
+        {
+          "id": "c3a",
+          "to": "b3",
+          "via": [
+            {
+              "x": 192,
+              "y": 352
+            }
+          ]
+        },
+        {
+          "id": "c4a",
+          "to": "b4",
+          "via": [
+            {
+              "x": 192,
+              "y": 448
+            }
+          ]
+        },
+        {
+          "id": "c5a",
+          "to": "b5",
+          "via": [
+            {
+              "x": 192,
+              "y": 544
+            }
+          ]
+        },
+        {
+          "id": "c6a",
+          "to": "b6",
+          "via": [
+            {
+              "x": 192,
+              "y": 640
+            }
+          ]
+        },
+        {
+          "id": "c7a",
+          "to": "b7",
+          "via": [
+            {
+              "x": 192,
+              "y": 736
+            }
+          ]
+        },
+        {
+          "id": "c8a",
+          "to": "b8",
+          "via": [
+            {
+              "x": 192,
+              "y": 832
+            }
+          ]
+        },
+        {
+          "id": "c9a",
+          "to": "b9",
+          "via": [
+            {
+              "x": 192,
+              "y": 928
+            }
+          ]
+        },
+        {
+          "id": "c10a",
+          "to": "b10",
+          "via": [
+            {
+              "x": 192,
+              "y": 1024
+            }
+          ]
+        },
+        {
+          "id": "c11a",
+          "to": "b11",
+          "via": [
+            {
+              "x": 192,
+              "y": 1120
+            }
+          ]
+        },
+        {
+          "id": "c12a",
+          "to": "b12",
+          "via": [
+            {
+              "x": 192,
+              "y": 1216
+            }
+          ]
+        },
+        {
+          "id": "c13a",
+          "to": "b13",
+          "via": [
+            {
+              "x": 192,
+              "y": 1312
+            }
+          ]
+        },
+        {
+          "id": "c14a",
+          "to": "b14",
+          "via": [
+            {
+              "x": 192,
+              "y": 1408
+            }
+          ]
+        },
+        {
+          "id": "c15a",
+          "to": "b15",
+          "via": [
+            {
+              "x": 192,
+              "y": 1504
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b0",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "discountToField"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "discount/discount",
+          "input": "in",
+          "output": "in"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 64
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c0b",
+          "to": "e0"
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "recommendationToComponents"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "insurance/recommendation",
+          "input": "in.customer.age",
+          "output": "in.recommendation"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 160
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c1b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 160
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "discountToObject"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "discount/discount",
+          "input": "in",
+          "output": "in.amount"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 256
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c2b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 256
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "noDecision"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "input": "in",
+          "output": "in"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 352
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c3b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 352
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b4",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "unknownModel"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "missing/discount",
+          "input": "in",
+          "output": "in"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 448
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c4b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 448
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b5",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "unknownDecision"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "discount/bonus",
+          "input": "in",
+          "output": "in"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 544
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c5b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 544
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b6",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "noInputsObject"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "discount/discount",
+          "output": "in"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 640
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c6b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 640
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b7",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "missingInputFields"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "discount/discount",
+          "input": "in.customer",
+          "output": "in"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 736
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c7b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 736
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b8",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "wrongInputType"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "insurance/recommendation",
+          "input": "in.customer.name",
+          "output": "in.recommendation"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 832
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c8b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 832
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b9",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "noResultsObject"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "discount/discount",
+          "input": "in"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 928
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c9b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 928
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b10",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "resultNotFitting"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "discount/discount",
+          "input": "in",
+          "output": "in.customer"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 1024
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c10b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 1024
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b11",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "resultNotAField"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "discount/discount",
+          "input": "in",
+          "output": "in.customer.name.trim()"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 1120
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c11b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 1120
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b12",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "missingResultFields"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "insurance/recommendation",
+          "input": "in.customer.age",
+          "output": "in.customer"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 1216
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c12b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 1216
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b13",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "ratingToComponents"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "insurance/rating",
+          "input": "in.customer.age",
+          "output": "in.recommendation"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 1312
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c13b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 1312
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b14",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "channelByEMail"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "insurance/channel",
+          "input": "in.customer",
+          "output": "in.nextStep"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 1408
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c14b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 1408
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b15",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "unreadableModel"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "unreadable/",
+          "input": "in",
+          "output": "in"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 1504
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c15b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 1504
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e0",
+      "type": "CallSubEnd",
+      "visual": {
+        "at": {
+          "x": 480,
+          "y": 64
+        }
+      }
+    }
+  ]
+}

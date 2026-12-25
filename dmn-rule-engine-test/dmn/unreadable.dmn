@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/" id="_definitions_unreadable" name="unreadable" namespace="https://axonivy.com/dmn/unreadable" expressionLanguage="https://www.omg.org/spec/DMN/20230324/FEEL/" typeLanguage="https://www.omg.org/spec/DMN/20230324/FEEL/" exporter="Axon Ivy Rules Engine">
+  <decision id="_decision_answer" name="answer">
+    <variable id="_decision_var_answer" name="answer" typeRef="number"/>
+    <informationRequirement id="_requirement_answer_missing">
+      <requiredInput href="#_input_missing"/>
+    </informationRequirement>
+    <literalExpression id="_expression_answer">
+      <text>42</text>
+    </literalExpression>
+  </decision>
+</definitions>

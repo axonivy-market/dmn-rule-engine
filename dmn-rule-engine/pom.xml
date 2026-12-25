@@ -20,6 +20,10 @@
       <groupId>com.axonivy.ivy.api</groupId>
       <artifactId>ivy-api</artifactId>
     </dependency>
+    <dependency>
+      <groupId>com.axonivy.ivy.api.extension</groupId>
+      <artifactId>ivy-process-extension-api</artifactId>
+    </dependency>
     <!-- the DMN engine: the JIT executor of Apache KIE inside the Ivy Engine -->
     <dependency>
       <groupId>org.kie</groupId>
