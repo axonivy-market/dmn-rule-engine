@@ -3,10 +3,10 @@ package com.axonivy.utils.dmn.rule.engine;
 import java.util.Map;
 import java.util.Optional;
 
-import com.axonivy.utils.dmn.rule.engine.engine.DmnEngine;
-import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
-import com.axonivy.utils.dmn.rule.engine.engine.internal.Engines;
+import com.axonivy.utils.dmn.rule.engine.core.DmnEngine;
+import com.axonivy.utils.dmn.rule.engine.core.RuleEngineClient;
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException;
+import com.axonivy.utils.dmn.rule.engine.core.internal.Engines;
 import com.axonivy.utils.dmn.rule.engine.evaluation.EvaluateResponse;
 import com.axonivy.utils.dmn.rule.engine.evaluation.Evaluator;
 import com.axonivy.utils.dmn.rule.engine.project.DmnFileLoader;

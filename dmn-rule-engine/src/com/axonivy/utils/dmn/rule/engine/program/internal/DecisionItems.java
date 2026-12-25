@@ -4,9 +4,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
-import com.axonivy.utils.dmn.rule.engine.engine.DmnModelInfo;
-import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
+import com.axonivy.utils.dmn.rule.engine.core.DmnModelInfo;
+import com.axonivy.utils.dmn.rule.engine.core.RuleEngineClient;
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException;
 import com.axonivy.utils.dmn.rule.engine.project.DmnFile;
 
 import ch.ivyteam.ivy.process.program.ui.select.SelectItem;

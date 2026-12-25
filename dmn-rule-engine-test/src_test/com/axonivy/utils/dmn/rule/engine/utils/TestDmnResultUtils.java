@@ -21,7 +21,7 @@ import org.kie.dmn.core.impl.DMNDecisionResultImpl;
 import org.kie.dmn.core.impl.DMNMessageImpl;
 import org.kie.dmn.core.impl.DMNResultImpl;
 
-import com.axonivy.utils.dmn.rule.engine.engine.DmnResult.Decision;
+import com.axonivy.utils.dmn.rule.engine.core.DmnResult.Decision;
 
 class TestDmnResultUtils {
 

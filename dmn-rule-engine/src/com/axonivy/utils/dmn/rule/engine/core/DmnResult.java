@@ -1,9 +1,9 @@
-package com.axonivy.utils.dmn.rule.engine.engine;
+package com.axonivy.utils.dmn.rule.engine.core;
 
 import java.util.List;
 import java.util.Map;
 
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
+import com.axonivy.utils.dmn.rule.engine.core.entity.DmnMessage;
 
 public record DmnResult(Map<String, Decision> decisions, List<DmnMessage> messages) {
 

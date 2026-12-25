@@ -1,4 +1,4 @@
-package com.axonivy.utils.dmn.rule.engine.engine;
+package com.axonivy.utils.dmn.rule.engine.core;
 
 import java.util.Map;
 

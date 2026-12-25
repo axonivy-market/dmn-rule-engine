@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.axonivy.utils.dmn.rule.engine.DmnModels;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException;
 
 import ch.ivyteam.ivy.application.project.Project;
 import ch.ivyteam.ivy.environment.IvyTest;

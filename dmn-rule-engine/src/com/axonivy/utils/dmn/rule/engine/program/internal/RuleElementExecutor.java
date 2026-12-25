@@ -8,7 +8,7 @@ import java.util.TreeSet;
 import org.apache.commons.lang3.StringUtils;
 
 import com.axonivy.utils.dmn.rule.engine.RuleEngine;
-import com.axonivy.utils.dmn.rule.engine.engine.exception.RuleEngineException;
+import com.axonivy.utils.dmn.rule.engine.core.exception.RuleEngineException;
 import com.axonivy.utils.dmn.rule.engine.evaluation.Evaluator;
 import com.axonivy.utils.dmn.rule.engine.mapping.DmnInputConverter;
 import com.axonivy.utils.dmn.rule.engine.mapping.DmnResultConverter;

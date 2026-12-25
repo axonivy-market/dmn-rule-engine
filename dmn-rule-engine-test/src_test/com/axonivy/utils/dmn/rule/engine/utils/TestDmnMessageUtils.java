@@ -16,8 +16,8 @@ import org.kie.dmn.api.core.DMNMessageType;
 import org.kie.dmn.core.impl.DMNMessageImpl;
 import org.kie.dmn.model.v1_5.TDecision;
 
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage;
-import com.axonivy.utils.dmn.rule.engine.engine.entity.DmnMessage.Severity;
+import com.axonivy.utils.dmn.rule.engine.core.entity.DmnMessage;
+import com.axonivy.utils.dmn.rule.engine.core.entity.DmnMessage.Severity;
 
 class TestDmnMessageUtils {
 

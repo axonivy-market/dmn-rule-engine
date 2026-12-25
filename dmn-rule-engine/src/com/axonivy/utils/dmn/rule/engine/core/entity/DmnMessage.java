@@ -1,4 +1,4 @@
-package com.axonivy.utils.dmn.rule.engine.engine.entity;
+package com.axonivy.utils.dmn.rule.engine.core.entity;
 
 public record DmnMessage(Severity severity, String message, String type, String sourceId) {
 

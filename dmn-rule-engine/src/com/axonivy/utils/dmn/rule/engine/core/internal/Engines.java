@@ -1,6 +1,6 @@
-package com.axonivy.utils.dmn.rule.engine.engine.internal;
+package com.axonivy.utils.dmn.rule.engine.core.internal;
 
-import com.axonivy.utils.dmn.rule.engine.engine.RuleEngineClient;
+import com.axonivy.utils.dmn.rule.engine.core.RuleEngineClient;
 import com.axonivy.utils.dmn.rule.engine.jit.KieDmnEngine;
 
 import ch.ivyteam.ivy.environment.Ivy;
