@@ -16,7 +16,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 public final class DmnResultConverter implements DmnConverter<Type> {
 
-  private static final ObjectMapper MAPPER = JsonMapper.shared();
+  private static final ObjectMapper MAPPER = JsonMapper.builder()
+      .addModule(DmnTemporals.jacksonModule())
+      .build();
 
   @Override
   public Object convert(String fieldName, Object dmnValue, Type target) {

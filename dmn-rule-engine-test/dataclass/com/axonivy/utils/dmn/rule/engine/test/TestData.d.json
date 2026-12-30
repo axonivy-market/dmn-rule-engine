@@ -42,6 +42,14 @@
     {
       "name": "recommendation",
       "type": "com.axonivy.utils.dmn.rule.engine.test.Recommendation"
+    },
+    {
+      "name": "dates",
+      "type": "com.axonivy.utils.dmn.rule.engine.test.Dates"
+    },
+    {
+      "name": "copiedDates",
+      "type": "com.axonivy.utils.dmn.rule.engine.test.Dates"
     }
   ]
 }

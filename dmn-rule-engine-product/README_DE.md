@@ -93,22 +93,21 @@ response.messages();   // Warnungen der Engine, zum Beispiel dass keine Regel zu
 | string | String |
 | boolean | Boolean, boolean |
 | number | Number, Integer, Long, Short, Byte, Double, Float, BigDecimal, BigInteger und ihre primitiven Typen |
-| date | `java.time.LocalDate` |
-| time | `java.time.LocalTime` |
-| date and time | `java.time.LocalDateTime` |
+| date | `Date` von Axon Ivy, `java.time.LocalDate` |
+| time | `Time` von Axon Ivy, `java.time.LocalTime` |
+| date and time | `DateTime` von Axon Ivy, `java.util.Date`, `java.time.LocalDateTime` |
 | Struktur (ein Typ mit Komponenten) | Eine Datenklasse: Jede Komponente ist das Feld mit ihrem Namen |
 | Liste (ein Typ, der eine Sammlung ist) | Eine Liste von Axon Ivy oder eine `java.util.List` eines dieser Typen. Eine Eingabe darf auch ein Array sein. |
 
 - Ein im Modell definierter Typ zählt als der Grundtyp, auf dem er aufbaut, zum Beispiel `tAmount` auf number.
-- Datums- und Zeitwerte gehen als ISO-Text an die Engine: `2026-01-15`, `10:30:00`, `2026-01-15T10:30:00`. Der Typ muss passen: Ein Datum passt nicht zu einem Datum mit Uhrzeit.
+- Datums- und Zeitwerte gehen als ISO-Text an die Engine: `2026-01-15`, `10:30:00`, `2026-01-15T10:30:00`. Der Typ muss passen: Ein Datum passt nicht zu einem Datum mit Uhrzeit. Ein Datum oder eine Zeit, die nicht gesetzt ist, ist für die Regeln kein Wert (`null`). Ein `java.util.Date` wird in der Zeitzone der Engine gelesen und geschrieben.
 - Eine Datenklasse sendet nur die Komponenten, die das Modell deklariert; ihre anderen Felder werden nicht gesendet. Eine Struktur in einem Ergebnis wird zu einem neuen Objekt der Datenklasse des Felds, auch verschachtelt und in Listen.
-- Andere Typen werden abgelehnt. Im Modell zum Beispiel Dauern und `Any`, auch wenn der Wert oder die Liste leer ist. In den Prozessdaten zum Beispiel Enums, die Axon Ivy Typen `Date`, `Time` und `DateTime` sowie `java.util.Date`.
+- Andere Typen werden abgelehnt. Im Modell zum Beispiel Dauern und `Any`, auch wenn der Wert oder die Liste leer ist. In den Prozessdaten zum Beispiel Enums.
 
 ### Bekannte Einschränkungen
 
 - Ein Aufruf der DMN-Engine hat noch kein Zeitlimit, und fehlgeschlagene Aufrufe werden nicht protokolliert.
-- Ergebnisse werden noch nicht streng geprüft: Eine Dezimalzahl für ein Feld mit ganzen Zahlen wird abgeschnitten (aus 3,7 wird 3), und eine Zahl für ein Datumsfeld wird ein Datum.
-- Die Axon Ivy Typen `Date`, `Time` und `DateTime` sowie `java.util.Date` werden noch nicht unterstützt.
+- Ergebnisse werden noch nicht streng geprüft: Eine Dezimalzahl für ein Feld mit ganzen Zahlen wird abgeschnitten (aus 3,7 wird 3).
 - Die Regeln ändern sich mit dem Projekt: Auf einer Axon Ivy Engine deployen Sie das Projekt erneut, um eine Regel zu ändern. Im Designer verwendet die nächste Auswertung die gespeicherte Datei.
 - Jede Auswertung liest und kompiliert das Modell erneut, und das Business Rule element kompiliert es zweimal.
 - Nur die Dateien direkt im Ordner `dmn` werden gefunden, nicht die in seinen Unterordnern.

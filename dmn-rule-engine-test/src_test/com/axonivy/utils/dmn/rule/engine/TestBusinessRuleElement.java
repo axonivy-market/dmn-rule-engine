@@ -5,15 +5,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.params.provider.Arguments.argumentSet;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.axonivy.utils.dmn.rule.engine.program.internal.RuleErrors;
 import com.axonivy.utils.dmn.rule.engine.test.Customer;
+import com.axonivy.utils.dmn.rule.engine.test.Dates;
 import com.axonivy.utils.dmn.rule.engine.test.Recommendation;
 import com.axonivy.utils.dmn.rule.engine.test.TestData;
 
@@ -21,6 +24,9 @@ import ch.ivyteam.ivy.bpm.engine.client.BpmClient;
 import ch.ivyteam.ivy.bpm.engine.client.element.BpmProcess;
 import ch.ivyteam.ivy.bpm.error.BpmError;
 import ch.ivyteam.ivy.bpm.exec.client.IvyProcessTest;
+import ch.ivyteam.ivy.scripting.objects.Date;
+import ch.ivyteam.ivy.scripting.objects.DateTime;
+import ch.ivyteam.ivy.scripting.objects.Time;
 
 @IvyProcessTest
 class TestBusinessRuleElement {
@@ -42,6 +48,31 @@ class TestBusinessRuleElement {
     assertThatThrownBy(() -> run(client, element, data(25)))
         .isInstanceOfSatisfying(BpmError.class, error -> assertThat(error.getErrorCode()).isEqualTo(code))
         .hasMessage(message);
+  }
+
+  @Test
+  void execute_readsAndWritesTheDatesOfAxonIvyAndJava(BpmClient client) {
+    var data = data(25);
+    data.setDates(dates());
+
+    var copied = run(client, "copiedDatesToField", data).getCopiedDates();
+
+    assertThat(copied).usingRecursiveComparison().isEqualTo(dates());
+    assertThat(run(client, "missingDatesToField", data).getAmount()).isEqualTo(0);
+  }
+
+  @Test
+  void execute_givesTheRulesNoValueForDatesThatAreNotSet(BpmClient client) {
+    var data = data(25);
+    data.setDates(new Dates());
+
+    assertThat(run(client, "missingDatesToField", data).getAmount()).isEqualTo(4);
+
+    var copied = run(client, "copiedDatesToField", data).getCopiedDates();
+    assertThat(copied.getDate()).isNull();
+    assertThat(copied.getTime()).isNull();
+    assertThat(copied.getDateTime()).isNull();
+    assertThat(copied.getJavaDate()).isNull();
   }
 
   @SuppressWarnings("unused")
@@ -122,6 +153,18 @@ class TestBusinessRuleElement {
     data.setCustomer(customer);
     data.setRecommendation(recommendation);
     return data;
+  }
+
+  private static Dates dates() {
+    var noon = new DateTime(2026, 7, 1, 12, 0, 0);
+    var dates = new Dates();
+    dates.setDate(new Date(2026, 1, 5));
+    dates.setTime(new Time(10, 0, 0));
+    dates.setDateTime(noon);
+    dates.setJavaDate(noon.toJavaDate());
+    dates.setDateList(ch.ivyteam.ivy.scripting.objects.List.create(Date.class,
+        List.of(new Date(2026, 1, 5), new Date(2026, 12, 24))));
+    return dates;
   }
 
   private static String describe(Recommendation recommendation) {

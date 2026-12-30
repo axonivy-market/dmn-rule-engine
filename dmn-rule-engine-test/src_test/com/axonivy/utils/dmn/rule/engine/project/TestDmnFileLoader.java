@@ -31,8 +31,8 @@ class TestDmnFileLoader {
   @Test
   void listAndFind_readTheFilesOfTheCurrentProject() {
     try (var loader = new DmnFileLoader(Project.current().model())) {
-      assertThat(loader.list()).extracting(DmnFile::model).containsExactlyInAnyOrder("discount", "insurance",
-          "invoice-discount", "invoice-discount-unique", "unreadable");
+      assertThat(loader.list()).extracting(DmnFile::model).containsExactlyInAnyOrder("dates", "discount",
+          "insurance", "invoice-discount", "invoice-discount-unique", "unreadable");
       assertThat(loader.find("discount")).map(DmnFile::content).contains(DmnModels.discount());
       assertThat(loader.find("missing")).isEmpty();
       assertThat(loader.find(null)).isEmpty();
