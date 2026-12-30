@@ -16,6 +16,7 @@
   "engines": {
     "vscode": "^1.136.1"
   },
+  "l10n": "./l10n",
   "categories": [
     "Other"
   ],
