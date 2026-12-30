@@ -48,7 +48,7 @@ Die VS-Code-Erweiterung **Axon Ivy DMN-Regeln** (`axonivy.dmn-rule-engine`) erst
 2. Wählen Sie das Projekt und geben Sie einen Namen ein, zum Beispiel `member-discount`. Die Regel ist die Datei `dmn/member-discount.dmn`.
 3. Wählen Sie eine Datenklasse als Eingabe und eine als Ausgabe und klicken Sie auf **Entscheidungstabelle erstellen** (*Create decision table*). Oder klicken Sie auf **Überspringen, Standardtabelle behalten** (*Skip*): Die Standardtabelle hat eine Texteingabe und eine Textausgabe.
 4. Die Datei öffnet sich. Fügen Sie Ihre Regeln über der Platzhalterregel ein, die immer zutrifft.
-5. Verwenden Sie die Entscheidung in einem Prozess, wie unten beschrieben: **Inputs from** ist ein Objekt der Eingabe-Datenklasse, zum Beispiel `in.invoice`, und **Results to** eines der Ausgabe-Datenklasse.
+5. Verwenden Sie die Entscheidung in einem Prozess, wie unten beschrieben: **Inputs from** ist ein Objekt der Eingabe-Datenklasse, zum Beispiel `in.invoice`, und **Results to** ist ein Objekt der Ausgabe-Datenklasse.
 
 Die Eingabe-Datenklasse wird zu einer Eingabe mit einer Spalte pro Wert, auch für die Datenklassen, die sie enthält, zum Beispiel `invoice.customer.tier`. Die Ausgabe-Datenklasse wird zum Ergebnis mit einer Spalte pro Feld.
 

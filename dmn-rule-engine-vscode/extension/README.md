@@ -30,7 +30,7 @@ Add your rules above the placeholder row, which matches everything.
 
 ## Run the rule
 
-The Business Rule element of the connector `dmn-rule-engine` evaluates the decision in a process: **Inputs from** is an object of the input data class, **Results to** one of the output data class.
+The Business Rule element of the connector `dmn-rule-engine` evaluates the decision in a process: **Inputs from** is an object of the input data class, and **Results to** is an object of the output data class.
 
 | Field of the data class                                     | Column          | Business Rule element |
 | ----------------------------------------------------------- | --------------- | --------------------- |

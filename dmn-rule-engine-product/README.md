@@ -48,7 +48,7 @@ The VS Code extension **Axon Ivy DMN Rules** (`axonivy.dmn-rule-engine`) creates
 2. Choose the project and enter a name, for example `member-discount`. The rule is the file `dmn/member-discount.dmn`.
 3. Choose a data class as input and one as output, and click **Create decision table**. Or click **Skip** to keep a default table with one text input and one text output.
 4. The file opens. Add your rules above the placeholder rule, which matches everything.
-5. Use the decision in a process, as described below: **Inputs from** is an object of the input data class, for example `in.invoice`, and **Results to** is one of the output data class.
+5. Use the decision in a process, as described below: **Inputs from** is an object of the input data class, for example `in.invoice`, and **Results to** is an object of the output data class.
 
 The input data class becomes one input with a column for each value, also of the data classes it contains, for example `invoice.customer.tier`. The output data class becomes the result with a column for each field.
 
