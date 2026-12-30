@@ -1,0 +1,89 @@
+name: VS-Code-Extension
+
+on:
+  push:
+    branches:
+      - master
+      - release/*
+    paths:
+      - dmn-rule-engine-vscode/**
+      - .github/workflows/vscode-extension.yml
+  pull_request:
+    paths:
+      - dmn-rule-engine-vscode/**
+      - .github/workflows/vscode-extension.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: dmn-rule-engine-vscode
+
+jobs:
+  check:
+    name: Check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: dmn-rule-engine-vscode/.nvmrc
+          cache: pnpm
+          cache-dependency-path: dmn-rule-engine-vscode/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Type check, lint, format, tests and texts
+        run: pnpm run check
+      - name: Archive reports
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: reports-${{ matrix.os }}
+          retention-days: 5
+          path: |
+            dmn-rule-engine-vscode/eslint.xml
+            dmn-rule-engine-vscode/extension/report.xml
+
+  package:
+    name: Package
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: dmn-rule-engine-vscode/.nvmrc
+          cache: pnpm
+          cache-dependency-path: dmn-rule-engine-vscode/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build the .vsix
+        run: pnpm run package
+      - name: Archive the .vsix
+        uses: actions/upload-artifact@v7
+        with:
+          name: dmn-rule-engine-vsix
+          if-no-files-found: error
+          path: dmn-rule-engine-vscode/extension/*.vsix
