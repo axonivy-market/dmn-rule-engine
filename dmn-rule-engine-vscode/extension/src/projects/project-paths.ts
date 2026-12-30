@@ -7,7 +7,7 @@ export const isIvyProjectFile = (fileName: string, content: () => string) =>
 
 const contains = (directory: string, file: string) => {
   const relative = path.relative(directory, file);
-  return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
+  return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 };
 
 export const projectOf = (file: string, projects: string[]) =>
