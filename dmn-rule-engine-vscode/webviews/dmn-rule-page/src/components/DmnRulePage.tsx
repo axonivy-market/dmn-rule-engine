@@ -82,7 +82,7 @@ export const DmnRulePage = () => {
         >
           {t('create')}
         </Button>
-        <Button size='large' onClick={skip}>
+        <Button size='large' disabled={apply.isPending} onClick={skip}>
           {t('skip')}
         </Button>
       </Flex>

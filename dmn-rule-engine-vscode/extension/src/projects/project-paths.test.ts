@@ -11,7 +11,9 @@ test('projectOf: the innermost project that contains the file', () => {
   const projects = [demo, nested, demoTest];
   expect(projectOf(path.join(demo, 'dataclass', 'Invoice.d.json'), projects)).toBe(demo);
   expect(projectOf(path.join(nested, 'dmn'), projects)).toBe(nested);
+  expect(projectOf(path.join(demo, '..cache', 'file.txt'), projects)).toBe(demo);
   expect(projectOf(demoTest, projects)).toBe(demoTest);
+  expect(projectOf(workspace, projects)).toBeUndefined();
   expect(projectOf(path.join(workspace, 'other', 'file.txt'), projects)).toBeUndefined();
 });
 
