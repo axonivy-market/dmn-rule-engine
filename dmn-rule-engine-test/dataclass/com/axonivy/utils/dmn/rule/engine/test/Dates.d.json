@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.axonivy.com/14.0/project/data-class.json",
+  "simpleName": "Dates",
+  "namespace": "com.axonivy.utils.dmn.rule.engine.test",
+  "fields": [
+    {
+      "name": "date",
+      "type": "Date"
+    },
+    {
+      "name": "time",
+      "type": "Time"
+    },
+    {
+      "name": "dateTime",
+      "type": "DateTime"
+    },
+    {
+      "name": "javaDate",
+      "type": "java.util.Date"
+    },
+    {
+      "name": "dateList",
+      "type": "List<Date>"
+    }
+  ]
+}

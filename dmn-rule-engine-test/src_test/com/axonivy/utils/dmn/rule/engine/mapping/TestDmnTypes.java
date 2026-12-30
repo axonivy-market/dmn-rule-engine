@@ -24,7 +24,9 @@ import com.axonivy.utils.dmn.rule.engine.test.Segment;
 import com.axonivy.utils.dmn.rule.engine.test.TestData;
 
 import ch.ivyteam.ivy.scripting.objects.Date;
+import ch.ivyteam.ivy.scripting.objects.DateTime;
 import ch.ivyteam.ivy.scripting.objects.Duration;
+import ch.ivyteam.ivy.scripting.objects.Time;
 
 class TestDmnTypes {
 
@@ -67,8 +69,10 @@ class TestDmnTypes {
         arguments(LocalTime.class, BuiltInType.TIME),
         arguments(LocalDateTime.class, BuiltInType.DATE_TIME),
         arguments(ZonedDateTime.class, null),
-        arguments(Date.class, null),
-        arguments(java.util.Date.class, null),
+        arguments(Date.class, BuiltInType.DATE),
+        arguments(Time.class, BuiltInType.TIME),
+        arguments(DateTime.class, BuiltInType.DATE_TIME),
+        arguments(java.util.Date.class, BuiltInType.DATE_TIME),
         arguments(Duration.class, null),
         arguments(Segment.class, null),
         arguments(Customer.class, null),

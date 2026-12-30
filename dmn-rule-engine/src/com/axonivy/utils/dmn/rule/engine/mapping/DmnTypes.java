@@ -12,17 +12,25 @@ import org.apache.commons.lang3.ClassUtils;
 import org.kie.dmn.feel.lang.types.BuiltInType;
 import org.kie.dmn.feel.util.BuiltInTypeUtils;
 
+import ch.ivyteam.ivy.scripting.objects.Date;
+import ch.ivyteam.ivy.scripting.objects.DateTime;
+import ch.ivyteam.ivy.scripting.objects.Time;
+
 /** Adds to {@link BuiltInTypeUtils} of KIE what it lacks. */
 public final class DmnTypes {
 
   private static final Set<BuiltInType> SUPPORTED_TYPES = Set.of(BuiltInType.STRING, BuiltInType.BOOLEAN,
       BuiltInType.NUMBER, BuiltInType.DATE, BuiltInType.TIME, BuiltInType.DATE_TIME);
 
-  // KIE gives all three types for each of these classes
+  // KIE gives all three types for each class of java.time
   private static final Map<Class<?>, BuiltInType> TEMPORAL_TYPES = Map.of(
       LocalDate.class, BuiltInType.DATE,
+      Date.class, BuiltInType.DATE,
       LocalTime.class, BuiltInType.TIME,
-      LocalDateTime.class, BuiltInType.DATE_TIME);
+      Time.class, BuiltInType.TIME,
+      LocalDateTime.class, BuiltInType.DATE_TIME,
+      DateTime.class, BuiltInType.DATE_TIME,
+      java.util.Date.class, BuiltInType.DATE_TIME);
 
   private DmnTypes() {}
 

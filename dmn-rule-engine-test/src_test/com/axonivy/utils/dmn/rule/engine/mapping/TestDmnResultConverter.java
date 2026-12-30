@@ -12,6 +12,8 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -25,13 +27,16 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.axonivy.utils.dmn.rule.engine.test.Address;
+import com.axonivy.utils.dmn.rule.engine.test.Dates;
 import com.axonivy.utils.dmn.rule.engine.test.Recommendation;
 import com.axonivy.utils.dmn.rule.engine.test.Segment;
 import com.axonivy.utils.dmn.rule.engine.test.TestData;
 
 import ch.ivyteam.ivy.scripting.objects.CompositeObject;
 import ch.ivyteam.ivy.scripting.objects.Date;
+import ch.ivyteam.ivy.scripting.objects.DateTime;
 import ch.ivyteam.ivy.scripting.objects.Duration;
+import ch.ivyteam.ivy.scripting.objects.Time;
 
 class TestDmnResultConverter {
 
@@ -67,6 +72,21 @@ class TestDmnResultConverter {
     assertThat((List<Address>) positions).singleElement().extracting(Address::getCity).isEqualTo("Bern");
   }
 
+  @Test
+  void convert_ofDatesInACompositeObjectAndAList_fillsTheirFields() {
+    var dmnValue = new HashMap<String, Object>(Map.of("date", "2026-12-24", "time", "18:30:00",
+        "dateTime", "2026-12-24T18:30:00", "javaDate", "2026-12-24T18:30:00"));
+    dmnValue.put("dateList", Arrays.asList("2026-12-24", null));
+
+    var dates = (Dates) CONVERTER.convert(NAME, dmnValue, Dates.class);
+
+    assertThat(dates.getDate()).isEqualTo(new Date(2026, 12, 24));
+    assertThat(dates.getTime()).isEqualTo(new Time(18, 30, 0));
+    assertThat(dates.getDateTime()).isEqualTo(new DateTime(2026, 12, 24, 18, 30, 0));
+    assertThat(dates.getJavaDate()).isEqualTo(javaDate(LocalDateTime.of(2026, 12, 24, 18, 30)));
+    assertThat(dates.getDateList()).containsExactly(new Date(2026, 12, 24), null);
+  }
+
   @ParameterizedTest
   @MethodSource("wrongResults")
   void convert_refusesAResultThatDoesNotFit(Object dmnValue, Type field, String message) {
@@ -78,13 +98,6 @@ class TestDmnResultConverter {
   // Our rules that Jackson doesn't follow yet. Enable these tests again once the Jackson problems are fixed.
   @Disabled("Jackson doesn't follow these rules yet")
   @ParameterizedTest
-  @MethodSource("resultsNotYetWithJackson")
-  void convert_givesTheTypeOfTheField_notYetWithJackson(Object dmnValue, Type field, Object value) {
-    convert_givesTheTypeOfTheField(dmnValue, field, value);
-  }
-
-  @Disabled("Jackson doesn't follow these rules yet")
-  @ParameterizedTest
   @MethodSource("wrongResultsNotYetWithJackson")
   void convert_refusesAResultThatDoesNotFit_notYetWithJackson(Object dmnValue, Type field, String message) {
     convert_refusesAResultThatDoesNotFit(dmnValue, field, message);
@@ -92,6 +105,8 @@ class TestDmnResultConverter {
 
   @SuppressWarnings("unused")
   static Stream<Arguments> results() {
+    var evening = LocalDateTime.of(2026, 12, 24, 18, 30);
+    var utc = ZonedDateTime.of(2026, 12, 24, 17, 30, 0, 0, ZoneOffset.UTC);
     return Stream.of(
         argumentSet("a text", "Gold", String.class, "Gold"),
         argumentSet("a truth value", true, Boolean.class, true),
@@ -103,7 +118,22 @@ class TestDmnResultConverter {
         argumentSet("a date", "2026-12-24", LocalDate.class, LocalDate.of(2026, 12, 24)),
         argumentSet("a time", "18:30:00", LocalTime.class, LocalTime.of(18, 30)),
         argumentSet("a date and time", "2026-12-24T18:30:00", LocalDateTime.class,
-            LocalDateTime.of(2026, 12, 24, 18, 30)));
+            LocalDateTime.of(2026, 12, 24, 18, 30)),
+        argumentSet("a date of Axon Ivy", "2026-12-24", Date.class, new Date(2026, 12, 24)),
+        argumentSet("a time of Axon Ivy", "18:30:00", Time.class, new Time(18, 30, 0)),
+        argumentSet("a date and time of Axon Ivy", "2026-12-24T18:30:00", DateTime.class,
+            new DateTime(2026, 12, 24, 18, 30, 0)),
+        argumentSet("a java.util.Date in the time zone of the engine", "2026-12-24T18:30:00", java.util.Date.class,
+            javaDate(evening)),
+        argumentSet("no date of Axon Ivy", null, Date.class, null),
+        argumentSet("no time of Axon Ivy", null, Time.class, null),
+        argumentSet("no date and time of Axon Ivy", null, DateTime.class, null),
+        argumentSet("no java.util.Date", null, java.util.Date.class, null),
+        argumentSet("a time with an offset", "18:30:00+02:00", LocalTime.class, LocalTime.of(18, 30)),
+        argumentSet("a date and time with an offset, in the time zone of the engine", "2026-12-24T17:30:00+00:00",
+            LocalDateTime.class, utc.withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime()),
+        argumentSet("the same moment", "2026-12-24T17:30:00Z", java.util.Date.class,
+            java.util.Date.from(utc.toInstant())));
   }
 
   @SuppressWarnings("unused")
@@ -116,7 +146,21 @@ class TestDmnResultConverter {
         argumentSet("a date for a date and time", "2026-12-24", LocalDateTime.class,
             "does not fit type java.time.LocalDateTime."),
         argumentSet("a text for a list", "Zug", field("Labels"), "order.value: value 'Zug' of type java.lang.String"),
-        argumentSet("a date of Axon Ivy", null, Date.class, "order.value: type " + Date.class.getName()),
+        argumentSet("a date and time for a date", "2026-12-24T18:30:00", LocalDate.class,
+            "does not fit type java.time.LocalDate."),
+        argumentSet("a number for a date", 7, LocalDate.class, "does not fit type java.time.LocalDate."),
+        argumentSet("a date and time for a date of Axon Ivy", "2026-12-24T18:30:00", Date.class,
+            "order.value: value '2026-12-24T18:30:00' of type java.lang.String does not fit type "
+                + Date.class.getName() + "."),
+        argumentSet("a date for a date and time of Axon Ivy", "2026-12-24", DateTime.class,
+            "does not fit type " + DateTime.class.getName() + "."),
+        argumentSet("a date for a java.util.Date", "2026-12-24", java.util.Date.class,
+            "does not fit type java.util.Date."),
+        argumentSet("a number for a java.util.Date", 7, java.util.Date.class, "does not fit type java.util.Date."),
+        argumentSet("a date and time for a time of Axon Ivy", "2026-12-24T18:30:00", Time.class,
+            "does not fit type " + Time.class.getName() + "."),
+        argumentSet("a date and time for a date in a data class", Map.of("date", "2026-12-24T18:30:00"), Dates.class,
+            "order.value: value '{date=2026-12-24T18:30:00}'"),
         argumentSet("a duration", null, Duration.class, "order.value: type " + Duration.class.getName()),
         argumentSet("an abstract data class", null, CompositeObject.class,
             "order.value: type " + CompositeObject.class.getName()),
@@ -130,23 +174,11 @@ class TestDmnResultConverter {
   }
 
   @SuppressWarnings("unused")
-  static Stream<Arguments> resultsNotYetWithJackson() {
-    var utc = ZonedDateTime.of(2026, 12, 24, 17, 30, 0, 0, ZoneOffset.UTC);
-    return Stream.of(
-        argumentSet("a time with an offset", "18:30:00+02:00", LocalTime.class, LocalTime.of(18, 30)),
-        argumentSet("in the time zone of the engine", "2026-12-24T17:30:00+00:00", LocalDateTime.class,
-            utc.withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime()));
-  }
-
-  @SuppressWarnings("unused")
   static Stream<Arguments> wrongResultsNotYetWithJackson() throws NoSuchMethodException {
     return Stream.of(
         argumentSet("a decimal for a whole number", new BigDecimal("3.5"), Integer.class,
             "order.value: value '3.5' of type java.math.BigDecimal does not fit type java.lang.Integer."),
         argumentSet("a number for a text", 7, String.class, "does not fit type java.lang.String."),
-        argumentSet("a number for a date", 7, LocalDate.class, "does not fit type java.time.LocalDate."),
-        argumentSet("a date and time for a date", "2026-12-24T18:30:00", LocalDate.class,
-            "does not fit type java.time.LocalDate."),
         argumentSet("a number in a list of texts", List.of("a", 7), field("Labels"),
             "order.value[1]: value '7' of type java.lang.Integer does not fit type java.lang.String."),
         argumentSet("a component", Map.of("score", "high"), Recommendation.class,
@@ -157,6 +189,10 @@ class TestDmnResultConverter {
             "$Broken cannot be created: IllegalStateException: no connection"),
         argumentSet("a number class without a conversion", 7, AtomicInteger.class,
             "order.value: type java.util.concurrent.atomic.AtomicInteger is unsupported."));
+  }
+
+  private static java.util.Date javaDate(LocalDateTime dateTime) {
+    return java.util.Date.from(dateTime.atZone(ZoneId.systemDefault()).toInstant());
   }
 
   private static Type field(String name) throws NoSuchMethodException {

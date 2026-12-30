@@ -71,7 +71,9 @@
           "c12a": "in.element == \"missingResultFields\"",
           "c13a": "in.element == \"ratingToComponents\"",
           "c14a": "in.element == \"channelByEMail\"",
-          "c15a": "in.element == \"unreadableModel\""
+          "c15a": "in.element == \"unreadableModel\"",
+          "c16a": "in.element == \"copiedDatesToField\"",
+          "c17a": "in.element == \"missingDatesToField\""
         }
       },
       "visual": {
@@ -235,6 +237,26 @@
             {
               "x": 192,
               "y": 1504
+            }
+          ]
+        },
+        {
+          "id": "c16a",
+          "to": "b16",
+          "via": [
+            {
+              "x": 192,
+              "y": 1600
+            }
+          ]
+        },
+        {
+          "id": "c17a",
+          "to": "b17",
+          "via": [
+            {
+              "x": 192,
+              "y": 1696
             }
           ]
         }
@@ -834,6 +856,82 @@
             {
               "x": 480,
               "y": 1504
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b16",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "copiedDatesToField"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "dates/copiedDates",
+          "input": "in",
+          "output": "in"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 1600
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c16b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 1600
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b17",
+      "type": "ProgramInterface",
+      "name": [
+        "Business Rule element",
+        "missingDatesToField"
+      ],
+      "config": {
+        "javaClass": "com.axonivy.utils.dmn.rule.engine.BusinessRuleElement",
+        "userConfig": {
+          "decision": "dates/amount",
+          "input": "in",
+          "output": "in"
+        }
+      },
+      "visual": {
+        "at": {
+          "x": 336,
+          "y": 1696
+        },
+        "size": {
+          "width": 144,
+          "height": 60
+        }
+      },
+      "connect": [
+        {
+          "id": "c17b",
+          "to": "e0",
+          "via": [
+            {
+              "x": 480,
+              "y": 1696
             }
           ]
         }

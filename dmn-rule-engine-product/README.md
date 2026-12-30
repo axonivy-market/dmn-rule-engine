@@ -93,22 +93,21 @@ response.messages();   // warnings of the engine, for example that no rule match
 | string | String |
 | boolean | Boolean, boolean |
 | number | Number, Integer, Long, Short, Byte, Double, Float, BigDecimal, BigInteger and their primitive types |
-| date | `java.time.LocalDate` |
-| time | `java.time.LocalTime` |
-| date and time | `java.time.LocalDateTime` |
+| date | `Date` of Axon Ivy, `java.time.LocalDate` |
+| time | `Time` of Axon Ivy, `java.time.LocalTime` |
+| date and time | `DateTime` of Axon Ivy, `java.util.Date`, `java.time.LocalDateTime` |
 | structure (a type with components) | A data class: each component is the field with its name |
 | list (a type that is a collection) | A List of Axon Ivy or a `java.util.List` of one of these types. An input may also be an array. |
 
 - A type defined in the model counts as the basic type it builds on, for example `tAmount` on number.
-- Dates and times go to the engine as ISO text: `2026-01-15`, `10:30:00`, `2026-01-15T10:30:00`. The type must match: a date doesn't fit a date and time.
+- Dates and times go to the engine as ISO text: `2026-01-15`, `10:30:00`, `2026-01-15T10:30:00`. The type must match: a date doesn't fit a date and time. A date or time that is not set is no value (`null`) for the rules. A `java.util.Date` is read and written in the time zone of the engine.
 - A data class sends only the components the model declares; its other fields stay out. A structure in a result becomes a new object of the data class of the field, also nested and in lists.
-- Other types are refused. In the model, for example durations and `Any`, also when the value or the list is empty. In the process data, for example enums, the Axon Ivy types `Date`, `Time` and `DateTime`, and `java.util.Date`.
+- Other types are refused. In the model, for example durations and `Any`, also when the value or the list is empty. In the process data, for example enums.
 
 ### Known limits
 
 - A call to the DMN engine has no time limit yet, and failed calls are not logged.
-- Results are not checked strictly yet: a decimal for a whole-number field is cut off (3.7 becomes 3), and a number for a date field becomes a date.
-- The Axon Ivy types `Date`, `Time` and `DateTime` and `java.util.Date` are not supported yet.
+- Results are not checked strictly yet: a decimal for a whole-number field is cut off (3.7 becomes 3).
 - The rules change with the project: on an Axon Ivy Engine, deploy the project again to change a rule. In the Designer, the next evaluation uses the saved file.
 - Each evaluation reads and compiles the model again, and the Business Rule element compiles it twice.
 - Only the files directly in the `dmn` folder are found, not those in its subfolders.

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/" id="_definitions_dates" name="dates" namespace="https://axonivy.com/dmn/dates" expressionLanguage="https://www.omg.org/spec/DMN/20230324/FEEL/" typeLanguage="https://www.omg.org/spec/DMN/20230324/FEEL/" exporter="Axon Ivy Rules Engine">
+  <itemDefinition id="_type_dates" name="tDates">
+    <itemComponent id="_type_dates_date" name="date">
+      <typeRef>date</typeRef>
+    </itemComponent>
+    <itemComponent id="_type_dates_time" name="time">
+      <typeRef>time</typeRef>
+    </itemComponent>
+    <itemComponent id="_type_dates_dateTime" name="dateTime">
+      <typeRef>date and time</typeRef>
+    </itemComponent>
+    <itemComponent id="_type_dates_javaDate" name="javaDate">
+      <typeRef>date and time</typeRef>
+    </itemComponent>
+    <itemComponent id="_type_dates_dateList" name="dateList" isCollection="true">
+      <typeRef>date</typeRef>
+    </itemComponent>
+  </itemDefinition>
+  <inputData id="_input_dates" name="dates">
+    <variable id="_input_var_dates" name="dates" typeRef="tDates"/>
+  </inputData>
+  <decision id="_decision_copiedDates" name="copiedDates">
+    <description>The dates as they came in.</description>
+    <variable id="_decision_var_copiedDates" name="copiedDates" typeRef="tDates"/>
+    <informationRequirement id="_requirement_copiedDates_dates">
+      <requiredInput href="#_input_dates"/>
+    </informationRequirement>
+    <literalExpression id="_expression_copiedDates" typeRef="tDates">
+      <text>dates</text>
+    </literalExpression>
+  </decision>
+  <decision id="_decision_amount" name="amount">
+    <description>How many of the four dates and times have no value.</description>
+    <variable id="_decision_var_amount" name="amount" typeRef="number"/>
+    <informationRequirement id="_requirement_amount_dates">
+      <requiredInput href="#_input_dates"/>
+    </informationRequirement>
+    <literalExpression id="_expression_amount" typeRef="number">
+      <text>count([dates.date, dates.time, dates.dateTime, dates.javaDate][item = null])</text>
+    </literalExpression>
+  </decision>
+</definitions>
