@@ -85,9 +85,61 @@ public final class DmnResultConverter implements DmnConverter<Type> {
     }
     try {
       return MAPPER.convertValue(dmnValue, MAPPER.constructType(target));
+    } catch (UnrecognizedPropertyException ex) {
+      throw noField(fieldName, ex.getReferringClass(), ex.getPropertyName());
     } catch (JacksonException ex) {
-      throw wrongValue(fieldName, dmnValue, target, ex);
+      throw wrongResultValue(fieldName, dmnValue, target, ex);
     }
+  }
+
+  private static IllegalArgumentException wrongResultValue(String name, Object dmnValue, Type target,
+      JacksonException exception) {
+    var path = new StringBuilder(name);
+    Object value = dmnValue;
+    Type type = target;
+    for (var reference : exception.getPath()) {
+      String property = reference.getPropertyName();
+      int index = reference.getIndex();
+      if (property != null) {
+        path.append('.').append(property);
+        type = componentType(type, property);
+        value = componentValue(value, property);
+      } else if (index >= 0) {
+        path.append('[').append(index).append(']');
+        type = elementType(type);
+        value = itemValue(value, index);
+      }
+    }
+    String rootCause = ExceptionUtils.getRootCauseMessage(exception);
+    if (exception instanceof ValueInstantiationException) {
+      return new IllegalArgumentException("$%s cannot be created: %s".formatted(rawType(type).getSimpleName(), rootCause),
+          exception);
+    }
+    String valueType = value == null ? "null" : value.getClass().getTypeName();
+    String message = WRONG_VALUE.formatted(path, value, valueType, type.getTypeName());
+    if (exception instanceof InvalidDefinitionException) {
+      message += " " + rootCause;
+    }
+    return new IllegalArgumentException(message, exception);
+  }
+
+  private static Type componentType(Type type, String component) {
+    var field = FieldUtils.getDeclaredField(rawType(type), component, true);
+    return field == null ? type : field.getGenericType();
+  }
+
+  private static Object componentValue(Object value, String component) {
+    return value instanceof Map<?, ?> map && map.containsKey(component) ? map.get(component) : value;
+  }
+
+  private static Object itemValue(Object value, int index) {
+    if (value instanceof List<?> list && index < list.size()) {
+      return list.get(index);
+    }
+    if (value != null && value.getClass().isArray() && index < Array.getLength(value)) {
+      return Array.get(value, index);
+    }
+    return value;
   }
 
   private static boolean isMapped(Type type) {
