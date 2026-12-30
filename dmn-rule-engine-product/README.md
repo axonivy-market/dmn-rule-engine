@@ -40,6 +40,22 @@ The error boundary event catches only `rule:engine:dmn:evaluation_failed`. Other
 
 Install the product from the Market. It adds the connector `dmn-rule-engine` to your project as a dependency, and can import the demo project `dmn-rule-engine-demo`. The connector has no variables.
 
+### Create a DMN rule
+
+The VS Code extension **Axon Ivy DMN Rules** (`axonivy.dmn-rule-engine`) creates a decision table from the data classes of your project. It works next to the Axon Ivy Designer extension.
+
+1. Choose **Axon Ivy > New > New DMN Rule** in the menu of a file of your project, or **Axon Ivy: New DMN Rule** in the command palette.
+2. Choose the project and enter a name, for example `member-discount`. The rule is the file `dmn/member-discount.dmn`.
+3. Choose a data class as input and one as output, and click **Create decision table**. Or click **Skip** to keep a default table with one text input and one text output.
+4. The file opens. Add your rules above the placeholder rule, which matches everything.
+5. Use the decision in a process, as described below: **Inputs from** is an object of the input data class, for example `in.invoice`, and **Results to** is an object of the output data class.
+
+The input data class becomes one input with a column for each value, also of the data classes it contains, for example `invoice.customer.tier`. The output data class becomes the result with a column for each field.
+
+- **Dates and times:** use the types of `java.time` in these data classes. The extension also takes the Axon Ivy types `Date`, `Time` and `DateTime` and `java.util.Date` into the table, but the Business Rule element refuses them, see [Supported types](#supported-types).
+- **Output:** every output column writes its field, also with an empty value. Choose an output data class with only the fields the rules decide, not the data class of the input.
+- **Left out:** fields the table cannot use are left out, and the page marks them: other types such as enums, names that are keywords of the expression language FEEL such as `function`, and fields that lead back to a data class that contains them.
+
 ### Add a DMN file
 
 Put your model directly into the `dmn` folder of your project, as `dmn/<model>.dmn`. The name of the file is the name of the model. Edit it with a DMN editor, for example the DMN editor of Apache KIE.

@@ -40,6 +40,22 @@ Das Error Boundary Event fängt nur `rule:engine:dmn:evaluation_failed` ab. Ande
 
 Installieren Sie das Produkt aus dem Market. Es fügt Ihrem Projekt den Konnektor `dmn-rule-engine` als Abhängigkeit hinzu und kann das Demo-Projekt `dmn-rule-engine-demo` importieren. Der Konnektor hat keine Variablen.
 
+### DMN-Regel erstellen
+
+Die VS-Code-Erweiterung **Axon Ivy DMN-Regeln** (`axonivy.dmn-rule-engine`) erstellt eine Entscheidungstabelle aus den Datenklassen Ihres Projekts. Sie arbeitet neben der Erweiterung Axon Ivy Designer.
+
+1. Wählen Sie **Axon Ivy > New > New DMN Rule** im Menü einer Datei Ihres Projekts oder **Axon Ivy: New DMN Rule** in der Befehlspalette. In einem deutschen VS Code heisst der Befehl **Neue DMN-Regel erstellen**.
+2. Wählen Sie das Projekt und geben Sie einen Namen ein, zum Beispiel `member-discount`. Die Regel ist die Datei `dmn/member-discount.dmn`.
+3. Wählen Sie eine Datenklasse als Eingabe und eine als Ausgabe und klicken Sie auf **Entscheidungstabelle erstellen** (*Create decision table*). Oder klicken Sie auf **Überspringen, Standardtabelle behalten** (*Skip*): Die Standardtabelle hat eine Texteingabe und eine Textausgabe.
+4. Die Datei öffnet sich. Fügen Sie Ihre Regeln über der Platzhalterregel ein, die immer zutrifft.
+5. Verwenden Sie die Entscheidung in einem Prozess, wie unten beschrieben: **Inputs from** ist ein Objekt der Eingabe-Datenklasse, zum Beispiel `in.invoice`, und **Results to** ist ein Objekt der Ausgabe-Datenklasse.
+
+Die Eingabe-Datenklasse wird zu einer Eingabe mit einer Spalte pro Wert, auch für die Datenklassen, die sie enthält, zum Beispiel `invoice.customer.tier`. Die Ausgabe-Datenklasse wird zum Ergebnis mit einer Spalte pro Feld.
+
+- **Datum und Zeit:** Verwenden Sie in diesen Datenklassen die Typen von `java.time`. Die Erweiterung übernimmt auch die Axon Ivy Typen `Date`, `Time` und `DateTime` sowie `java.util.Date` in die Tabelle, das Business Rule element lehnt sie aber ab, siehe [Unterstützte Typen](#unterstützte-typen).
+- **Ausgabe:** Jede Ausgabespalte schreibt ihr Feld, auch mit einem leeren Wert. Wählen Sie eine Ausgabe-Datenklasse, die nur die Felder enthält, über die die Regeln entscheiden, nicht die Datenklasse der Eingabe.
+- **Ausgelassen:** Felder, die die Tabelle nicht verwenden kann, werden ausgelassen und auf der Seite markiert: andere Typen wie Enums, Namen, die Schlüsselwörter der Ausdruckssprache FEEL sind, wie `function`, und Felder, die zu einer Datenklasse zurückführen, die sie enthält.
+
 ### DMN-Datei hinzufügen
 
 Legen Sie Ihr Modell direkt in den Ordner `dmn` Ihres Projekts, als `dmn/<model>.dmn`. Der Name der Datei ist der Name des Modells. Bearbeiten Sie sie mit einem DMN-Editor, zum Beispiel dem DMN-Editor von Apache KIE.
