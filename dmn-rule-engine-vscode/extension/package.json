@@ -23,7 +23,30 @@
   "extensionDependencies": [
     "axonivy.vscode-designer-14"
   ],
-  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "dmnRuleEngine.newDmnRule",
+        "title": "%command.newDmnRule%",
+        "category": "%category.axonIvy%"
+      }
+    ],
+    "menus": {
+      "explorer.ivy.new": [
+        {
+          "command": "dmnRuleEngine.newDmnRule",
+          "when": "ivy:hasIvyProjects",
+          "group": "3@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "dmnRuleEngine.newDmnRule",
+          "when": "ivy:hasIvyProjects"
+        }
+      ]
+    }
+  },
   "scripts": {
     "build": "node esbuild.mts",
     "build:production": "node esbuild.mts --production",
