@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "prepare extension",
+      "dependsOrder": "sequence",
+      "dependsOn": ["build dmn-rule-page", "watch extension"]
+    },
+    {
+      "label": "build dmn-rule-page",
+      "type": "shell",
+      "command": "pnpm run --filter ./webviews/dmn-rule-page build",
+      "options": { "cwd": "${workspaceFolder}/dmn-rule-engine-vscode" },
+      "problemMatcher": []
+    },
+    {
+      "label": "watch extension",
+      "type": "shell",
+      "command": "pnpm run --filter ./extension watch",
+      "options": { "cwd": "${workspaceFolder}/dmn-rule-engine-vscode" },
+      "isBackground": true,
+      "problemMatcher": {
+        "base": "$tsc-watch",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": { "regexp": "\\[watch\\] build started" },
+          "endsPattern": { "regexp": "\\[watch\\] build finished" }
+        }
+      }
+    }
+  ]
+}
