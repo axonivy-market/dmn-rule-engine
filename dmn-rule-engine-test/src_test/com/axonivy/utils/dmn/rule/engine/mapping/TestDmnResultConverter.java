@@ -18,7 +18,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import org.apache.commons.lang3.reflect.TypeUtils;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -75,18 +74,15 @@ class TestDmnResultConverter {
         .hasMessageContaining(message);
   }
 
-  // Our rules that Jackson doesn't follow yet. Enable these tests again once the Jackson problems are fixed.
-  @Disabled("Jackson doesn't follow these rules yet")
   @ParameterizedTest
-  @MethodSource("resultsNotYetWithJackson")
-  void convert_givesTheTypeOfTheField_notYetWithJackson(Object dmnValue, Type field, Object value) {
+  @MethodSource("additionalResults")
+  void convert_givesTheTypeOfTheField_withOffsetTemporalValues(Object dmnValue, Type field, Object value) {
     convert_givesTheTypeOfTheField(dmnValue, field, value);
   }
 
-  @Disabled("Jackson doesn't follow these rules yet")
   @ParameterizedTest
-  @MethodSource("wrongResultsNotYetWithJackson")
-  void convert_refusesAResultThatDoesNotFit_notYetWithJackson(Object dmnValue, Type field, String message) {
+  @MethodSource("additionalWrongResults")
+  void convert_refusesAResultThatDoesNotFit_withStrictRules(Object dmnValue, Type field, String message) {
     convert_refusesAResultThatDoesNotFit(dmnValue, field, message);
   }
 
@@ -96,6 +92,7 @@ class TestDmnResultConverter {
         argumentSet("a text", "Gold", String.class, "Gold"),
         argumentSet("a truth value", true, Boolean.class, true),
         argumentSet("a whole number", new BigDecimal("3"), Integer.class, 3),
+        argumentSet("a whole-valued decimal for a whole number", new BigDecimal("3.0"), Integer.class, 3),
         argumentSet("a decimal", new BigDecimal("3.5"), Double.class, 3.5),
         argumentSet("a BigDecimal", 7, BigDecimal.class, new BigDecimal("7")),
         argumentSet("a Number of Ivy", new BigDecimal("3.25"), Number.class, new BigDecimal("3.25")),
@@ -115,6 +112,8 @@ class TestDmnResultConverter {
         argumentSet("no ISO date", "soon", LocalDate.class, "does not fit type java.time.LocalDate."),
         argumentSet("a date for a date and time", "2026-12-24", LocalDateTime.class,
             "does not fit type java.time.LocalDateTime."),
+        argumentSet("a data class with an unsupported field type", Map.of("value", 7), UnsupportedField.class,
+            "type java.lang.Object is unsupported."),
         argumentSet("a text for a list", "Zug", field("Labels"), "order.value: value 'Zug' of type java.lang.String"),
         argumentSet("a date of Axon Ivy", null, Date.class, "order.value: type " + Date.class.getName()),
         argumentSet("a duration", null, Duration.class, "order.value: type " + Duration.class.getName()),
@@ -130,7 +129,7 @@ class TestDmnResultConverter {
   }
 
   @SuppressWarnings("unused")
-  static Stream<Arguments> resultsNotYetWithJackson() {
+  static Stream<Arguments> additionalResults() {
     var utc = ZonedDateTime.of(2026, 12, 24, 17, 30, 0, 0, ZoneOffset.UTC);
     return Stream.of(
         argumentSet("a time with an offset", "18:30:00+02:00", LocalTime.class, LocalTime.of(18, 30)),
@@ -139,7 +138,7 @@ class TestDmnResultConverter {
   }
 
   @SuppressWarnings("unused")
-  static Stream<Arguments> wrongResultsNotYetWithJackson() throws NoSuchMethodException {
+  static Stream<Arguments> additionalWrongResults() throws NoSuchMethodException {
     return Stream.of(
         argumentSet("a decimal for a whole number", new BigDecimal("3.5"), Integer.class,
             "order.value: value '3.5' of type java.math.BigDecimal does not fit type java.lang.Integer."),
@@ -167,6 +166,19 @@ class TestDmnResultConverter {
 
     public Broken() {
       throw new IllegalStateException("no connection");
+    }
+  }
+
+  public static final class UnsupportedField extends CompositeObject {
+
+    private Object value;
+
+    public Object getValue() {
+      return value;
+    }
+
+    public void setValue(Object value) {
+      this.value = value;
     }
   }
 }
