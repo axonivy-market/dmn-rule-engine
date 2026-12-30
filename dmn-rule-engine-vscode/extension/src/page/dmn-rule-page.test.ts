@@ -69,6 +69,14 @@ test('apply keeps the page open when a data class has no field to use', async ()
   expect(panel.dispose).not.toHaveBeenCalled();
 });
 
+test('apply does not write the rule when the page closes before the data classes are there', async () => {
+  const { send } = openPage();
+  const applied = send(ApplyRequest.method, { input: 'com.acme.Invoice', output: 'com.acme.Invoice' });
+  send(SkipNotification.method);
+  expect(await applied).toEqual({});
+  expect(workspace.fs.writeFile).not.toHaveBeenCalled();
+});
+
 test('skip closes the page, which opens the rule and removes the handlers', () => {
   const { disposeHandler, send } = openPage();
   send(SkipNotification.method);
