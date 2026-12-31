@@ -27,7 +27,7 @@ final class DmnTemporals {
   private DmnTemporals() {}
 
   static String toIsoText(Object value) {
-    return isSet(value) ? toJavaTime(value).toString() : null;
+    return IvyDefaultValues.isDefaultObject(value) ? null : toJavaTime(value).toString();
   }
 
   static JacksonModule jacksonModule() {
@@ -40,14 +40,6 @@ final class DmnTemporals {
     add(module, DateTime.class, text -> toIvyDateTime(parseDateTime(text)));
     add(module, java.util.Date.class, text -> toJavaDate(parseDateTime(text)));
     return module;
-  }
-
-  private static boolean isSet(Object value) {
-    return switch (value) {
-      case Date date -> !date.equals(Date.UNINITIALIZED_DATE);
-      case DateTime dateTime -> !dateTime.equals(DateTime.UNINITIALIZED_DATE_TIME);
-      default -> !IvyDefaultValues.isDefaultObject(value);
-    };
   }
 
   private static Temporal toJavaTime(Object value) {
