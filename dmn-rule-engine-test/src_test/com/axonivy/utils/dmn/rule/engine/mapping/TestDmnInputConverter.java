@@ -114,9 +114,9 @@ class TestDmnInputConverter {
             BuiltInType.DATE_TIME, null),
         argumentSet("a java.util.Date that is not set", IvyDefaultValues.getDefaultObject(java.util.Date.class),
             BuiltInType.DATE_TIME, null),
-        argumentSet("a date that is not set, from a stored process", new Date(1, 1, 1), BuiltInType.DATE, null),
-        argumentSet("a date and time that is not set, from a stored process", new DateTime(1, 1, 1, 0, 0, 0),
-            BuiltInType.DATE_TIME, null),
+        argumentSet("the first day of year 1", new Date(1, 1, 1), BuiltInType.DATE, "0001-01-01"),
+        argumentSet("the first moment of year 1", new DateTime(1, 1, 1, 0, 0, 0), BuiltInType.DATE_TIME,
+            "0001-01-01T00:00"),
         argumentSet("midnight", new Time(0, 0, 0), BuiltInType.TIME, "00:00"));
   }
 
