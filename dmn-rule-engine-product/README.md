@@ -52,13 +52,13 @@ Put your model directly into the `dmn` folder of your project, as `dmn/<model>.d
 1. Add a **Program** element and choose the Java class `com.axonivy.utils.dmn.rule.engine.BusinessRuleElement`.
 2. In its mask, set:
    - **Decision:** each decision of the DMN files is listed as `model › decision`. A file the DMN engine cannot read is marked with ⚠️, and the element gives the reason when it runs.
-   - **Inputs from:** the object the inputs come from: an Axon Ivy data class such as `in.invoice`, or a value for a decision with a single input. Objects of plain Java classes are not supported.
-   - **Results to:** the object the result goes to: an Axon Ivy data class, or a field for a result that is a single value.
+   - **Inputs from:** the object the inputs come from, for example `in.invoice`. Must be a data class.
+   - **Results to:** the object the result goes to, for example `in.invoice`. Must be a data class.
 
 Fields are matched by name:
 
-- **Inputs:** each input of the decision reads the field with its name, for example the input `orderAmount` reads `in.invoice.orderAmount`. A decision with a single input may read the object itself, for example `in.customer.age`.
-- **Results:** the result fills the field named like the decision. Otherwise, a structure fills the fields named like its components. Otherwise, the result is written to the object itself.
+- **Inputs:** each input of the decision reads the field with its name, for example the input `orderAmount` reads `in.invoice.orderAmount`. A decision with a single input may read the object itself, for example `in.invoice`.
+- **Results:** the result fills the field named like the decision. Otherwise, a structure fills the fields named like its components.
 - Fields are read through their getters, so an empty number stays empty (`null`).
 
 ### Errors

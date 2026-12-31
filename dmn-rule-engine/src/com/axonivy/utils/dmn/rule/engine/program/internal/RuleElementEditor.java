@@ -22,11 +22,8 @@ public final class RuleElementEditor {
     String DECISION = "Decision";
     String DECISION_HELP = "A decision of a .dmn file in the dmn folder of the project or of a project it requires.";
     String INPUT = "Inputs from";
-    String INPUT_HELP = "Each input reads the field with its name. A decision with one input may read the object "
-        + "itself.";
     String OUTPUT = "Results to";
-    String OUTPUT_HELP = "The result fills the field named like the decision, or a structure fills the fields named "
-        + "like its components. Else the result is the object itself.";
+    String DATA_CLASS_HELP = "Must be a data class";
   }
 
   private RuleElementEditor() {}
@@ -35,8 +32,9 @@ public final class RuleElementEditor {
   public static void editor(ProgramUiBuilder ui) {
     ui.group(Texts.GROUP)
         .add(ui.select(Conf.DECISION).items(decisions()).label(Texts.DECISION).help(Texts.DECISION_HELP).create())
-        .add(ui.scriptField(Conf.INPUT).requireType(Object.class).label(Texts.INPUT).help(Texts.INPUT_HELP).create())
-        .add(ui.scriptField(Conf.OUTPUT).requireType(Object.class).label(Texts.OUTPUT).help(Texts.OUTPUT_HELP)
+        .add(ui.scriptField(Conf.INPUT).requireType(Object.class).label(Texts.INPUT).help(Texts.DATA_CLASS_HELP)
+            .create())
+        .add(ui.scriptField(Conf.OUTPUT).requireType(Object.class).label(Texts.OUTPUT).help(Texts.DATA_CLASS_HELP)
             .create())
         .create();
   }

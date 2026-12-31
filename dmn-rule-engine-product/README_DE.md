@@ -52,13 +52,13 @@ Legen Sie Ihr Modell direkt in den Ordner `dmn` Ihres Projekts, als `dmn/<model>
 1. Fügen Sie ein **Program**-Element hinzu und wählen Sie die Java-Klasse `com.axonivy.utils.dmn.rule.engine.BusinessRuleElement`.
 2. Legen Sie in seiner Maske fest:
    - **Decision:** Jede Entscheidung der DMN-Dateien steht in der Liste als `model › decision`. Eine Datei, die die DMN-Engine nicht lesen kann, ist mit ⚠️ markiert, und das Element nennt den Grund, wenn es läuft.
-   - **Inputs from:** das Objekt, aus dem die Eingaben kommen: eine Axon Ivy Datenklasse wie `in.invoice` oder ein Wert für eine Entscheidung mit nur einer Eingabe. Objekte einfacher Java-Klassen werden nicht unterstützt.
-   - **Results to:** das Objekt, in das das Ergebnis geht: eine Axon Ivy Datenklasse oder ein Feld für ein Ergebnis, das ein einzelner Wert ist.
+   - **Inputs from:** das Objekt, aus dem die Eingaben kommen, zum Beispiel `in.invoice`. Muss eine Datenklasse sein.
+   - **Results to:** das Objekt, in das das Ergebnis geht, zum Beispiel `in.invoice`. Muss eine Datenklasse sein.
 
 Felder werden über ihren Namen zugeordnet:
 
-- **Eingaben:** Jede Eingabe der Entscheidung liest das Feld mit ihrem Namen, zum Beispiel liest die Eingabe `orderAmount` das Feld `in.invoice.orderAmount`. Eine Entscheidung mit nur einer Eingabe darf das Objekt selbst lesen, zum Beispiel `in.customer.age`.
-- **Ergebnisse:** Das Ergebnis füllt das Feld mit dem Namen der Entscheidung. Sonst füllt eine Struktur die Felder mit den Namen ihrer Komponenten. Sonst wird das Ergebnis in das Objekt selbst geschrieben.
+- **Eingaben:** Jede Eingabe der Entscheidung liest das Feld mit ihrem Namen, zum Beispiel liest die Eingabe `orderAmount` das Feld `in.invoice.orderAmount`. Eine Entscheidung mit nur einer Eingabe darf das Objekt selbst lesen, zum Beispiel `in.invoice`.
+- **Ergebnisse:** Das Ergebnis füllt das Feld mit dem Namen der Entscheidung. Sonst füllt eine Struktur die Felder mit den Namen ihrer Komponenten.
 - Felder werden über ihre Getter gelesen. Eine leere Zahl bleibt also leer (`null`).
 
 ### Fehler
