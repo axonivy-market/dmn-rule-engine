@@ -4,6 +4,9 @@
   "namespace": "com.axonivy.utils.dmn.rule.engine.test",
   "fields": [
     {
+      "name": "customer"
+    },
+    {
       "name": "name"
     },
     {

@@ -1,7 +1,8 @@
 package com.axonivy.utils.dmn.rule.engine.program.internal;
 
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 
@@ -23,7 +24,7 @@ public final class RuleElementExecutor {
 
   private interface Errors {
     String NO_INPUTS_OBJECT = "Choose the object the inputs come from, e.g. in.order, in Inputs from.";
-    String NO_INPUT_FIELDS = "%s has no field for the inputs %s: each input reads the field with its name.";
+    String NO_SINGLE_DATA_CLASS = "The decision must have exactly one input, a structure. Its inputs are: %s.";
     String NO_RESULTS_OBJECT = "Choose the object the results go to, e.g. in.order, in Results to.";
     String NO_RESULT_FIELDS = "%s has no field for the results %s: each result fills the field with its name.";
   }
@@ -60,62 +61,44 @@ public final class RuleElementExecutor {
       if (decision == null) {
         throw RuleEngineException.decisionNotFound(selection.decision(), decisions.keySet());
       }
-      var input = readInputs(config.get(Conf.INPUT), decision.inputs());
+      var input = readInput(config.get(Conf.INPUT), decision.inputs());
       var response = Evaluator.evaluate(client, file, selection.decision(), input);
       writeResult(config.get(Conf.OUTPUT), selection.decision(), decision.type(), response.result());
     }
   }
 
-  private Map<String, Object> readInputs(String object, Map<String, MappedType> inputs) {
-    if (inputs.isEmpty()) {
-      return Map.of();
-    }
+  private Map<String, Object> readInput(String object, Map<String, MappedType> inputs) {
     if (StringUtils.isBlank(object)) {
       throw RuleErrors.mapping(Errors.NO_INPUTS_OBJECT);
     }
-    var values = new HashMap<String, Object>();
-    var missing = new TreeSet<String>();
-    inputs.forEach((input, type) -> {
-      var field = ProcessData.field(object, input);
-      if (data.has(field)) {
-        values.put(input, INPUT_CONVERTER.convert(field, data.read(field), type));
-      } else if (inputs.size() == 1) {
-        values.put(input, INPUT_CONVERTER.convert(object, data.read(object), type));
-      } else {
-        missing.add(input);
-      }
-    });
-    if (!missing.isEmpty()) {
-      throw RuleErrors.mapping(Errors.NO_INPUT_FIELDS.formatted(object, missing));
+    if (inputs.size() != 1 || !(inputs.values().iterator().next() instanceof MappedType.CompositeObject type)) {
+      throw RuleErrors.mapping(Errors.NO_SINGLE_DATA_CLASS.formatted(new TreeSet<>(inputs.keySet())));
     }
-    return values;
+    var input = inputs.keySet().iterator().next();
+    return Collections.singletonMap(input, INPUT_CONVERTER.convert(object, data.read(object), type));
   }
 
   private void writeResult(String object, String decision, MappedType type, Object result) {
     if (StringUtils.isBlank(object)) {
       throw RuleErrors.mapping(Errors.NO_RESULTS_OBJECT);
     }
-    var field = ProcessData.field(object, decision);
-    if (data.has(field)) {
-      write(field, result);
-    } else if (type instanceof MappedType.CompositeObject composite) {
-      var row = result instanceof Map<?, ?> structure ? structure : Map.of();
-      writeComponents(object, composite.components().keySet(), row);
+    if (type instanceof MappedType.CompositeObject composite) {
+      writeFields(object, composite.components().keySet(), result instanceof Map<?, ?> row ? row : Map.of());
     } else if (result instanceof Map<?, ?> row) {
-      writeComponents(object, row.keySet(), row);
+      writeFields(object, row.keySet(), row);
     } else {
-      write(object, result);
+      writeFields(object, List.of(decision), Collections.singletonMap(decision, result));
     }
   }
 
-  private void writeComponents(String object, Collection<?> components, Map<?, ?> row) {
-    var names = components.stream().map(String::valueOf).toList();
+  private void writeFields(String object, Collection<?> results, Map<?, ?> values) {
+    var names = results.stream().map(String::valueOf).toList();
     var missing = new TreeSet<>(names);
-    missing.removeIf(component -> data.has(ProcessData.field(object, component)));
+    missing.removeIf(name -> data.has(ProcessData.field(object, name)));
     if (!missing.isEmpty()) {
       throw RuleErrors.mapping(Errors.NO_RESULT_FIELDS.formatted(object, missing));
     }
-    names.forEach(component -> write(ProcessData.field(object, component), row.get(component)));
+    names.forEach(name -> write(ProcessData.field(object, name), values.get(name)));
   }
 
   private void write(String field, Object result) {

@@ -46,22 +46,16 @@ class TestBusinessRuleElement {
 
   @SuppressWarnings("unused")
   static Stream<Arguments> answers() {
-    Function<TestData, String> discount = data -> String.valueOf(data.getDiscount());
-    Function<TestData, String> amount = data -> String.valueOf(data.getAmount());
     Function<TestData, String> recommendation = data -> describe(data.getRecommendation());
     Function<TestData, String> nextStep = TestData::getNextStep;
     return Stream.of(
-        argumentSet("the inputs read the fields with their names, the result fills the field named like the decision",
-            "discountToField", 25, discount, "15"),
-        argumentSet("the only input reads the object, a structure fills the fields named like its components",
-            "recommendationToComponents", 25, recommendation, "Starter, 0.8, 2027-01-31"),
+        argumentSet("a value fills the field named like the decision", "nextStepToField", 25, nextStep, "mail"),
+        argumentSet("the input is the whole object, also when it has a field named like the input",
+            "recommendationToFields", 25, recommendation, "Starter, 0.8, 2027-01-31"),
         argumentSet("no rule matched: the fields are cleared",
-            "recommendationToComponents", null, recommendation, "null, null, null"),
-        argumentSet("a structure without a declared type fills its fields, the other fields keep their values",
-            "ratingToComponents", 25, recommendation, "Starter, 0.8, 2020-01-01"),
-        argumentSet("an input reads a field that its getter spells differently, as eMail and getEMail",
-            "channelByEMail", 25, nextStep, "mail"),
-        argumentSet("the result is the object itself", "discountToObject", 25, amount, "15"));
+            "recommendationToFields", null, recommendation, "null, null, null"),
+        argumentSet("a structure fills the fields of its components, also when one is named like the decision",
+            "scoreToFields", 25, recommendation, "Starter, 0.8, 2020-01-01"));
   }
 
   @SuppressWarnings("unused")
@@ -79,18 +73,16 @@ class TestBusinessRuleElement {
             "The model has no decision 'bonus'. Its decisions are: discount"),
         argumentSet("no object for the inputs", "noInputsObject", RuleErrors.MAPPING,
             "Choose the object the inputs come from, e.g. in.order, in Inputs from."),
-        argumentSet("no fields for the inputs", "missingInputFields", RuleErrors.MAPPING,
-            "in.customer has no field for the inputs [country, purchaseAmount, type]: each input reads the field "
-                + "with its name."),
-        argumentSet("an input of another type", "wrongInputType", RuleErrors.MAPPING,
-            "in.customer.name: type number is expected, but the value has type java.lang.String."),
+        argumentSet("several inputs", "severalInputs", RuleErrors.MAPPING,
+            "The decision must have exactly one input, a structure. Its inputs are: [country, purchaseAmount, type]."),
+        argumentSet("an input that is no structure", "simpleInput", RuleErrors.MAPPING,
+            "The decision must have exactly one input, a structure. Its inputs are: [customerAge]."),
+        argumentSet("inputs from a value", "wrongInputType", RuleErrors.MAPPING,
+            "in.customer.name: type tCustomer is expected, but the value has type java.lang.String."),
         argumentSet("no object for the results", "noResultsObject", RuleErrors.MAPPING,
             "Choose the object the results go to, e.g. in.order, in Results to."),
-        argumentSet("a result that does not fit", "resultNotFitting", RuleErrors.MAPPING,
-            "in.customer: value '15' of type java.lang.Integer does not fit type "
-                + Customer.class.getName() + "."),
-        argumentSet("results to a calculation", "resultNotAField", RuleErrors.MAPPING,
-            "in.customer.name.trim() is no field of the process data."),
+        argumentSet("results to a value", "resultToValue", RuleErrors.MAPPING,
+            "in.nextStep has no field for the results [nextStep]: each result fills the field with its name."),
         argumentSet("no fields for the components", "missingResultFields", RuleErrors.MAPPING,
             "in.customer has no field for the results [product, score, validUntil]: each result fills the field "
                 + "with its name."));
@@ -116,9 +108,6 @@ class TestBusinessRuleElement {
     recommendation.setScore(0.1);
     recommendation.setValidUntil(LocalDate.of(2020, 1, 1));
     var data = new TestData();
-    data.setPurchaseAmount(1500);
-    data.setType("Gold");
-    data.setCountry("CH");
     data.setCustomer(customer);
     data.setRecommendation(recommendation);
     return data;

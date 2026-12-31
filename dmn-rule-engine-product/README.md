@@ -52,13 +52,13 @@ Put your model directly into the `dmn` folder of your project, as `dmn/<model>.d
 1. Add a **Program** element and choose the Java class `com.axonivy.utils.dmn.rule.engine.BusinessRuleElement`.
 2. In its mask, set:
    - **Decision:** each decision of the DMN files is listed as `model › decision`. A file the DMN engine cannot read is marked with ⚠️, and the element gives the reason when it runs.
-   - **Inputs from:** the object the inputs come from, for example `in.invoice`. Must be a data class.
+   - **Inputs from:** the object the input comes from, for example `in.invoice`. Must be a data class.
    - **Results to:** the object the result goes to, for example `in.invoice`. Must be a data class.
 
 Fields are matched by name:
 
-- **Inputs:** each input of the decision reads the field with its name, for example the input `orderAmount` reads `in.invoice.orderAmount`. A decision with a single input may read the object itself, for example `in.invoice`.
-- **Results:** the result fills the field named like the decision. Otherwise, a structure fills the fields named like its components.
+- **Input:** the decision must have exactly one input, a structure. Each component reads the field with its name, for example `invoice.orderAmount` reads `in.invoice.orderAmount`.
+- **Results:** a structure fills the fields named like its components. A single value fills the field named like the decision.
 - Fields are read through their getters, so an empty number stays empty (`null`).
 
 ### Errors
@@ -67,7 +67,7 @@ Catch the errors with an error boundary event. The code `rule:engine` catches al
 
 | Error code | Raised when |
 | --- | --- |
-| `rule:engine:mapping` | No decision is chosen, the object of the inputs or of the results is missing, a field is missing, or a value doesn't fit its type. |
+| `rule:engine:mapping` | No decision is chosen, the decision does not have exactly one input that is a structure, the object of the inputs or of the results is missing, a field is missing, or a value doesn't fit its type. |
 | `rule:engine:dmn:model_not_found` | The project has no DMN file with the name of the model. |
 | `rule:engine:dmn:invalid_model` | The DMN engine cannot read the model. |
 | `rule:engine:dmn:decision_not_found` | The model has no such decision. The message lists its decisions. |
